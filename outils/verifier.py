@@ -69,11 +69,12 @@ note('Vue 3D à jour (build + gen + site_check)', pb_.returncode == 0 and pg.ret
 
 # 8. la page s'ouvre dans un navigateur
 if '--sans-page' not in sys.argv:
+    run('python3 notice_statique.py')
     p = run('node test_page.mjs', timeout=300)
     try: t = json.load(open('test_page.json'))
     except Exception: t = []
     ko = [x for x in t if not x['ok']]
-    note('Page 3D dans Chromium (test_page)', p.returncode == 0 and t and not ko,
+    note('Page 3D et notice dans Chromium (test_page)', p.returncode == 0 and t and not ko,
          f'{len(t)} tests, captures dans outils/captures/' if not ko else ' ; '.join(f"{x['test']} {x['detail']}" for x in ko)[:400])
 
 md = ['## Vérification du modèle v0.9', '', '| | Contrôle | Détail |', '|---|---|---|']

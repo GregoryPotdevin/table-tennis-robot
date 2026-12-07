@@ -1,9 +1,9 @@
-name: Publier la vue 3D (GitHub Pages)
+name: Publier la vue 3D et la notice (GitHub Pages)
 
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", "notice/**", "stl/**", "outils/notice_statique.py", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -22,7 +22,9 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+      - name: Notice statique (site/notice/) et STL (site/stl/)
+        run: python3 outils/notice_statique.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

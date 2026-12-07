@@ -5,7 +5,8 @@
 Un lanceur de balles à 3 roues, fait maison. Il donne de l'effet (lift, coupé, latéral), oriente la tête à gauche et à droite, et l'incline. Il est piloté par un ESP32-S3. Le budget est d'environ 300 €, et les pièces sont imprimées en 3D (Bambu P2S).
 
 **Vue 3D interactive** : https://gregorypotdevin.github.io/table-tennis-robot/
-(publiée par GitHub Actions depuis le dossier `site/`)
+**Notice de montage** (achats, impression, visserie, montage, câblage ; STL en téléchargement direct) : https://gregorypotdevin.github.io/table-tennis-robot/notice/
+(publiées par GitHub Actions depuis `site/` et `notice/`)
 
 ![v0.9 – pièces](docs/img/v09_pieces.png)
 
@@ -35,7 +36,7 @@ Le coude et la colonne sont fixes. Seule la tête bouge, sur un petit étrier :
 | `cad/` | sources OpenSCAD paramétriques : `tete/` (tête et assemblages v0.4 à v0.9), `roues/`, `assemblage/` (exports par pièce) |
 | `outils/` | scripts Python d'export et de **vérification** (voir plus bas) et le générateur de la page 3D |
 | `site/` | la page 3D publiée sur GitHub Pages |
-| `notice/` | la notice de montage (achats, impression, visserie, montage, câblage), écrite pour Claude : elle ne tourne pas telle quelle sur Pages |
+| `notice/` | la notice de montage, identique à l'artefact claude.ai ; `outils/notice_statique.py` en fait la version GitHub Pages (`site/notice/`, STL servis depuis `stl/`, progression gardée dans le navigateur) |
 | `docs/img/` | captures et rendus |
 
 Les réglages d'impression sont dans les `LISEZMOI.txt` de chaque dossier `stl/`.

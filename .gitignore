@@ -14,3 +14,5 @@ outils/sweep9.json
 outils/stl_check.json
 outils/site_check.json
 outils/test_page.json
+site/notice/
+site/stl/
