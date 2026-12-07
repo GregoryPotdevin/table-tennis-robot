@@ -148,3 +148,25 @@ module capot9_pan() { translate([0, pan_y, 0]) difference() {
     for (x = [-23, 36]) translate([x, 0, skirt_z + 20]) rotate([0, 90, 0]) cylinder(d = 3.4, h = 4, $fn = 16);   // vis M3
     translate([-23, -8, skirt_z + 4 - 1]) cube([4, 16, 12]);                               // sortie du câble du servo
 } }
+
+// ---------- plaque avant v0.9 : + 2 rails en queue d'aronde pour une face déco coulissante (cad/tete/plaque_avant_designs.scad) ----------
+// La déco s'enfile par le haut et descend jusqu'à la butée (haut des rails) ; un petit bossage fait « clic » en fin de course.
+// Rails à x = ±52 : l'embout de vitesse (pattes à x = ±30..44) reste montable quand on n'a pas de déco.
+rail_x = 52; rail_z0 = -25; rail_z1 = 10; rail_h = 2; rail_b = 6; rail_t = 9;   // hauteur, largeur au pied, largeur en tête
+module rail_queue(x, jeu = 0, z0 = rail_z0, z1 = rail_z1) translate([x, inner_y + front_t, 0]) hull() {
+    translate([-rail_b/2 - jeu, -0.01, z0]) cube([rail_b + 2*jeu, 0.01, z1 - z0]);
+    translate([-rail_t/2 - jeu, rail_h + jeu - 0.01, z0]) cube([rail_t + 2*jeu, 0.01, z1 - z0]); }
+module front_plate() {
+    difference() {
+        slab(inner_y, inner_y + front_t) outline();
+        slab(inner_y - 1, inner_y + front_t + 1) circle(r = 30);
+        for (p = front_pts()) translate([p[0], inner_y - 1, p[1]]) rotate([-90,0,0]) {
+            cylinder(d=m3, h=front_t+2, $fn=24);
+            translate([0,0,front_t+1-1.8]) cylinder(d1=m3, d2=6.6, h=1.81, $fn=24);
+        }
+    }
+    for (s = [-1, 1]) {
+        rail_queue(s * rail_x);
+        translate([s * rail_x, inner_y + front_t + rail_h - 0.4, rail_z0 + 7]) sphere(r = 1, $fn = 16);   // cran
+    }
+}

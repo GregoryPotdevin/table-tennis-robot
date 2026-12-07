@@ -1,24 +1,35 @@
 // =====================================================================
 //  Plaque avant de la tête : 3 propositions de décor (étude, la plaque d'origine ne change pas).
-//  Décor en relief de 0,8 mm sur la face avant -> 2 couleurs SANS AMS : imprimer la plaque face avant en haut,
-//  pause / changement de filament à 4,0 mm (dernière couche de la plaque), le relief sort dans la 2e couleur.
-//  Usage : openscad -D 'style=1' -D 'quoi="relief"' plaque_avant_designs.scad   (quoi = plaque | relief)
+//  Face déco COULISSANTE : la plaque avant (PETG, vissée) porte 2 rails en queue d'aronde (systeme_v9.scad) ;
+//  la face déco (3,6 mm, n'importe quel filament) a 2 rainures au dos : on l'enfile par le haut, elle descend
+//  jusqu'à la butée et un cran la retient. Sans déco, on peut remonter l'embout de vitesse.
+//  Décor en relief de 0,8 mm -> 2 couleurs SANS AMS : imprimer la face déco face avant en haut (rainures sur le plateau),
+//  pause / changement de filament à 3,6 mm, le relief sort dans la 2e couleur.
+//  Usage : openscad -D 'style=1' -D 'quoi="relief"' plaque_avant_designs.scad   (quoi = plaque | relief | support)
 //  1 = TRISPIN (vortex 3 pales)   2 = PING KONG (arcade pixel)   3 = EFFET BŒUF (bande dessinée)
 //  4 = ONDE DE CHOC (ondes)       5 = RAFALE (nid d'abeille)     6 = PINGY (frimousse kawaii)
 //  7 = SAKURA (fleurs)            8 = ARC-EN-PING (arc-en-ciel)  9 = MIAOU (chat)
 // 10 = PAILLETTES (étoiles)      11 = PAPILLONG (papillon)      12 = BOBA (bulles)
 // =====================================================================
-include <tete_3roues.scad>
+include <systeme_v9.scad>
 use <polices/Fredoka-Bold.ttf>              // police ronde (SIL OFL, voir polices/OFL-Fredoka.txt)
 part = "none";
 style = 1; quoi = "relief";
-relief = 0.8;
-yf = inner_y + front_t;                       // face avant
+relief = 0.8; deco_t = 3.6;
+yp = inner_y + front_t;                       // face avant de la plaque vissée
+yf = yp + deco_t;                             // face avant de la déco
+module face_deco() difference() {             // la pièce déco (sans le relief)
+    slab(yp, yf) offset(r = -0.6) outline();
+    slab(yp - 1, yf + 1) circle(r = 32);
+    for (s = [-1, 1]) {
+        rail_queue(s * rail_x, 0.25, -100, rail_z1 + 0.3);                                  // rainure ouverte en bas, butée en haut
+        translate([s * rail_x, yp + rail_h + 0.25, rail_z0 + 7]) sphere(r = 1.05, $fn = 16);  // logement du cran
+    }
+}
 module zone() { difference() {               // où l'on a le droit de décorer
     offset(r = -5) outline();
     circle(r = 33);
-    for (p = front_pts()) translate(p) circle(r = 6.5);
-} }
+} }                                           // (les vis de la plaque sont cachées sous la déco)
 module pale(a0) {                            // pale courbe du vortex, de r 36 à r 74, s'affine
     N = 24;
     pts = concat([for (i = [0:N]) let(r = 36 + 38*i/N, t = a0 + 55*i/N) [ (r) * cos(t), (r) * sin(t)]],
@@ -33,8 +44,8 @@ module deco1() {                             // TRISPIN : 3 pales en vortex + an
 module px(x, y, s = 3.6) translate([x*s, y*s]) square(s - 0.5);
 // (vue de face = depuis +y : l'axe x part vers la gauche, d'où les textes en miroir dans le plan 2D)
 module deco2() {                             // PING KONG : lettres pixel (Unifont), 2 balles pixel, anneau en pointillés
-    translate([0, 49]) mirror([1, 0]) text("PING", size = 15, font = "Unifont", halign = "center", valign = "center");
-    translate([0, -46]) mirror([1, 0]) text("KONG", size = 10.5, font = "Unifont", halign = "center", valign = "center");
+    translate([0, 49]) mirror([1, 0]) offset(delta = 0.02) text("PING", size = 15, font = "Unifont", halign = "center", valign = "center");
+    translate([0, -46]) mirror([1, 0]) offset(delta = 0.02) text("KONG", size = 10.5, font = "Unifont", halign = "center", valign = "center");
     for (s = [-1, 1]) translate([s * 50 - 6.4, -6.4])                   // 2 balles pixel
         for (x = [0:3], y = [0:3]) if (!((x == 0 || x == 3) && (y == 0 || y == 3))) px(x, y, 3.2);
     for (a = [0:15:359]) rotate(a) translate([35.5, -1.2]) square([2.4, 2.4]);   // anneau en pointillés
@@ -115,9 +126,13 @@ module deco12() {                            // BOBA : bulles de bubble tea qui 
     for (c = [[-32, 44, 6], [40, 32, 5], [-46, 14, 5]]) translate([c[0], c[1]]) coeur(c[2]);
     nom("BOBA", 11, FR);
 }
-if (quoi == "plaque") front_plate();
-if (quoi == "relief") slab(yf - 0.01, yf + relief) intersection($fn = 40) { zone();
+if (quoi == "plaque") face_deco();
+if (quoi == "support") front_plate();
+module relief_deco() slab(yf - 0.01, yf + relief) intersection($fn = 40) { zone();
     if (style == 1) deco1(); if (style == 2) deco2(); if (style == 3) deco3();
     if (style == 4) deco4(); if (style == 5) deco5(); if (style == 6) deco6();
     if (style == 7) deco7(); if (style == 8) deco8(); if (style == 9) deco9();
     if (style == 10) deco10(); if (style == 11) deco11(); if (style == 12) deco12(); }
+if (quoi == "relief") relief_deco();
+// pièce à imprimer (stl/deco/) : face avant en haut, rainures sur le plateau ; changement de couleur à 3,6 mm
+if (quoi == "impression") rotate([90, 0, 0]) translate([0, -yp, 0]) { face_deco(); relief_deco(); }

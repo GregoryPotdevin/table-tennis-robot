@@ -15,19 +15,23 @@ h1{font-size:22px;margin:4px 0 4px;letter-spacing:-.01em}.sub{color:var(--mut);m
 .sw i{width:16px;height:16px;border-radius:4px;border:1px solid #0002;display:inline-block;vertical-align:-3px;margin-right:4px}
 ul{margin:10px 0 0;padding-left:18px;color:var(--ink)}li{margin:2px 0}
 .note{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.dl{display:inline-block;margin-top:10px;padding:8px 12px;border-radius:9px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;font-size:14px}
 .note h2{font-size:15px;margin:0 0 6px}.hint{font-size:12px;color:var(--mut);padding:6px 14px 0}
 </style></head><body><main>
 <h1>Plaque avant : 12 designs</h1>
-<p class="sub">Relief de 0,8 mm en 2<sup>e</sup> couleur, sur la vraie plaque de la tête (mêmes trous, mêmes vis). Glisse sur une vue pour la tourner.</p>
+<p class="sub">Faces déco qui coulissent sur la plaque avant de la tête, relief de 0,8 mm en 2<sup>e</sup> couleur. Glisse sur une vue pour la tourner.</p>
 <div class="grid" id="grid"></div>
-<div class="note"><h2>Impression en 2 couleurs sans AMS</h2>
-Plaque imprimée face avant vers le haut. Dans Bambu Studio : clic droit sur la couche à <b>4,0 mm</b> → « Ajouter une pause » (ou changement de filament). Le relief sort dans la 2<sup>e</sup> couleur. 3 couches de relief en 0,2 mm (0,8 mm). Les fraisures des 6 vis restent libres : le décor les évite.<br>
-Fichier : <code>cad/tete/plaque_avant_designs.scad</code> (<code>style</code> = 1 à 12 ; <code>quoi</code> = plaque ou relief).</div>
+<div class="note"><h2>Une face déco qui coulisse</h2>
+La plaque avant vissée (PETG) porte 2 rails en queue d'aronde. La face déco (3,6 mm + 0,8 mm de relief) s'enfile <b>par le haut</b> et descend jusqu'à la butée ; un petit cran fait « clic ». Pas de vis, pas d'aimant : on la change en 5 secondes. Avec une déco, on ne monte pas l'embout de vitesse.
+<h2 style="margin-top:12px">Impression en 2 couleurs sans AMS</h2>
+Telle quelle, rainures sur le plateau. Dans Bambu Studio : clic droit sur la couche à <b>3,6 mm</b> → « Ajouter une pause » (ou changement de filament). Le relief sort dans la 2<sup>e</sup> couleur. ≈ 1 h 15 par déco.<br>
+Fichier : <code>cad/tete/plaque_avant_designs.scad</code> (<code>style</code> = 1 à 12 ; <code>quoi</code> = impression, plaque, relief ou support).</div>
 </main>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from "three";import {STLLoader} from "three/addons/loaders/STLLoader.js";
 const DATA=__DATA__;
+const FN=['trispin','ping_kong','effet_boeuf','onde_de_choc','rafale','pingy','sakura','arc_en_ping','miaou','paillettes','papillong','boba'];const PAGES=/github\.io$/.test(location.hostname);
 const D=[
  {k:"Design 1 · techno",name:"TRISPIN",cls:"",tag:"Trois pales en vortex autour de la sortie : le nom dit ce que fait la tête (3 roues, tous les effets).",c:[0x2b2f36,0xff7a1a],cn:["graphite","orange balle"],r:"relief1",
   li:["Le plus sobre : passe partout, se lit de loin.","Les pales partent vers les 3 roues."]},
@@ -59,7 +63,7 @@ await Promise.all(Object.keys(DATA).map(async n=>G[n]=await un(n)));const geo=n=
 const gP=geo("plaque");const grid=document.getElementById("grid");
 for(const d of D){
  const card=document.createElement("div");card.className="card";
- card.innerHTML=`<canvas class="cv"></canvas><div class="hint">Glisse pour tourner</div><div class="body"><div class="k">${d.k}</div><div class="name ${d.cls}">${d.name}</div><p class="tag">${d.tag}</p><div class="sw"><span><i style="background:#${d.c[0].toString(16).padStart(6,"0")}"></i>${d.cn[0]}</span><span><i style="background:#${d.c[1].toString(16).padStart(6,"0")}"></i>${d.cn[1]}</span></div><ul>${d.li.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
+ card.innerHTML=`<canvas class="cv"></canvas><div class="hint">Glisse pour tourner</div><div class="body"><div class="k">${d.k}</div><div class="name ${d.cls}">${d.name}</div><p class="tag">${d.tag}</p><div class="sw"><span><i style="background:#${d.c[0].toString(16).padStart(6,"0")}"></i>${d.cn[0]}</span><span><i style="background:#${d.c[1].toString(16).padStart(6,"0")}"></i>${d.cn[1]}</span></div><ul>${d.li.map(x=>`<li>${x}</li>`).join("")}</ul>${PAGES?`<a class="dl" download href="../stl/deco/${String(D.indexOf(d)+1).padStart(2,"0")}_${FN[D.indexOf(d)]}.stl">Télécharger le STL</a>`:""}</div>`;
  grid.appendChild(card);const cv=card.querySelector("canvas");
  const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
  const S=new THREE.Scene();S.background=new THREE.Color(0xeceae4);

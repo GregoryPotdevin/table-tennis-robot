@@ -13,6 +13,7 @@ def inc(f): return f'include <{os.path.join(CAD, f)}>\n'
 TETE = inc('tete/systeme_v9.scad') + 'part="none";\n'
 ROUES = inc('roues/roues_param.scad') + 'piece="none";\n'
 V9 = os.path.join(CAD, 'assemblage', 'v09_impression.scad')
+DECO = os.path.join(CAD, 'tete', 'plaque_avant_designs.scad')   # faces déco coulissantes : stl/deco/NN_nom.stl = style NN
 
 JOBS = {
     # tête (chaîne v4 -> v9 : la tête imprimée est celle de la v0.9)
@@ -43,12 +44,14 @@ def render(key):
     out = os.path.join(tmp, key.replace('/', '__'))
     if key.startswith('v0.9/'):
         cmd = ['openscad', '-o', out, '-D', f'which="{key[5:-4]}"', V9]
+    elif key.startswith('deco/'):
+        cmd = ['openscad', '-o', out, '-D', f'style={int(key[5:7])}', '-D', 'quoi="impression"', DECO]
     else:
         src = out[:-4] + '.scad'; open(src, 'w').write(JOBS[key] + '\n'); cmd = ['openscad', '-o', out, src]
     r = subprocess.run(cmd, capture_output=True, text=True)
     return key, out if r.returncode == 0 and os.path.exists(out) else None, r.stderr[-300:]
 
-keys = list(JOBS) + [f'v0.9/{p}.stl' for p in V9P]
+keys = list(JOBS) + [f'v0.9/{p}.stl' for p in V9P] + sorted('deco/' + n for n in os.listdir(os.path.join(ROOT, 'stl', 'deco')) if n.endswith('.stl'))
 rows = []; bad = 0
 with ThreadPoolExecutor(os.cpu_count() or 4) as ex:
     built = {k: (o, e) for k, o, e in ex.map(render, keys)}

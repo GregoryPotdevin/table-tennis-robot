@@ -1,0 +1,16 @@
+FACES DÉCO COULISSANTES – plaque avant de la tête (v0.9)
+La plaque avant vissée (stl/tete/plaque_avant.stl, PETG) porte 2 rails en queue d'aronde.
+Chaque face déco s'enfile PAR LE HAUT sur les rails et descend jusqu'à la butée : un petit cran fait « clic ».
+Pour l'enlever : la pousser vers le haut. Avec une déco, on ne monte pas l'embout de vitesse.
+
+Impression : PLA ou PETG, 0,2 mm, 3 parois, 15 %, sans support, telle quelle (rainures sur le plateau).
+2 couleurs sans AMS : pause / changement de filament à 3,6 mm (le relief de 0,8 mm sort dans la 2e couleur). ≈ 1 h 15.
+Si la déco force trop sur les rails : poncer légèrement le cran (petit bossage en bas de chaque rail).
+
+ 01 TRISPIN       graphite + orange        07 SAKURA       rose pâle + framboise
+ 02 PING KONG     noir + vert fluo         08 ARC-EN-PING  lilas + blanc
+ 03 EFFET BŒUF    jaune + noir             09 MIAOU        blanc + rose
+ 04 ONDE DE CHOC  bleu nuit + cyan         10 PAILLETTES   prune + or (silk)
+ 05 RAFALE        blanc + rouge            11 PAPILLONG    turquoise + violet
+ 06 PINGY         rose bonbon + prune      12 BOBA         menthe + brun
+Aperçu 3D : https://gregorypotdevin.github.io/table-tennis-robot/designs/
