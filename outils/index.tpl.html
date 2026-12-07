@@ -101,8 +101,9 @@ h3{font:800 16px Archivo,Inter,sans-serif;margin:18px 0 8px}
 <label>Vitesse de balle <output id="oV"></output><input type="range" id="sV" min="3" max="14" step="1" value="7"></label>
 <label>Inclinaison <output id="oT"></output><input type="range" id="sT" min="-15" max="20" step="1" value="5"></label>
 <label>Orientation <output id="oP"></output><input type="range" id="sP" min="-40" max="40" step="1" value="0"></label>
+<label>Vitesse de l'animation <output id="oS"></output><input type="range" id="sS" min="0" max="4" step="1" value="2"></label>
 </div>
-<p class="note">Animation ralentie ×4. Le module tête (couronne, coude, fourche, servo, tête) est le même dans les 3 versions : à l'endroit sur la colonne en v0.5 et v0.7, retourné sous le tube en v0.6. Aucune pièce ne se touche sur toute la plage (orientation ±40°, inclinaison −15° à +20°), et une balle de 40 mm passe librement jusqu'aux roues dans toutes ces positions : vérifié sur les modèles.</p>
+<p class="note"><span id="nS">Animation ralentie ×4.</span> Le module tête (couronne, coude, fourche, servo, tête) est le même dans les 3 versions : à l'endroit sur la colonne en v0.5 et v0.7, retourné sous le tube en v0.6. Aucune pièce ne se touche sur toute la plage (orientation ±40°, inclinaison −15° à +20°), et une balle de 40 mm passe librement jusqu'aux roues dans toutes ces positions : vérifié sur les modèles.</p>
 </div>
 <section class="card" id="card" aria-live="polite"><div class="empty">Touche une pièce dans la vue ou dans la liste.</div></section>
 <section class="cmp" id="cmp"></section>
@@ -334,9 +335,9 @@ $("vR").addEventListener("click",()=>{$("vR").setAttribute("aria-pressed","true"
 $("vT").addEventListener("click",()=>{$("vT").setAttribute("aria-pressed","true");$("vR").setAttribute("aria-pressed","false");frame("T")});
 let playing=!matchMedia("(prefers-reduced-motion: reduce)").matches;$("play").textContent=playing?"Pause":"Lecture";
 $("play").addEventListener("click",()=>{playing=!playing;$("play").textContent=playing?"Pause":"Lecture"});
-const P={C:30,V:7,T:5,P:0};
+const P={C:30,V:7,T:5,P:0,S:2};const SLOW=[1,2,4,8,16];
 const bindS=(id,o,k,fmt)=>{const f=()=>{P[k]=+$(id).value;$(o).textContent=fmt(P[k])};$(id).addEventListener("input",f);f()};
-bindS("sC","oC","C",v=>v+" balles/min");bindS("sV","oV","V",v=>v+" m/s");bindS("sT","oT","T",v=>(v>0?"+":"")+v+"°");["sV","sT"].forEach(id=>$(id).addEventListener("input",()=>{if(loaded)verif()}));bindS("sP","oP","P",v=>v+"°");
+bindS("sC","oC","C",v=>v+" balles/min");bindS("sV","oV","V",v=>v+" m/s");bindS("sT","oT","T",v=>(v>0?"+":"")+v+"°");["sV","sT"].forEach(id=>$(id).addEventListener("input",()=>{if(loaded)verif()}));bindS("sP","oP","P",v=>v+"°");bindS("sS","oS","S",v=>{const k=SLOW[v];$("nS").textContent=k===1?"Animation en temps réel.":"Animation ralentie ×"+k+".";return k===1?"temps réel":"ralenti ×"+k});
 const ray=new THREE.Raycaster(),pt=new THREE.Vector2();let down=null;
 cv.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY]});
 cv.addEventListener("pointerup",e=>{if(!down)return;const mv=Math.hypot(e.clientX-down[0],e.clientY-down[1]);down=null;if(mv>6)return;
@@ -379,11 +380,11 @@ const flyers=[];let clock=0,last=performance.now(),shot=-1,sweepI=-1,panCur=0,pa
 function place(S,b,pl,s){const p=at(pl,s);const tl=p.y>62;const par=tl?S.tilt.i:S.pan.i;if(b.parent!==par)par.add(b);b.position.copy(p)}
 function launch(S){const p=S.tilt.i.localToWorld(V(0,212,S.c.OZ)),p2=S.tilt.i.localToWorld(V(0,213,S.c.OZ));root.worldToLocal(p);root.worldToLocal(p2);
 const f={m:mkBall(root),p:p.clone(),v:p2.sub(p).normalize().multiplyScalar(P.V*1000),t:0,ver:cur};f.m.position.copy(p);flyers.push(f);if(flyers.length>8)flyers.shift().m.removeFromParent()}
-function step(dt){const S=VS[cur],sdt=dt/4;clock+=sdt;const Tc=60/P.C,n=clock/Tc,k=Math.floor(n),u=n-k;
+function step(dt){const S=VS[cur],sdt=dt/SLOW[P.S];clock+=sdt;const Tc=60/P.C,n=clock/Tc,k=Math.floor(n),u=n-k;
  if($("sweep").checked){if(sweepI!==k&&u>.6){sweepI=k;panGoal=[-25,0,25][((k%3)+3)%3]}}else panGoal=P.P;const pm=CFG[cur].panMax;if(pm)panGoal=Math.max(-pm,Math.min(pm,panGoal));
- panCur+=(panGoal-panCur)*Math.min(1,dt*4);setRot(S.pan,panCur);if(S.pin)setRot(S.pin,-panCur*80/44);if($("sweep").checked)$("oP").textContent=Math.round(panCur)+"°";
+ panCur+=(panGoal-panCur)*Math.min(1,sdt*16);setRot(S.pan,panCur);if(S.pin)setRot(S.pin,-panCur*80/44);if($("sweep").checked)$("oP").textContent=Math.round(panCur)+"°";
  setRot(S.tilt,P.T);
- spin+=dt*P.V*0.9;S.wheel.forEach(p=>setRot(p,spin*57.3));
+ spin+=sdt*4*P.V*0.9;S.wheel.forEach(p=>setRot(p,spin*57.3));
  let st=0,fire=false;
  if(cur!=="v6"){
   if(cur==="v7"||cur==="v8"||cur==="v9"){S.plate.o.rotation.z=(120*n)*Math.PI/180;S.pocket.forEach((b,i)=>{const a=((i*120+120*n-90)%360+360)%360;b.visible=!(a>0&&a<200)})}
