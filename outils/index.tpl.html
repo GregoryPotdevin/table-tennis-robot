@@ -204,6 +204,7 @@ fork:{n:"Étrier",k:"p",m:"PETG",c:0xc9ced8,p:"Petite fourche sous la tête : vi
 panmotor:{n:"Servo d'orientation",k:"b",m:"DS3218 · G15, 6 V",c:0x1f4fa8,p:"Vertical, sous l'étrier : son axe EST l'axe d'orientation (prise directe, ±20°). Plus de couronne, roulement, pignon, NEMA, TMC2209, courroie ni capteur Hall."},
 servo:{n:"Servo d'inclinaison",k:"b",m:"DS3218 · G7, 6 V",c:0x1f4fa8,p:"Fixé sur l'étrier (il tourne avec la tête) : il incline la tête par un parallélogramme palonnier + biellette + levier, sans être sur l'axe."},
 link:{n:"Biellette",k:"b",m:"tige M3 + 2 rotules",c:0x888780,p:"Relie le palonnier du servo d'inclinaison au levier du pivot droit : la tête suit exactement l'angle du servo."},
+horn:{n:"Palonnier du servo d'inclinaison",k:"b",m:"bras de 18 mm, fourni avec le servo",c:0x1f4fa8,p:"Tourne du même angle que la tête : avec la biellette et le levier (même longueur), il forme un parallélogramme."},
 lever:{n:"Levier de pivot",k:"p",m:"PETG",c:0xd85a30,p:"Serré sur le pivot droit, qui est bloqué dans l'oreille du manchon par une vis."}});
 delete TV.v9.belt;delete TV.v9.panring;
 const XRAY=new Set(["top","riser","capot","gate","batbox","hatch","base","bowl","column","foot","chute","reservoir","droptube","post","elbow","frame","front","sleeve","platine","support"]);
@@ -244,6 +245,7 @@ const VS={};
 for(const v of ["v5","v6","v7","v8","v9"]){const c=CFG[v],g=new THREE.Group();root.add(g);const L5=v!=="v6";
  const S={g,c,meshes:[],balls:[]};S.st=new THREE.Group();g.add(S.st);
  S.pan=pivot(g,c.panC?V(...c.panC):V(0,0,0),V(0,0,1));S.tilt=pivot(S.pan.i,V(0,62,c.OZ),V(1,0,0));
+ if(v==="v9"){S.horn=pivot(S.pan.i,V(0,40,c.OZ),V(1,0,0));S.link=new THREE.Group();S.pan.i.add(S.link)}   // parallélogramme : palonnier (axe du servo) + biellette
  S.plate=pivot(g,V(...c.plate),V(0,0,1));if(v==="v8")S.pin=pivot(g,V(-62,0,0),V(0,0,1));
  if(L5){S.crank=pivot(g,v==="v8"||v==="v9"?V(0,32,77):V(0,60,33),V(1,0,0));S.piston=new THREE.Group();g.add(S.piston);S.rod=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.5,1,12),new THREE.MeshStandardMaterial({color:0xa0a4aa,metalness:.4,roughness:.4}));g.add(S.rod)}
  const fl=v==="v6"?-1:1;S.wheel=[90,210,330].map(a=>{a*=Math.PI/180;return pivot(S.tilt.i,V(fl*46.5*Math.cos(a),124,c.OZ+fl*46.5*Math.sin(a)),V(-fl*Math.sin(a),0,fl*Math.cos(a)))});
@@ -305,7 +307,7 @@ new GLTFLoader().parse(buf,"",g=>{const S=VS[v],MT=META[v],list=[];g.scene.trave
 for(const o of list){const key=o.name in MT?o.name:(o.parent&&o.parent.name in MT?o.parent.name:null);if(!key)continue;const m=MT[key],d=(TV[v]||{})[m.type]||T[m.type];if(!d)continue;
 o.geometry=o.geometry.toNonIndexed();o.geometry.computeVertexNormals();
 o.material=new THREE.MeshStandardMaterial({color:d.c,roughness:m.type==="tyre"?.9:.55,metalness:/motor|servo/.test(m.type)?.4:0,flatShading:true,side:THREE.DoubleSide,transparent:true,opacity:1});
-let parent=(S.pin&&m.type==="belt")?S.pin.i:m.g==="static"?S.st:m.g==="pan"?S.pan.i:m.g==="plate"?S.plate.i:m.g==="crank"?S.crank.i:m.g==="piston"?S.piston:S.tilt.i;
+let parent=(S.pin&&m.type==="belt")?S.pin.i:(S.horn&&m.type==="horn")?S.horn.i:(S.link&&m.type==="link")?S.link:m.g==="static"?S.st:m.g==="pan"?S.pan.i:m.g==="plate"?S.plate.i:m.g==="crank"?S.crank.i:m.g==="piston"?S.piston:S.tilt.i;
 if(["hub","tyre","clamp","motor"].includes(m.type))parent=S.wheel[m.i].i;
 o.removeFromParent();o.position.set(0,0,0);o.rotation.set(0,0,0);o.scale.set(1,1,1);parent.add(o);
 o.userData={type:m.type,ex:V(...m.ex)};S.meshes.push(o)}ok()},ko)}));
@@ -325,7 +327,7 @@ function setVer(v){cur=v;tableG.position.y=CFG[v].rear-TY0;tableG.position.z=CFG
 $("zIn").addEventListener("click",()=>zoomBy(.75));$("zOut").addEventListener("click",()=>zoomBy(1.33));
 $("v5").addEventListener("click",()=>loaded&&setVer("v5"));$("v6").addEventListener("click",()=>loaded&&setVer("v6"));$("v7").addEventListener("click",()=>loaded&&setVer("v7"));$("v8").addEventListener("click",()=>loaded&&setVer("v8"));$("v9").addEventListener("click",()=>loaded&&setVer("v9"));
 function setMode(m){mode=m;$("mP").setAttribute("aria-selected",String(m==="P"));$("mF").setAttribute("aria-selected",String(m==="F"));$("ctlP").hidden=m!=="P";$("ctlF").hidden=m!=="F";$("cap").hidden=m!=="F";
-if(m==="P"){for(const S of Object.values(VS)){setRot(S.pan,0);setRot(S.tilt,0);if(S.pin)setRot(S.pin,0)}}else{target=0}
+if(m==="P"){for(const S of Object.values(VS)){setRot(S.pan,0);setRot(S.tilt,0);if(S.pin)setRot(S.pin,0);setPara(S,0)}}else{target=0}
 visib();paint();frame(m==="F"&&$("vT").getAttribute("aria-pressed")==="true"?"T":"R")}
 $("mP").addEventListener("click",()=>setMode("P"));$("mF").addEventListener("click",()=>setMode("F"));
 function setEx(e){target=e?1:0;$("bA").setAttribute("aria-pressed",String(!e));$("bE").setAttribute("aria-pressed",String(e))}
@@ -370,32 +372,36 @@ function verif(){const r=SIM.res[cur],w=SWP[cur],ok=(b,t)=>`<div class="${b?"ok"
  x.textAlign="right";for(let i=0;i<G.length;i+=2)x.fillText((4+i)+" m/s",l-6,H-b-i*ch-ch/2+7);
  const tj=(P.T+15);x.strokeStyle=ink;x.lineWidth=3;x.strokeRect(l+tj*cw,H-b-(P.V-3)*ch,cw,ch)}
 // ---------- animation ----------
+// roue à 4 bras (v0.8, v0.9) : axe en y 32, z 77 ; bras de 36 mm, Ø8 ; balle Ø40 posée au fond à z 77.
+// Hauteur du centre de la balle (dans la colonne, y = 0) posée sur un bras incliné de b (rad) au-dessus de l'horizontale.
+const zArm=b=>{const c=Math.cos(b),sn=Math.sin(b);let m=-1e9;for(let t=0;t<=36;t+=.5){const y=32-t*c,z=77+t*sn;if(Math.abs(y)<24)m=Math.max(m,z+Math.sqrt(576-y*y))}return m};
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
 const CAP={v5:["<b>1.</b> Le plateau tourne au fond du bol : une alvéole passe sur le trou et lâche une balle.","<b>2.</b> La balle roule dans la goulotte et attend sur le piston, au pied de la colonne.","<b>3.</b> La manivelle monte le piston de 54 mm : la balle passe les cliquets et pousse toute la pile d'un cran.","<b>4.</b> La balle du haut entre dans les 3 roues, qui la lancent. Le piston redescend, les cliquets retiennent la pile."],
 v9:["<b>1.</b> Ton plateau tourne au fond du seau (servo treuil) : une alvéole passe sur le trou et lâche une balle.","<b>2.</b> La balle descend la goulotte, à travers la planche, et attend au fond du pied de la colonne.","<b>3.</b> Un bras de la roue la prend par-dessous et la monte de 40 mm : la pile avance d'un cran, le bras suivant est déjà prêt.","<b>4.</b> Le TCRT5000 voit la balle du haut partir dans les roues : la tête passe à la position suivante."],
 v8:["<b>1.</b> Ton plateau tourne au fond du seau (servo treuil) : une alvéole passe sur le trou et lâche une balle.","<b>2.</b> La balle descend la goulotte, à travers la planche, et attend au fond du pied de la colonne.","<b>3.</b> Un bras de la roue la prend par-dessous et la monte de 40 mm : la pile avance d'un cran, le bras suivant est déjà prêt.","<b>4.</b> Le TCRT5000 voit la balle du haut partir dans les roues : la tête passe à la position suivante."],
 v7:["<b>1.</b> Ton plateau tourne au fond du seau (servo treuil) : une alvéole passe sur le trou et lâche une balle.","<b>2.</b> La balle descend la goulotte, à travers la planche, et attend sur le piston au pied de la colonne.","<b>3.</b> La manivelle, cachée dans la caisse, monte le piston de 54 mm : la balle passe les cliquets et pousse la pile d'un cran.","<b>4.</b> Le TCRT5000 voit la balle du haut partir dans les roues : la tête passe à la position suivante."],
 v6:["<b>1.</b> Le plateau tourne au fond du réservoir : une alvéole passe sur le trou.","<b>2.</b> La balle tombe dans le tube, qui est aussi l'axe de rotation de la tête.","<b>3.</b> Le coude la renvoie vers l'avant, dans la tête.","<b>4.</b> Les 3 roues la pincent et la lancent. Pas de pousseur : la gravité suffit."]};
-const flyers=[];let clock=0,last=performance.now(),shot=-1,sweepI=-1,panCur=0,panGoal=0,spin=0;
+const setPara=(S,t)=>{if(!S.horn)return;setRot(S.horn,t);const a=t*Math.PI/180;S.link.position.set(0,-18*Math.sin(a),18*Math.cos(a)-18)};   // palonnier de 18 mm : la biellette reste parallèle
+const flyers=[];let tiltCur=5,tiltGoal=5,clock=0,last=performance.now(),shot=-1,sweepI=-1,panCur=0,panGoal=0,spin=0;
 function place(S,b,pl,s){const p=at(pl,s);const tl=p.y>62;const par=tl?S.tilt.i:S.pan.i;if(b.parent!==par)par.add(b);b.position.copy(p)}
 function launch(S){const p=S.tilt.i.localToWorld(V(0,212,S.c.OZ)),p2=S.tilt.i.localToWorld(V(0,213,S.c.OZ));root.worldToLocal(p);root.worldToLocal(p2);
 const f={m:mkBall(root),p:p.clone(),v:p2.sub(p).normalize().multiplyScalar(P.V*1000),t:0,ver:cur};f.m.position.copy(p);flyers.push(f);if(flyers.length>8)flyers.shift().m.removeFromParent()}
 function step(dt){const S=VS[cur],sdt=dt/SLOW[P.S];clock+=sdt;const Tc=60/P.C,n=clock/Tc,k=Math.floor(n),u=n-k;
- if($("sweep").checked){if(sweepI!==k&&u>.6){sweepI=k;panGoal=[-25,0,25][((k%3)+3)%3]}}else panGoal=P.P;const pm=CFG[cur].panMax;if(pm)panGoal=Math.max(-pm,Math.min(pm,panGoal));
+ if($("sweep").checked){if(sweepI!==k&&u>.6){sweepI=k;panGoal=[-25,0,25][((k%3)+3)%3];tiltGoal=[12,-6,4][((k%3)+3)%3]}}else{panGoal=P.P;tiltGoal=P.T}const pm=CFG[cur].panMax;if(pm)panGoal=Math.max(-pm,Math.min(pm,panGoal));
  panCur+=(panGoal-panCur)*Math.min(1,sdt*16);setRot(S.pan,panCur);if(S.pin)setRot(S.pin,-panCur*80/44);if($("sweep").checked)$("oP").textContent=Math.round(panCur)+"°";
- setRot(S.tilt,P.T);
- spin+=sdt*4*P.V*0.9;S.wheel.forEach(p=>setRot(p,spin*57.3));
+ tiltCur+=(tiltGoal-tiltCur)*Math.min(1,sdt*16);setRot(S.tilt,tiltCur);setPara(S,tiltCur);if($("sweep").checked)$("oT").textContent=(tiltCur>0?"+":"")+Math.round(tiltCur)+"°";
+ spin+=sdt*4*P.V*0.9;S.wheel.forEach(p=>setRot(p,-spin*57.3));   // au contact, la surface des roues pousse la balle vers la sortie (+y)
  let st=0,fire=false;
  if(cur!=="v6"){
   if(cur==="v7"||cur==="v8"||cur==="v9"){S.plate.o.rotation.z=(120*n)*Math.PI/180;S.pocket.forEach((b,i)=>{const a=((i*120+120*n-90)%360+360)%360;b.visible=!(a>0&&a<200)})}
   else{const off=4.2;S.plate.o.rotation.z=(90*n+off)*Math.PI/180;
   S.pocket.forEach((b,i)=>{const a=((i*90+90*n+off-60)%360+360)%360;b.visible=!(a>0&&a<200)})}
   const ph=(270+360*u)*Math.PI/180,yc=60+27*Math.cos(ph),zc=33+27*Math.sin(ph),zp=zc+Math.sqrt(45*45-(yc-60)**2),d=zp+4-55;
-  if(cur==="v8"||cur==="v9"){setRot(S.crank,-90*u);S.rod.visible=false}else{setRot(S.crank,360*u);S.rod.visible=true}S.piston.position.z=d;
+  const W4=cur==="v8"||cur==="v9";let s0=0,s1=0;if(W4){const b0=(-50+90*u)*Math.PI/180;setRot(S.crank,50-90*u);S.rod.visible=false;s0=Math.max(77,zArm(b0))-75;s1=Math.max(s0+40,zArm(b0+Math.PI/2)-75)}else{setRot(S.crank,360*u);S.rod.visible=true}S.piston.position.z=d;
   const a1=V(3.5,yc,zc),a2=V(3.5,60,zp);S.rod.position.copy(a1).add(a2).multiplyScalar(.5);S.rod.scale.set(1,a1.distanceTo(a2),1);S.rod.quaternion.setFromUnitVectors(V(0,1,0),a2.clone().sub(a1).normalize());
   const rise=u<.5?Math.max(0,d-6):48-8*ease((u-.5)/.1);
-  S.stack.forEach((b,j)=>{let s;if(j===0)s=u<.5?d:46+(u<.6?8-8*ease((u-.5)/.1):0);else s=46+40*(j-1)+rise;
-   const C9=cur==="v9",jl=C9?5:6;if(j===jl&&s>=(C9?247:287)&&shot!==k){shot=k;fire=true}b.visible=!(j===jl&&(shot===k&&u>.3));place(S,b,C9?COL9:COL,s)});
+  S.stack.forEach((b,j)=>{let s;if(W4)s=j===0?s0:s1+40*(j-1);else if(j===0)s=u<.5?d:46+(u<.6?8-8*ease((u-.5)/.1):0);else s=46+40*(j-1)+rise;
+   const C9=cur==="v9",jl=C9?5:6;if(j===jl&&s>=(C9?240:W4?280:287)&&shot!==k){shot=k;fire=true}b.visible=!(j===jl&&(shot===k&&u>.3));place(S,b,C9?COL9:COL,s)});
   const CHx=cur==="v7"||cur==="v8"||cur==="v9"?CHUTE7:CHUTE;S.drop.visible=u>.62&&u<.98;if(S.drop.visible)place(S,S.drop,CHx,CHx.len*ease((u-.62)/.33));
   st=u<.42?2:u<.6?3:u<.75?0:1;
  }else{
@@ -406,7 +412,7 @@ function step(dt){const S=VS[cur],sdt=dt/SLOW[P.S];clock+=sdt;const Tc=60/P.C,n=
   st=u<.03?0:u<.2?1:u<.27?2:u<.45?3:0;
  }
  if(fire)launch(S);
- updLoops(S,cur,panCur,P.T);
+ updLoops(S,cur,panCur,Math.round(tiltCur));
  $("cap").innerHTML=CAP[cur][st];
  for(const f of flyers){f.t+=sdt;f.v.z-=9810*sdt;f.p.addScaledVector(f.v,sdt);if(f.p.z<20&&f.v.z<0&&f.p.y>CFG[f.ver].rear+20&&Math.abs(f.p.x)<762){f.p.z=20;f.v.z*=-.85}f.m.position.copy(f.p);f.m.visible=mode==="F"&&f.ver===cur&&f.t<3&&f.p.z>-600}
 }

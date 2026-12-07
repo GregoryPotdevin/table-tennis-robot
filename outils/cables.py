@@ -185,7 +185,9 @@ MOD9_PAN = [
 MOD9_TILT = [dict(c, P=[sh40(p) for p in c["P"]]) for c in MOD_TILT]
 def st9():
     b = B8; G = G9
-    out = [c for c in st8() if c["id"] not in ("harn", "srvpan", "irp2")]
+    out = [c for c in st8() if c["id"] not in ("harn", "srvpan", "irp2", "swau", "auw")]
+    # v0.9 : pas d'arrêt d'urgence, l'interrupteur coupe tout (fusible -> interrupteur -> Wago)
+    out.append(dict(id="sww", n="Interrupteur → Wago +15 V", c="p", r=1.8, P=[[-112, -160, 50], [-104, -168, 36], [-100, -175, 28], top(b["wago1"])], fix="2 embases sur la paroi gauche."))
     out.append(dict(id="irp2", n="IR passage, côté droit (plus tard)", c="s", r=1.1, P=[[-44, -6, 110], [-40, 50, 116], [-14, 80, 116], [14, 80, 116], [40, 50, 116], [39, -4, 117]], fix="Contourne le pied par l'avant, sous la platine du servo, 2 colliers."))
     out.append(dict(id="srvpan", n="Servo d'orientation : 6 V + signal ESP32 (G15)", c="s", r=1.4, P=[top(b["buck6"], .5), [-70, -60, 30], [-55, 20, 60], [-47, 38, 82], G, [-46, 60, 118], [-16, 64, 134], [12, 60, 140], [20, 53, 141]], fix="Rallonge servo dans le faisceau jusqu'au passe-fil, puis colliers sur la jupe du coude."))
     out.append(dict(id="harn", n="Faisceau vers la tête (gaine tressée)", c="h", r=3.6, P=[top(b["esp"], .8, .5, 3), [-90, -60, 40], [-60, 20, 70], G, [-46, 63, 120], [-16, 68, 140], [18, 60, 150], A9], fix="15 V + masse, 6 V servo, 3 DShot, signal servo d'inclinaison, TCRT5000. Passe-fil de la planche, 2 colliers sur la jupe du coude, clip derrière le pilier droit."))

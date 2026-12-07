@@ -22,15 +22,16 @@ if (which=="battery") batterie7();
 if (which=="cradle") tiroir7();
 if (which=="tclamp") pinces7();
 if (which=="level") niveau7();
-if (which=="estop") arret7();
+// v0.9 : pas d'arrêt d'urgence (l'interrupteur coupe tout)
 
 if (which=="crank") roue8(0);
 if (which=="liftmotor") translate([24, wh_c[0], wh_c[1]]) rotate([0,90,0]) cylinder(d = 25, h = 50);
-if (which=="top") dessus8();
+if (which=="top") dessus9();
 if (which=="cover") carter8();
 if (which=="fork") etrier9();
 if (which=="panmotor") servo_pan9();
 if (which=="servo") servo_tilt9();
+if (which=="horn") palonnier9();
 if (which=="axle") axe9();
 if (which=="esc") esc9();
 if (which=="link") biellette9();

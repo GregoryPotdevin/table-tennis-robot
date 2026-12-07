@@ -57,8 +57,11 @@ module esc9() { translate([49, -6, yb + 4]) cube([38, 38, 10]); }
 module servo_tilt9() {
     translate([50, 30, out_z - 10]) cube([38, 20, 40]);                                     // corps (axe x, à y 40 z 272... voir palonnier)
     translate([75, 30, out_z - 17]) cube([2.5, 20, 54]);   // pattes, vissées sur le berceau (x 72-75)
-    translate([48.5, 40, out_z]) rotate([0,90,0]) cylinder(d = 6, h = 2);
-    hull() { translate([48, 40, out_z]) rotate([0,90,0]) cylinder(d = 8, h = 2); translate([48, 40, out_z + 18]) rotate([0,90,0]) cylinder(d = 5, h = 2); }   // bras du palonnier
+}
+// palonnier du servo d'inclinaison (pièce à part : il tourne autour de l'axe du servo, y 40, z out_z, du même angle que la tête)
+module palonnier9() {
+    translate([48.5, 40, out_z]) rotate([0,90,0]) cylinder(d = 6, h = 1.5);                   // cannelures
+    hull() { translate([48, 40, out_z]) rotate([0,90,0]) cylinder(d = 8, h = 2); translate([48, 40, out_z + 18]) rotate([0,90,0]) cylinder(d = 5, h = 2); }   // bras de 18 mm
 }
 module biellette9() { translate([45, 40, out_z + 18]) rotate([0,0,0]) hull() { rotate([0,90,0]) cylinder(d = 4, h = 1.5); translate([0, out_y - 40, 0]) rotate([0,90,0]) cylinder(d = 4, h = 1.5); } }
 module levier9() { difference() { hull() { translate([47.5, out_y, out_z]) rotate([0,90,0]) cylinder(d = 14, h = 4); translate([47.5, out_y, out_z + 18]) rotate([0,90,0]) cylinder(d = 7, h = 4); }
@@ -110,3 +113,6 @@ module roue9_imp() { difference() { roue8(0); translate([-5, wh_c[0], wh_c[1]]) 
 
 // v0.9 abaissée d'une balle : la colonne imprimée n'a plus de contrainte de PVC ; limite = capot de la roue à 4 bras sous la plaque du servo
 col_top = 162;
+
+// v0.9 : pas d'arrêt d'urgence, donc pas de trou Ø23 dans la planche
+module dessus9() { dessus8(); translate([-100, 60, ch]) cylinder(d = 23.2, h = top_t); }

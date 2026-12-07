@@ -51,7 +51,7 @@ else: note('Trajet de la balle (ballpath9)', False, 'sortie illisible : ' + (p.s
 # 5. câbles
 p1 = run('python3 cables.py'); p2 = run('python3 check_cables.py', env={'ONLY': 'v9'})
 ok = p1.returncode == 0 and p2.returncode == 0 and 'v9 OK' in p2.stdout
-note('Câbles (cables + check_cables)', ok, '24 câbles, boucles d\'orientation et d\'inclinaison' if ok else (p2.stdout + p2.stderr)[-300:])
+note('Câbles (cables + check_cables)', ok, f'{len(json.load(open("site/cables.json"))["v9"]["cables"])} câbles, boucles d\'orientation et d\'inclinaison' if ok else (p2.stdout + p2.stderr)[-300:])
 
 # 6. STL du dépôt = modèle
 p = run('python3 stl_check.py')
