@@ -1,5 +1,7 @@
 # Robot de tennis de table
 
+[![Vérification](https://github.com/GregoryPotdevin/table-tennis-robot/actions/workflows/verification.yml/badge.svg)](https://github.com/GregoryPotdevin/table-tennis-robot/actions/workflows/verification.yml)
+
 Un lanceur de balles à 3 roues, fait maison. Il donne de l'effet (lift, coupé, latéral), oriente la tête à gauche et à droite, et l'incline. Il est piloté par un ESP32-S3. Le budget est d'environ 300 €, et les pièces sont imprimées en 3D (Bambu P2S).
 
 **Vue 3D interactive** : https://gregorypotdevin.github.io/table-tennis-robot/
@@ -40,7 +42,13 @@ Les réglages d'impression sont dans les `LISEZMOI.txt` de chaque dossier `stl/`
 
 ## Vérifications automatiques
 
-Depuis `outils/` (il faut OpenSCAD, Python 3, trimesh et manifold3d) :
+À chaque push, le workflow **Vérification** (`.github/workflows/verification.yml`) lance toute la chaîne et affiche un tableau ✅/❌ dans l'onglet *Actions* (captures de la page 3D jointes). En local, une seule commande, depuis `outils/` :
+
+```sh
+python3 verifier.py      # tout ce qui suit + STL du dépôt = modèle + site/ = modèle + page 3D dans Chromium
+```
+
+Il faut OpenSCAD, Python 3 (trimesh, manifold3d, rtree, shapely), et Node + Playwright pour la page. Détail des étapes :
 
 ```sh
 python3 export.py 9      # régénère l'assemblage v0.9 pièce par pièce dans outils/parts9/
@@ -50,6 +58,9 @@ python3 ballpath9.py     # trajet de la balle (Ø40) à travers coude et tête, 
 python3 cables.py && ONLY=v9 python3 check_cables.py   # câbles et boucles de service
 python3 sim.py           # masses, couples des servos, trajectoires
 python3 build.py && python3 gen.py                    # reconstruit site/
+python3 stl_check.py     # chaque STL de stl/ régénéré depuis le modèle : volumes identiques
+python3 site_check.py    # site/ régénéré = site/ enregistré (pièces, volumes, chiffres)
+node test_page.mjs       # la page 3D s'ouvre sans erreur, les 5 versions s'affichent
 ```
 
 État au 7/12/2026 : aucun recouvrement, aucune collision en mouvement, la balle passe partout et les câbles sont libres.

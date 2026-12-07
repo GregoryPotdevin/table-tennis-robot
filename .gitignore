@@ -6,4 +6,11 @@ outils/parts8/
 outils/parts9/
 __pycache__/
 *.gcode
-node_modules/
+node_modules
+# sorties de outils/verifier.py
+outils/captures/
+outils/verification.md
+outils/sweep9.json
+outils/stl_check.json
+outils/site_check.json
+outils/test_page.json

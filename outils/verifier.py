@@ -1,0 +1,85 @@
+"""Chaîne complète de vérification (règle n°1 de CLAUDE.md), avec un verdict par contrôle.
+Usage : cd outils && python3 verifier.py [--sans-export] [--sans-page]
+Écrit un résumé Markdown (verification.md, et $GITHUB_STEP_SUMMARY sous GitHub Actions).
+Code de sortie 1 si un contrôle échoue."""
+import subprocess, sys, os, json, re, time
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+JEU_MIN = 1.5            # mm, jeu minimal entre pièces mobiles (sweep9)
+R = []                   # (contrôle, ok, détail)
+
+def run(cmd, env=None, timeout=1800):
+    t = time.time()
+    p = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout, env={**os.environ, **(env or {})})
+    print(f'$ {cmd}  ({time.time() - t:.0f} s)\n{p.stdout}{p.stderr}', flush=True)
+    return p
+def note(nom, ok, detail=''):
+    R.append((nom, bool(ok), detail)); print(('✅' if ok else '❌'), nom, detail, flush=True)
+
+# 1. export des pièces (toutes les versions : cables.py et la vue 3D en ont besoin)
+if '--sans-export' not in sys.argv:
+    import shutil   # dossiers vidés : les attaches de câbles (cables.py) ne doivent pas fausser sweep9
+    for d in ('parts', 'parts6', 'parts7', 'parts8', 'parts9'): shutil.rmtree(d, ignore_errors=True)
+    errs = []
+    for v in '56789':
+        p = run(f'python3 export.py {v}')
+        errs += [l for l in p.stdout.splitlines() if l.startswith('ERR')] + ([p.stderr.strip()[-200:]] if p.returncode else [])
+    note('Export OpenSCAD (v5 à v9)', not errs, '; '.join(errs[:3]))
+
+# 2. interférences statiques : aucune ligne
+p = run('python3 interf9.py')
+lignes = [l for l in p.stdout.splitlines() if l.strip()]
+note('Interférences (interf9)', p.returncode == 0 and not lignes,
+     'aucune' if not lignes else f'{len(lignes)} : ' + ' ; '.join(lignes[:3]))
+
+# 3. balayage orientation × inclinaison : aucune collision, jeu >= 1,5 mm
+p = run('python3 sweep9.py')
+try:
+    s = json.load(open('sweep9.json'))['v9']; jeu = min(t[2] for t in s['tight'])
+    t0 = min(s['tight'], key=lambda t: t[2])
+    note('Débattement (sweep9)', p.returncode == 0 and not s['collisions'] and jeu >= JEU_MIN,
+         f"{s['poses']} poses, collisions : {len(s['collisions'])}, jeu mini {jeu} mm ({t0[0]}/{t0[1]} à {t0[3]}°, {t0[4]}°)")
+except Exception as e: note('Débattement (sweep9)', False, str(e)[:200])
+
+# 4. trajet de la balle : jeu > 0 à toutes les positions
+p = run('python3 ballpath9.py')
+jeux = [(m[0], m[1], float(m[2]), m[3]) for m in re.findall(r"^(-?\d+) (-?\d+) jeu mini balle \(([-\d.]+), '(\w+)'\)", p.stdout, re.M)]
+if len(jeux) == 9:
+    w = min(jeux, key=lambda j: j[2])
+    note('Trajet de la balle (ballpath9)', w[2] > 0, f'9 positions, jeu mini {w[2]} mm ({w[3]})')
+else: note('Trajet de la balle (ballpath9)', False, 'sortie illisible : ' + (p.stderr or p.stdout)[-200:])
+
+# 5. câbles
+p1 = run('python3 cables.py'); p2 = run('python3 check_cables.py', env={'ONLY': 'v9'})
+ok = p1.returncode == 0 and p2.returncode == 0 and 'v9 OK' in p2.stdout
+note('Câbles (cables + check_cables)', ok, '24 câbles, boucles d\'orientation et d\'inclinaison' if ok else (p2.stdout + p2.stderr)[-300:])
+
+# 6. STL du dépôt = modèle
+p = run('python3 stl_check.py')
+m = re.search(r'STL périmés : (\d+)', p.stdout)
+pb = [l.split()[0] for l in p.stdout.splitlines() if 'PÉRIMÉ' in l or 'erreur' in l]
+n = len([l for l in p.stdout.splitlines() if l.rstrip().endswith('OK')])
+note('STL à jour (stl_check)', p.returncode == 0, f'{n} fichiers identiques au modèle' if p.returncode == 0 else 'périmés : ' + ', '.join(pb))
+
+# 7. vue 3D régénérée = vue publiée
+run('python3 sim.py'); pb_ = run('python3 build.py'); pg = run('python3 gen.py')
+p = run('python3 site_check.py')
+diff = [l for l in p.stdout.splitlines() if 'à jour' not in l]
+note('Vue 3D à jour (build + gen + site_check)', pb_.returncode == 0 and pg.returncode == 0 and p.returncode == 0,
+     'site/ correspond au modèle' if p.returncode == 0 else ' ; '.join(diff)[:400])
+
+# 8. la page s'ouvre dans un navigateur
+if '--sans-page' not in sys.argv:
+    p = run('node test_page.mjs', timeout=300)
+    try: t = json.load(open('test_page.json'))
+    except Exception: t = []
+    ko = [x for x in t if not x['ok']]
+    note('Page 3D dans Chromium (test_page)', p.returncode == 0 and t and not ko,
+         f'{len(t)} tests, captures dans outils/captures/' if not ko else ' ; '.join(f"{x['test']} {x['detail']}" for x in ko)[:400])
+
+md = ['## Vérification du modèle v0.9', '', '| | Contrôle | Détail |', '|---|---|---|']
+md += [f"| {'✅' if ok else '❌'} | {n} | {d.replace('|', '/')} |" for n, ok, d in R]
+md += ['', f"**{sum(ok for _, ok, _ in R)}/{len(R)} contrôles réussis.**"]
+open('verification.md', 'w').write('\n'.join(md) + '\n')
+if os.environ.get('GITHUB_STEP_SUMMARY'): open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write('\n'.join(md) + '\n')
+print('\n'.join(md))
+sys.exit(0 if all(ok for _, ok, _ in R) else 1)

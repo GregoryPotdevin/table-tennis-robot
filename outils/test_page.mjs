@@ -1,0 +1,61 @@
+// Test de la vue 3D (site/index.html) dans Chromium : aucune erreur JS, les 5 modèles se chargent,
+// chaque version s'affiche (image non vide). Captures dans outils/captures/.
+// Usage : node test_page.mjs   (depuis outils/ ; THREE_DIR=…/node_modules/three pour se passer du CDN)
+import { chromium } from 'playwright';
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = path.join(ROOT, 'outils', 'captures'); fs.mkdirSync(OUT, { recursive: true });
+const THREE = process.env.THREE_DIR;
+const MIME = { '.html': 'text/html', '.json': 'application/json', '.js': 'text/javascript' };
+const serve = (route, f) => fs.existsSync(f)
+  ? route.fulfill({ path: f, contentType: MIME[path.extname(f)] || 'application/octet-stream' })
+  : route.fulfill({ status: 404, body: '' });
+
+const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const pg = await b.newPage({ viewport: { width: 1100, height: 900 } });
+const errs = [];
+pg.on('pageerror', e => errs.push('JS : ' + e.message));
+pg.on('console', m => { if (m.type() === 'error') errs.push('console : ' + m.text()); });
+pg.on('requestfailed', r => errs.push('requête : ' + r.url()));
+pg.on('response', r => { if (r.status() >= 400) errs.push(`HTTP ${r.status()} : ${r.url()}`); });
+await pg.route('http://loc/**', r => serve(r, path.join(ROOT, 'site', new URL(r.request().url()).pathname)));
+if (THREE) await pg.route('https://cdn.jsdelivr.net/npm/three@0.160.0/**', r =>
+  serve(r, path.join(THREE, new URL(r.request().url()).pathname.split('three@0.160.0/')[1])));
+
+const res = [];
+const t0 = Date.now();
+await pg.goto('http://loc/index.html');
+let ok = true;
+try { await pg.waitForSelector('#load', { state: 'detached', timeout: 90000 }); }
+catch { ok = false; errs.push('les modèles ne se sont pas chargés en 90 s : ' + await pg.textContent('#load').catch(() => '?')); }
+res.push({ test: 'chargement des 5 modèles', ok, detail: ok ? `${((Date.now() - t0) / 1000).toFixed(1)} s` : '' });
+
+// écart-type des pixels d'une capture : ~0 si le canvas est vide
+const spread = async png => pg.evaluate(async b64 => {
+  const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();
+  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+  const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data;
+  let s = 0, s2 = 0, n = d.length / 4; for (let i = 0; i < d.length; i += 4) { const v = d[i] + d[i + 1] + d[i + 2]; s += v; s2 += v * v; }
+  return Math.sqrt(s2 / n - (s / n) ** 2);
+}, png.toString('base64'));
+
+if (ok) for (const v of ['v5', 'v6', 'v7', 'v8', 'v9']) {
+  const n0 = errs.length;
+  await pg.click('#' + v); await pg.waitForTimeout(2500);
+  const png = await pg.locator('#cv').screenshot();
+  fs.writeFileSync(path.join(OUT, `${v}.png`), png);
+  const sd = await spread(png);
+  res.push({ test: `affichage ${v}`, ok: sd > 8 && errs.length === n0, detail: `contraste ${sd.toFixed(0)}` });
+}
+if (ok) {   // animation + câblage en v9
+  const n0 = errs.length;
+  await pg.click('#v9'); await pg.click('#play'); await pg.waitForTimeout(2500);
+  await pg.check('#wires'); await pg.waitForTimeout(1500);
+  fs.writeFileSync(path.join(OUT, 'v9_fonctionnement.png'), await pg.screenshot());
+  res.push({ test: 'animation et câblage v9', ok: errs.length === n0, detail: '' });
+}
+res.push({ test: 'aucune erreur dans la page', ok: errs.length === 0, detail: errs.slice(0, 5).join(' | ') });
+await b.close();
+for (const r of res) console.log(r.ok ? 'OK ' : 'ÉCHEC', r.test, r.detail);
+fs.writeFileSync(path.join(ROOT, 'outils', 'test_page.json'), JSON.stringify(res));
+process.exit(res.every(r => r.ok) ? 0 : 1);

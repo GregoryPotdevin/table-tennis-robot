@@ -1,0 +1,49 @@
+name: Vérification
+
+# Règle n°1 de CLAUDE.md, à chaque push : export OpenSCAD, interférences, débattement, trajet de la balle,
+# câbles, STL du dépôt = modèle, vue 3D = modèle, page 3D dans Chromium.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifier:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Outils
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q openscad
+          openscad --version
+          pip install -q trimesh manifold3d numpy scipy rtree shapely networkx
+          cd outils && npm install --no-save --silent playwright && npx playwright install --with-deps chromium
+      - name: Contrôles
+        run: cd outils && python3 verifier.py
+      - name: Captures et rapports
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: verification
+          path: |
+            outils/verification.md
+            outils/captures/
+            outils/*_check.json
+            outils/test_page.json
+            outils/sweep9.json
+          if-no-files-found: ignore

@@ -19,5 +19,5 @@ for pan in (-20,0,20):
         lo,hi=mm.bounds; sel=((pts>lo-25)&(pts<hi+25)).all(1)
         if not sel.any(): continue
         d=-trimesh.proximity.signed_distance(mm,pts[sel]).max()   # distance centre balle -> pièce
-        if d-20<worst[0]: worst=(round(d-20,1),n)
+        if d-20<worst[0]: worst=(round(float(d-20),1),n)
     print(pan,tilt,'jeu mini balle',worst)

@@ -14,6 +14,8 @@ Après TOUTE modification d'un `.scad` :
 6. régénère les STL **depuis le même modèle** (`cad/assemblage/v09_impression.scad`, ou `rotate([-90,0,0]) manchon_v4()` pour le manchon) et compare les volumes avec ceux de `stl/`. Un écart signifie un fichier périmé ;
 7. `python3 build.py && python3 gen.py` pour la vue 3D (`site/`).
 
+Raccourci : `python3 verifier.py` enchaîne tout (étapes 1 à 7, plus `stl_check.py`, `site_check.py` et le test de la page) et donne un verdict par contrôle ; le même script tourne sur GitHub à chaque push (workflow *Vérification*).
+
 Toute nouvelle vis ou tout nouvel axe se modélise comme une pièce factice dans `cad/assemblage/ex9.scad` : c'est ce qui permet au contrôle d'interférences de détecter un trou manquant.
 
 ## Pièges OpenSCAD connus
