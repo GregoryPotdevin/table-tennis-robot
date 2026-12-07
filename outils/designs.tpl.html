@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Plaque avant : 6 designs</title>
+<title>Plaque avant : 12 designs</title>
 <style>
 :root{--bg:#f4f3ef;--ink:#17181b;--mut:#61656d;--line:#dcdad3;--card:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -17,12 +17,12 @@ ul{margin:10px 0 0;padding-left:18px;color:var(--ink)}li{margin:2px 0}
 .note{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .note h2{font-size:15px;margin:0 0 6px}.hint{font-size:12px;color:var(--mut);padding:6px 14px 0}
 </style></head><body><main>
-<h1>Plaque avant : 6 designs</h1>
+<h1>Plaque avant : 12 designs</h1>
 <p class="sub">Relief de 0,8 mm en 2<sup>e</sup> couleur, sur la vraie plaque de la tête (mêmes trous, mêmes vis). Glisse sur une vue pour la tourner.</p>
 <div class="grid" id="grid"></div>
 <div class="note"><h2>Impression en 2 couleurs sans AMS</h2>
 Plaque imprimée face avant vers le haut. Dans Bambu Studio : clic droit sur la couche à <b>4,0 mm</b> → « Ajouter une pause » (ou changement de filament). Le relief sort dans la 2<sup>e</sup> couleur. 3 couches de relief en 0,2 mm (0,8 mm). Les fraisures des 6 vis restent libres : le décor les évite.<br>
-Fichier : <code>cad/tete/plaque_avant_designs.scad</code> (<code>style</code> = 1 à 6 ; <code>quoi</code> = plaque ou relief).</div>
+Fichier : <code>cad/tete/plaque_avant_designs.scad</code> (<code>style</code> = 1 à 12 ; <code>quoi</code> = plaque ou relief).</div>
 </main>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
@@ -39,9 +39,23 @@ const D=[
   li:["Graphique et calme, effet « vibration » en lumière rasante.","Les ondes s'arrêtent au bord de la plaque."]},
  {k:"Design 5 · course",name:"RAFALE",cls:"",tag:"Nid d'abeille façon carbone de voiture de course, nom dans un bandeau.",c:[0xf3f1ea,0xd62828],cn:["blanc","rouge"],r:"relief5",
   li:["Look technique ; les alvéoles font 9 mm.","Couche de relief fine : imprimer lentement (parois de 1 mm)."]},
- {k:"Design 6 · mascotte",name:"CRACHOU",cls:"",tag:"Un petit monstre qui crache les balles : yeux, sourcils, lèvres et crocs autour de la sortie.",c:[0x6a3fb5,0xfafafa],cn:["violet","blanc"],r:"relief6",
-  li:["Le préféré des enfants (probablement).","Pupilles = couleur de la plaque, pas besoin de 3e filament."]}];
-const ld=new STLLoader();const geo=n=>{const b=Uint8Array.from(atob(DATA[n]),c=>c.charCodeAt(0)).buffer;const g=ld.parse(b);g.computeVertexNormals();return g};
+ {k:"Design 6 · kawaii",name:"PINGY",cls:"",tag:"Une frimousse kawaii : grands yeux brillants, joues rosies « /// » façon manga, un petit croc. La sortie, c'est sa bouche.",c:[0xff9ec7,0x4a1942],cn:["rose bonbon","prune"],r:"relief6",
+  li:["Reflets des yeux = couleur de la plaque.","Police ronde Fredoka (libre)."]},
+ {k:"Design 7 · girly",name:"SAKURA",cls:"",tag:"Fleurs de cerisier de toutes tailles et pétales qui s'envolent.",c:[0xf9d3e0,0xc2185b],cn:["rose pâle","framboise"],r:"relief7",
+  li:["Cœur des fleurs ajouré.","Très doux en PLA/PETG mat."]},
+ {k:"Design 8 · girly",name:"ARC-EN-PING",cls:"",tag:"Un arc-en-ciel au-dessus de la sortie, posé sur 2 petits nuages.",c:[0xc9b6f2,0xffffff],cn:["lilas","blanc"],r:"relief8",
+  li:["En AMS : 5 couleurs possibles pour les bandes.","Sinon blanc sur lilas, très lisible."]},
+ {k:"Design 9 · girly",name:"MIAOU",cls:"",tag:"Une tête de chat : oreilles, yeux fermés tout contents, truffe en cœur, moustaches.",c:[0xfbf7f2,0xe75a9b],cn:["blanc","rose"],r:"relief9",
+  li:["La sortie devient la bouche du chat.","Marche aussi en noir + blanc (chat noir)."]},
+ {k:"Design 10 · girly",name:"PAILLETTES",cls:"",tag:"Étoiles, scintillements et cœurs semés sur toute la plaque.",c:[0x3b1d4a,0xe8c15a],cn:["prune foncé","or"],r:"relief10",
+  li:["Superbe en filament « silk » doré.","Les petits motifs font au moins 3 mm."]},
+ {k:"Design 11 · girly",name:"PAPILLONG",cls:"",tag:"Un papillon dont le corps est la sortie : 4 ailes à pois, 2 antennes.",c:[0xa8e6dc,0x7b3fa0],cn:["turquoise pastel","violet"],r:"relief11",
+  li:["Les ailes suivent les 3 lobes de la plaque.","Pois ajoutés dans les grandes ailes."]},
+ {k:"Design 12 · kawaii",name:"BOBA",cls:"",tag:"Les perles d'un bubble tea qui remontent, pleines ou en anneau, avec 2 cœurs.",c:[0xc7f0d8,0x5b3a29],cn:["menthe","brun boba"],r:"relief12",
+  li:["Pleins/vides alternés : relief varié.","Nom court, grosse police ronde."]}];
+const ld=new STLLoader();const G={};   /* modèles STL compressés (gzip + base64) */
+const un=async n=>{const b=Uint8Array.from(atob(DATA[n]),c=>c.charCodeAt(0));const r=new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip")));const g=ld.parse(await r.arrayBuffer());g.computeVertexNormals();return g};
+await Promise.all(Object.keys(DATA).map(async n=>G[n]=await un(n)));const geo=n=>G[n];
 const gP=geo("plaque");const grid=document.getElementById("grid");
 for(const d of D){
  const card=document.createElement("div");card.className="card";

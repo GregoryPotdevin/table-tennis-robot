@@ -4,9 +4,12 @@
 //  pause / changement de filament à 4,0 mm (dernière couche de la plaque), le relief sort dans la 2e couleur.
 //  Usage : openscad -D 'style=1' -D 'quoi="relief"' plaque_avant_designs.scad   (quoi = plaque | relief)
 //  1 = TRISPIN (vortex 3 pales)   2 = PING KONG (arcade pixel)   3 = EFFET BŒUF (bande dessinée)
-//  4 = ONDE DE CHOC (ondes)       5 = RAFALE (nid d'abeille)     6 = CRACHOU (monstre cracheur)
+//  4 = ONDE DE CHOC (ondes)       5 = RAFALE (nid d'abeille)     6 = PINGY (frimousse kawaii)
+//  7 = SAKURA (fleurs)            8 = ARC-EN-PING (arc-en-ciel)  9 = MIAOU (chat)
+// 10 = PAILLETTES (étoiles)      11 = PAPILLONG (papillon)      12 = BOBA (bulles)
 // =====================================================================
 include <tete_3roues.scad>
+use <polices/Fredoka-Bold.ttf>              // police ronde (SIL OFL, voir polices/OFL-Fredoka.txt)
 part = "none";
 style = 1; quoi = "relief";
 relief = 0.8;
@@ -61,14 +64,60 @@ module deco5() {                             // RAFALE : nid d'abeille façon ca
     difference() { circle(r = 38.2); circle(r = 36); }
     nom("RAFALE", 9);
 }
-module deco6() {                             // CRACHOU : un petit monstre qui crache les balles
-    for (s = [-1, 1]) translate([s * 22, 56]) difference() { circle(r = 11); translate([-s * 3, -2]) circle(r = 5); }   // yeux (pupilles = couleur de la plaque)
-    for (s = [-1, 1]) translate([s * 22, 72]) rotate(s * -12) translate([-9, 0]) square([18, 3]);                      // sourcils
-    difference() { circle(r = 41); circle(r = 38.5); }                                                                  // lèvres
-    for (a = [60:20:120], b = [0, 180]) rotate(a + b) polygon([[38.6, -3.6], [33.6, 0], [38.6, 3.6]]);               // crocs
-    nom("CRACHOU", 9.5);
+FR = "Fredoka Light:style=Bold";
+module coeur(t) scale(t / 10) translate([0, 2]) { rotate(45) square(7.07, center = true); for (s = [-1, 1]) translate([s * 2.5, 2.5]) circle(r = 3.54, $fn = 32); }
+module etoile(r, n = 5, k = 0.45) polygon([for (i = [0:2*n-1]) let(a = 90 + i * 180 / n, q = i % 2 ? r * k : r) [q * cos(a), q * sin(a)]]);
+module scintille(r) etoile(r, 4, 0.28);
+module fleur(r) difference() { union() { for (i = [0:4]) rotate(i * 72 + 18) translate([r * 0.52, 0]) circle(r = r * 0.48, $fn = 32); } circle(r = r * 0.22, $fn = 24); }
+module nuage(t) scale(t / 10) { translate([-6, 0]) circle(r = 4.2, $fn = 32); circle(r = 6, $fn = 32); translate([6, -0.5]) circle(r = 4.4, $fn = 32); translate([-9, -4.5]) square([18, 4.5]); }
+module deco6() {                             // PINGY : frimousse kawaii (yeux brillants, joues « /// », petit croc)
+    for (s = [-1, 1]) translate([s * 20, 50]) difference() { circle(r = 9.5); translate([s * 2.8, 3.2]) circle(r = 3.3); translate([-s * 3.2, -3.2]) circle(r = 1.5); }   // yeux + reflets
+    for (s = [-1, 1], i = [-1:1]) translate([s * 44 + i * 4.5, 17]) rotate(-25) square([2.2, 8], center = true);   // joues
+    difference() { circle(r = 38.6); circle(r = 36.4); }
+    translate([9, 36]) polygon([[-4, 0], [4, 0], [0, -5.2]]);                                                          // petit croc
+    nom("PINGY", 10, FR);
+}
+module deco7() {                             // SAKURA : fleurs de cerisier + pétales qui volent
+    for (f = [[-25, 60, 8], [8, 62, 9], [-28, 45, 5], [55, -8, 10], [44, -26, 6], [-50, -12, 10], [-57, 10, 6], [-38, -32, 5], [40, 30, 5]]) translate([f[0], f[1]]) rotate(f[2] * 13) fleur(f[2]);
+    for (q = [[-10, 70, 30], [24, 48, 140], [62, 6, 10], [-60, -28, 70], [-12, 48, -20]]) translate([q[0], q[1]]) rotate(q[2]) scale([1, 0.55]) circle(r = 3, $fn = 24);
+    nom("SAKURA", 10, FR);
+}
+module deco8() {                             // ARC-EN-PING : arc-en-ciel au-dessus de la sortie, 2 nuages
+    intersection() { for (i = [0:4]) difference() { circle(r = 40 + 6.5*i + 3.8); circle(r = 40 + 6.5*i); } translate([-100, 0]) square([200, 100]); }
+    for (s = [-1, 1]) translate([s * 58, -6]) nuage(13);
+    nom("ARC-EN-PING", 7.2, FR);
+}
+module deco9() {                             // MIAOU : chat (oreilles, yeux « ^ ^ », moustaches, truffe) ; visage centré sur le lobe du haut
+    cx = -7;
+    for (e = [[cx - 19, 61, 14], [cx + 19, 61, -14]]) translate([e[0], e[1]]) rotate(e[2]) offset(r = 1.5) polygon([[-7, -5], [7, -5], [0, 8]]);   // oreilles
+    for (s = [-1, 1]) translate([cx + s * 17, 44]) difference() { circle(r = 6, $fn = 40); circle(r = 4, $fn = 40); translate([-7, -7]) square([14, 7]); }   // yeux fermés ^ ^
+    translate([cx, 40]) rotate(180) coeur(6);                                                                            // truffe (cœur à l'envers)
+    for (s = [-1, 1], a = [-12, 0, 12]) translate([s * 40, 0]) rotate(s < 0 ? 180 - a : a) translate([0, -1]) square([22, 2]);   // moustaches
+    nom("MIAOU", 10, FR);
+}
+module deco10() {                            // PAILLETTES : étoiles, scintillements et cœurs
+    for (e = [[-24, 60, 8], [10, 66, 6], [56, -2, 8], [-52, -12, 8], [42, -28, 5], [-36, -34, 5]]) translate([e[0], e[1]]) rotate(e[2] * 7) etoile(e[2]);
+    for (e = [[-6, 48, 4], [26, 50, 5], [66, -14, 4], [-60, 10, 4], [38, 26, 4], [-28, 44, 3.5]]) translate([e[0], e[1]]) scintille(e[2]);
+    for (e = [[48, -14, 6], [-46, 12, 6], [-12, 72, 5]]) translate([e[0], e[1]]) coeur(e[2]);
+    nom("PAILLETTES", 7, FR);
+}
+module aile(rx, ry) difference() { scale([rx, ry]) circle(r = 1, $fn = 48); scale([rx - 2.4, ry - 2.4]) circle(r = 1, $fn = 48); }
+module deco11() {                            // PAPILLONG : papillon dont le corps est la sortie (ailes dans les lobes gauche et droit)
+    for (w = [[-49, 8, 14, 18, 20], [50, 3, 13, 14, -20]]) translate([w[0], w[1]]) rotate(w[4]) { aile(w[2], w[3]); translate([0, 3]) circle(r = 3.6); translate([2, -7]) circle(r = 2.4); }
+    for (w = [[-44, -27, 11, 8, -25], [45, -24, 10, 8, 25]]) translate([w[0], w[1]]) rotate(w[4]) { aile(w[2], w[3]); circle(r = 2.6); }
+    for (s = [-1, 1]) { hull() { translate([s * 5 - 3, 40]) circle(r = 1); translate([s * 12 - 3, 64]) circle(r = 1); } translate([s * 12 - 3, 64]) circle(r = 3); }   // antennes
+    difference() { circle(r = 38.5); circle(r = 36.2); }
+    nom("PAPILLONG", 7.6, FR);
+}
+module deco12() {                            // BOBA : bulles de bubble tea qui montent + cœurs
+    for (b = [[-25, 60, 7, 0], [6, 64, 5, 1], [-10, 48, 4, 0], [24, 50, 4, 1], [52, -4, 8, 0], [62, -22, 4, 1], [42, 20, 4, 0], [-50, -14, 7, 1], [-58, 8, 5, 0], [-40, -33, 4, 0]])
+        translate([b[0], b[1]]) difference() { circle(r = b[2], $fn = 40); if (b[3]) circle(r = b[2] - 1.8, $fn = 40); else translate([-b[2] * 0.35, b[2] * 0.35]) circle(r = b[2] * 0.25, $fn = 20); }
+    for (c = [[-32, 44, 6], [40, 32, 5], [-46, 14, 5]]) translate([c[0], c[1]]) coeur(c[2]);
+    nom("BOBA", 11, FR);
 }
 if (quoi == "plaque") front_plate();
-if (quoi == "relief") slab(yf - 0.01, yf + relief) intersection() { zone();
+if (quoi == "relief") slab(yf - 0.01, yf + relief) intersection($fn = 40) { zone();
     if (style == 1) deco1(); if (style == 2) deco2(); if (style == 3) deco3();
-    if (style == 4) deco4(); if (style == 5) deco5(); if (style == 6) deco6(); }
+    if (style == 4) deco4(); if (style == 5) deco5(); if (style == 6) deco6();
+    if (style == 7) deco7(); if (style == 8) deco8(); if (style == 9) deco9();
+    if (style == 10) deco10(); if (style == 11) deco11(); if (style == 12) deco12(); }
