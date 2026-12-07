@@ -1,7 +1,7 @@
 """Balayage fin orientation × inclinaison : collisions + jeu minimal entre groupes, v0.5 et v0.6."""
 import os, trimesh, numpy as np, glob, math, json, itertools, sys
 from trimesh.transformations import rotation_matrix as R
-PAN={'fork','axle','servo','horn','esc','clippan'}
+PAN={'fork','axle','servo','horn','esc','covesc','clippan'}
 TILT={'lever','frame','front','sleeve','gate','ringn','prox','hub','tyre','clamp','mplate','motor','cliptilt'}
 OKP={frozenset(p) for p in [('axle','sleeve'),('panring','column'),('elbow','column'),('panring','support'),('panring','belt'),('elbow','droptube'),('panring','droptube'),('clippan','fork'),('cliptilt','sleeve'),('esc','fork'),('axle','fork'),('servo','fork'),('servo','axle'),('clipfix','support'),('panring','clipfix'),('panring','hall'),('lever','axle'),('lever','fork'),('lever','servo'),('panmotor','fork'),('esc','fork')]}
 out={}

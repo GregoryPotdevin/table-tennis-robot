@@ -35,7 +35,7 @@ JOBS = {
 }
 SAME = {'tete/' + n: 'roues/' + n for n in ('moyeu_M5.stl', 'moyeu_M6.stl', 'moyeu_chambre_M5.stl',
         'bande_TPU.stl', 'bague_serrage.stl', 'bague_serrage_chambre.stl', 'guide_coupe_chambre.stl')}
-V9P = ['pied_colonne', 'coude_support', 'etrier', 'levier', 'roue_4bras', 'capot_roue',
+V9P = ['pied_colonne', 'coude_support', 'etrier', 'levier', 'roue_4bras', 'capot_roue', 'capot_esc', 'capot_servo_pan',
        'goulotte', 'equerre_moteur', 'tiroir_batterie']
 
 tmp = tempfile.mkdtemp(prefix='stlchk_')

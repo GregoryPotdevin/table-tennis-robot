@@ -52,6 +52,8 @@ module etrier9_plein() {
         for (y = [35, 45], z = [out_z - 15, out_z + 35]) translate([71, y, z]) rotate([0,90,0]) cylinder(d = 2.6, h = 5, $fn = 16);
     }
     translate([47, -8, yb]) cube([42, 42, 4]);                                             // tablette de l'ESC
+    difference() { translate([70, 34, out_z + 40]) cube([10, 12, 6]);                      // bossage : vis du capot (M3 autotaraudeuse)
+        translate([75, 40, out_z + 41]) cylinder(d = 2.6, h = 6, $fn = 16); }
 }
 module esc9() { translate([49, -6, yb + 4]) cube([38, 38, 10]); }
 module servo_tilt9() {
@@ -97,6 +99,7 @@ module coude9b() { difference() {
     translate([24.5, -3.4, skirt_z - 1]) cube([4, 6.8, colp_top - skirt_z + 1]);           // rainure de la languette
     for (x = [-14.75, 34.75], y = [pan_y - 5, pan_y + 5]) translate([x, y, skirt_z + 20]) cylinder(d = 2.6, h = 20, $fn = 16);   // vis des pattes du servo (M3 autotaraudeuses)
     for (y = [-8, 8]) translate([-24, y, skirt_z + 12]) rotate([0,-90,0]) cylinder(d = 3.4, h = 10, $fn = 16);   // passage des 2 vis M3
+    for (x = [-20, 31]) translate([x, pan_y, skirt_z + 20]) rotate([0,90,0]) cylinder(d = 2.6, h = 7, $fn = 16);   // vis du capot du servo
     translate([0,0,colp_top - 0.01]) cylinder(d1 = col_id, d2 = tube_id, h = 3);
     for (i = [0:len(ELB)-2]) hull() { translate([0, ELB[i][0], ELB[i][1]]) sphere(d = tube_id, $fn = 32); translate([0, ELB[i+1][0], ELB[i+1][1]]) sphere(d = tube_id, $fn = 32); }
     translate([0, pan_y - 13, out_z - 3]) rotate([-90,0,0]) cylinder(d1 = tube_id, d2 = 50, h = 11.1);
@@ -116,3 +119,32 @@ col_top = 162;
 
 // v0.9 : pas d'arrêt d'urgence, donc pas de trou Ø23 dans la planche
 module dessus9() { dessus8(); translate([-100, 60, ch]) cylinder(d = 23.2, h = top_t); }
+
+// ---------- capots (v0.9) : propres, et les câbles ne pendent plus ----------
+// capot de l'ESC et du servo d'inclinaison : tourne avec l'orientation ; accroché sous l'avant de la tablette + 1 vis M3 en haut.
+// Ouvert côté intérieur (x < 45) : la biellette et le palonnier bougent librement. Fentes d'aération au-dessus de l'ESC.
+module capot9_esc() { difference() {
+    union() {
+        translate([45, -11, out_z + 46]) cube([48, 68, 2]);                                // dessus
+        translate([45, -11, yb - 2]) cube([48, 2, out_z + 48 - yb + 2]);                  // avant
+        translate([91, -11, yb - 2]) cube([2, 68, out_z + 48 - yb + 2]);                  // côté extérieur
+        translate([56, 55, yb + 20]) cube([37, 2, out_z + 48 - yb - 20]);                 // arrière (laisse passer la biellette)
+        translate([50, -11, yb - 2]) cube([36, 6, 2]);                                     // crochet sous la tablette
+    }
+    for (i = [0:4]) translate([52 + 7*i, -2, out_z + 45]) cube([3, 30, 4]);                // aération
+    translate([75, 40, out_z + 45]) cylinder(d = 3.4, h = 4, $fn = 16);                    // vis M3
+    translate([75, 40, out_z + 47]) cylinder(d = 6.2, h = 2, $fn = 24);
+} }
+// capot du servo d'orientation : fixe, posé sur la plaque du coude, 2 vis M3 dans les piliers ; le palonnier alu reste au-dessus.
+// Ouvert côté colonne (la jupe du coude ferme l'avant).
+module capot9_pan() { translate([0, pan_y, 0]) difference() {
+    union() {
+        translate([-21.5, -12, bear_z + 26.5]) cube([61, 26, 2]);                         // dessus
+        for (x = [-21.5, 37.5]) translate([x, -12, skirt_z + 4]) cube([2, 26, bear_z + 28.5 - skirt_z - 4]);   // côtés
+        translate([-21.5, 12, skirt_z + 4]) cube([61, 2, bear_z + 28.5 - skirt_z - 4]);   // arrière
+    }
+    translate([0, 0, bear_z + 25]) cylinder(d = 12, h = 5);                                // passage de l'axe
+    for (x = [14, -48]) translate([x, 2, skirt_z]) cube([34, 20, 60]);                    // coins arrière ouverts : la tête y passe (orientation ±20°, inclinaison -15°)
+    for (x = [-23, 36]) translate([x, 0, skirt_z + 20]) rotate([0, 90, 0]) cylinder(d = 3.4, h = 4, $fn = 16);   // vis M3
+    translate([-23, -8, skirt_z + 4 - 1]) cube([4, 16, 12]);                               // sortie du câble du servo
+} }

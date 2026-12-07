@@ -43,6 +43,8 @@ if (which=="fork") etrier9();
 if (which=="panmotor") servo_pan9();
 if (which=="servo") servo_tilt9();
 if (which=="horn") palonnier9();
+if (which=="covesc") capot9_esc();
+if (which=="covpan") capot9_pan();
 if (which=="axle") axe9();
 if (which=="esc") esc9();
 if (which=="link") biellette9();

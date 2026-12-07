@@ -172,7 +172,7 @@ def st8():
     return out
 # ---------------- v0.9 : coude fixe, étrier tournant autour de (0, 40), tête à z 232 ----------------
 G9 = [-45, 40, 95]
-A9 = [34, 53, 164]        # clip fixe : derrière le pilier droit de la platine du servo d'orientation
+A9 = [38, 58, 170]        # clip fixe : sur l'arrière du capot du servo d'orientation, côté droit
 R9 = [34, 52, 190]        # clip tournant : sous la traverse de l'étrier, à côté du bras droit
 P19 = [44, 63, 207]       # clip sur le bras droit de l'étrier, sous l'axe
 sh40 = lambda p: [p[0], p[1], p[2] - 40]
@@ -190,7 +190,7 @@ def st9():
     out.append(dict(id="sww", n="Interrupteur → Wago +15 V", c="p", r=1.8, P=[[-112, -160, 50], [-104, -168, 36], [-100, -175, 28], top(b["wago1"])], fix="2 embases sur la paroi gauche."))
     out.append(dict(id="irp2", n="IR passage, côté droit (plus tard)", c="s", r=1.1, P=[[-44, -6, 110], [-40, 50, 116], [-14, 80, 116], [14, 80, 116], [40, 50, 116], [39, -4, 117]], fix="Contourne le pied par l'avant, sous la platine du servo, 2 colliers."))
     out.append(dict(id="srvpan", n="Servo d'orientation : 6 V + signal ESP32 (G15)", c="s", r=1.4, P=[top(b["buck6"], .5), [-70, -60, 30], [-55, 20, 60], [-47, 38, 82], G, [-46, 60, 118], [-16, 64, 134], [12, 60, 140], [20, 53, 141]], fix="Rallonge servo dans le faisceau jusqu'au passe-fil, puis colliers sur la jupe du coude."))
-    out.append(dict(id="harn", n="Faisceau vers la tête (gaine tressée)", c="h", r=3.6, P=[top(b["esp"], .8, .5, 3), [-90, -60, 40], [-60, 20, 70], G, [-46, 63, 120], [-16, 68, 140], [18, 60, 150], A9], fix="15 V + masse, 6 V servo, 3 DShot, signal servo d'inclinaison, TCRT5000. Passe-fil de la planche, 2 colliers sur la jupe du coude, clip derrière le pilier droit."))
+    out.append(dict(id="harn", n="Faisceau vers la tête (gaine tressée)", c="h", r=3.6, P=[top(b["esp"], .8, .5, 3), [-90, -60, 40], [-60, 20, 70], G, [-46, 63, 120], [-16, 68, 140], [18, 60, 150], A9], fix="15 V + masse, 6 V servo, 3 DShot, signal servo d'inclinaison, TCRT5000. Passe-fil de la planche, 2 colliers sur la jupe du coude, clip sur l'arrière du capot du servo d'orientation."))
     for c in out:                          # traversée verticale du passe-fil de la planche
         P = [list(p) for p in c["P"]]
         for i in range(len(P) - 1, -1, -1):

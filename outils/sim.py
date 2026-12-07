@@ -31,7 +31,7 @@ for ver, d, oz in (('v5', 'parts', 272), ('v6', 'parts6', 200), ('v7', 'parts7',
         if t in TILT:
             tilt_m += ms; tilt_mc += ms * c
             r2 = (c[1] - piv[1]) ** 2 + (c[2] - piv[2]) ** 2; Ix += ms * r2
-        pans = PAN if ver != 'v9' else {'fork', 'axle', 'servo', 'horn', 'esc', 'link'}
+        pans = PAN if ver != 'v9' else {'fork', 'axle', 'servo', 'horn', 'esc', 'covesc', 'link'}
         if t in TILT or t in pans or (ver == 'v9' and t == 'lever'):
             py = 0.040 if ver == 'v9' else 0
             Iz += ms * (c[0] ** 2 + (c[1] - py) ** 2)

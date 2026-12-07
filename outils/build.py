@@ -23,5 +23,5 @@ def build(d,GR,head,tag,PAN=PAN,TILT=TILT):
   glb=sc.export(file_type='glb')
   json.dump({'glb':base64.b64encode(glb).decode()},open(f'site/model{tag}.json','w'))
   print(tag,len(glb)//1024,'kB',len(meta)); return meta
-M5=build('parts',GR5,None,'5'); M6=build('parts6',GR6,None,'6'); M7=build('parts7',GR5,None,'7'); M8=build('parts8',GR5,None,'8'); M9=build('parts9',GR5,None,'9',PAN={'fork','axle','servo','horn','esc','link','clippan'},TILT=TILT|{'lever'})
+M5=build('parts',GR5,None,'5'); M6=build('parts6',GR6,None,'6'); M7=build('parts7',GR5,None,'7'); M8=build('parts8',GR5,None,'8'); M9=build('parts9',GR5,None,'9',PAN={'fork','axle','servo','horn','esc','covesc','link','clippan'},TILT=TILT|{'lever'})
 json.dump({'v5':M5,'v6':M6,'v7':M7,'v8':M8,'v9':M9},open('meta.json','w'))
