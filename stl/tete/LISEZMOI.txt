@@ -1,0 +1,11 @@
+TÊTE – fichiers à imprimer (mis à jour pour ton adaptateur : face crantée à 12,5 mm du moteur)
+Pièces déjà orientées à plat.
+ - cadre x1          : PETG ou ASA, 4 parois, 30 %, 0,2 mm (≈ 5h30)
+ - plaque_avant x1   : PETG, à plat
+ - manchon x1        : PETG, 4 parois, bride à plat sur le plateau (oreilles des pivots Ø8, poche de la bague,
+                       fenêtre + patin pour ton TCRT5000 : trou Ø2,6 à tarauder M3 ou vis autotaraudeuse ;
+                       trou Ø2,6 sur le dessus de l'oreille droite : vis sans tête M3 qui bloque le pivot, utile en v0.9)
+ - plaque_moteur x3  : PETG, 4 parois
+ - cales_0.4-4.0 x3 jeux : PETG, couches de 0,2 mm
+ - bague_neutre x1   : PETG, à plat (va dans la poche du manchon)
+Test rapide d'assemblage possible en PLA brouillon (0,28 mm, 2 parois, 10 %).

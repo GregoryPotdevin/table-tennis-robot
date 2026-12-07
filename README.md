@@ -1,0 +1,61 @@
+# Robot de tennis de table
+
+Un lanceur de balles à 3 roues, fait maison. Il donne de l'effet (lift, coupé, latéral), oriente la tête à gauche et à droite, et l'incline. Il est piloté par un ESP32-S3. Le budget est d'environ 300 €, et les pièces sont imprimées en 3D (Bambu P2S).
+
+**Vue 3D interactive** : https://gregorypotdevin.github.io/table-tennis-robot/
+(publiée par GitHub Actions depuis le dossier `site/`)
+
+![v0.9 – pièces](docs/img/v09_pieces.png)
+
+## La version actuelle : v0.9 « Cardan »
+
+Le coude et la colonne sont fixes. Seule la tête bouge, sur un petit étrier :
+- **orientation** : l'étrier tourne de ±20° sur le palonnier d'un servo 20 kg, vissé sous lui ;
+- **inclinaison** : la tête pivote dans l'étrier sur 2 tiges Ø8. Un 2e servo, monté sur l'étrier, l'entraîne par un parallélogramme (palonnier, biellette, levier) ;
+- **alimentation en balles** : un seau et un plateau à 3 alvéoles tourné par un servo treuil, puis une goulotte jusqu'au pied-colonne. Une roue à 4 bras (JGA25, 30 tr/min) monte les balles une par une jusqu'à la tête ;
+- **tête** : 3 moteurs A2212 1000 KV à 120°, des moyeux imprimés et une bande TPU (ou une chambre à air). Un ESC 4-en-1 les commande en DShot, et un capteur TCRT5000 détecte le passage de la balle.
+
+| Fonctionnement | Câblage |
+|---|---|
+| ![fonctionnement](docs/img/v09_fonctionnement.png) | ![câblage](docs/img/v09_cablage.png) |
+
+| Tête | Roue | Étrier v0.9 |
+|---|---|---|
+| ![tête](docs/img/tete.jpg) | ![roue](docs/img/roue.jpg) | ![étrier](docs/img/v9-etrier.jpg) |
+
+## Contenu du dépôt
+
+| Dossier | Contenu |
+|---|---|
+| `stl/tete/` | pièces de la tête (cadre, plaque avant, manchon, plaques moteur, cales, bague neutre) |
+| `stl/roues/` | moyeux, bandes TPU, bagues de serrage, variante chambre à air, guide de coupe |
+| `stl/v0.9/` | pièces de la v0.9 (pied-colonne, coude, étrier, levier, roue à 4 bras, capot, goulotte, équerre, tiroir batterie) |
+| `cad/` | sources OpenSCAD paramétriques : `tete/` (tête et assemblages v0.4 à v0.9), `roues/`, `assemblage/` (exports par pièce) |
+| `outils/` | scripts Python d'export et de **vérification** (voir plus bas) et le générateur de la page 3D |
+| `site/` | la page 3D publiée sur GitHub Pages |
+| `notice/` | la notice de montage (achats, impression, visserie, montage, câblage), écrite pour Claude : elle ne tourne pas telle quelle sur Pages |
+| `docs/img/` | captures et rendus |
+
+Les réglages d'impression sont dans les `LISEZMOI.txt` de chaque dossier `stl/`.
+
+## Vérifications automatiques
+
+Depuis `outils/` (il faut OpenSCAD, Python 3, trimesh et manifold3d) :
+
+```sh
+python3 export.py 9      # régénère l'assemblage v0.9 pièce par pièce dans outils/parts9/
+python3 interf9.py       # chaque paire de pièces : aucune ne doit en pénétrer une autre
+python3 sweep9.py        # balayage orientation ±20° × inclinaison −15..+20° : jeux minimum
+python3 ballpath9.py     # trajet de la balle (Ø40) à travers coude et tête, à chaque position
+python3 cables.py && ONLY=v9 python3 check_cables.py   # câbles et boucles de service
+python3 sim.py           # masses, couples des servos, trajectoires
+python3 build.py && python3 gen.py                    # reconstruit site/
+```
+
+État au 7/12/2026 : aucun recouvrement, aucune collision en mouvement, la balle passe partout et les câbles sont libres.
+
+## Historique des versions
+
+v0.5 bol et colonne · v0.6 gravité · v0.7 récup (caisse et seau) · v0.8 roue à 4 bras et orientation par servo · **v0.9 cardan**. Elles sont toutes visibles dans la vue 3D.
+
+![v0.8](docs/img/v08.png)

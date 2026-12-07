@@ -1,0 +1,40 @@
+ROBOT PING-PONG v0.9 « CARDAN » – pièces à imprimer EN PLUS de la tête (tete_impression.zip) et des roues (roues.zip)
+Toutes les pièces sont déjà posées dans le bon sens. PETG, couche 0,20 mm. Durées estimées (Bambu Studio donnera le chiffre exact).
+
+ pièce              qté  réglages                                       supports            durée
+ pied_colonne        1   4 parois, 30 % gyroïde                         non (ponts courts)  ≈ 4 h 25
+ coude_support       1   4 parois, 30 %                                  OUI, arborescents   ≈ 3 h 05
+                         (jupe en bas ; supports seulement sous le coude et la plaque, pas dans le canal de la balle)
+ etrier              1   4 parois, 40 %                                  quelques-uns        ≈ 2 h
+ roue_4bras          1   4 parois, 60 %  (axe JGA25 Ø4 à méplat)         non                 ≈ 25 min
+ equerre_moteur      1   4 parois, 40 %                                  non                 ≈ 40 min
+ levier              1   100 %                                           non                 ≈ 5 min
+ capot_roue          1   3 parois, 20 %                                  non                 ≈ 10 min
+ goulotte            1   3 parois, 20 %                                  OUI, arborescents   ≈ 2 h 40
+ tiroir_batterie     1   3 parois, 20 %                                  peu                 ≈ 2 h 40
+ Total ≈ 16 h.
+
+À PRÉVOIR (en plus de la liste v0.7)
+ - 2e servo DS3218 (orientation) ; le 1er sert à l'inclinaison
+ - 2 rotules M3 + tige filetée M3 de 22 mm (biellette)
+ - 1 vis sans tête M3 (bloque le pivot droit dans l'oreille du manchon)
+ - vis M3 : 2 (coude sur colonne), 4 (palonnier sur étrier), 4 (servo d'inclinaison), 4 (servo d'orientation), 1 (serrage du levier)
+ - 3 vis à bois 4×20 tête fraisée (pattes du pied-colonne dans le fond de la caisse)
+ - 2 vis à bois 3×12 (capot de la roue sur la planche)
+ - 2 tiges Ø8 (ou vis épaulées M8) pour les pivots de la tête, graissées dans les paliers de l'étrier
+ - PLUS BESOIN : roulement 61810, NEMA17, TMC2209, courroie, capteur Hall, tube PVC, couronne
+
+MONTAGE EN 3 ÉTAPES (rien n'est jeté entre deux)
+ 1. Étrier vissé fixe sur le coude, sans servo : la tête tire droit -> test des roues (v0 « tête au bout du tuyau »).
+ 2. Ajouter le servo d'inclinaison + biellette + levier.
+ 3. Ajouter le servo d'orientation sous l'étrier.
+La languette du pied-colonne n'autorise qu'un seul sens de montage du coude.
+
+CORRECTIONS DU 7/12 (vérification de toutes les pièces deux à deux dans l'assemblage) :
+ - étrier : les paliers sont percés Ø8,3 (ils étaient pleins) ; jambe du berceau reculée, ESC décalé de 6 mm
+ - pied-colonne : collerette arrêtée sous la jupe du coude (le coude ne pouvait pas s'emboîter) + 3 pattes vissées au fond
+ - coude : 4 trous pour les vis des pattes du servo d'orientation
+ - goulotte : coupée au ras du pied (elle rentrait dans sa paroi)
+ - capot : 2 oreilles vissées
+ - manchon (tete_impression.zip) : 3 mm plus court qu'avant (touchait le coude en v0.9) et capteur TCRT décalé de 4 mm
+ - caisse : la découpe du tiroir descend jusqu'au fond

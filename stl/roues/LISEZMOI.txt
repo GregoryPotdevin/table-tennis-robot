@@ -1,0 +1,23 @@
+ROUES DU ROBOT – fichiers prêts à imprimer (toutes les pièces sont déjà à plat sur le plateau)
+v3 : moyeux imprimés voile à plat sur le plateau -> AUCUN SUPPORT. La bande TPU s appuie sur un épaulement plat de 1,2 mm,
+     suivi d un petit chanfrein à 45° (imprimable sans support). Encombrement identique au tout premier moyeu.
+
+AVANT D'IMPRIMER LES MOYEUX : mesurer l'adaptateur à pince d'un moteur A2212
+ 1. Filetage : M5 -> moyeu_M5.stl  /  M6 -> moyeu_M6.stl
+ 2. Longueur filetée libre au-dessus de la face crantée : 13 mm mesurés = 7,5 mm de voile + 5,5 mm pour l'écrou obus.
+ 3. Hauteur moteur -> face crantée : 12,5 mm mesurés (déjà dans les fichiers).
+ Si 2 ou 3 ne collent pas : modifier web_t / adapter_h dans tete_3roues.scad et régénérer avec roues_param.scad.
+ Vérifier que les 3 moteurs ont le même adaptateur (le 3e acheté en plus aussi).
+
+À IMPRIMER (version bande TPU)
+ - moyeu_M5 (ou M6) x3 : ASA ou PETG, 100 %, 0,2 mm, SANS supports (voile sur le plateau)
+ - bande_TPU x3        : TPU 95A, 100 % rectiligne, 3 parois, lent (~40 mm/s), 0,2 mm
+ - bague_serrage x3    : PETG, à plat
+ + 9 vis M2.5x8 autotaraudeuses (sachet C)
+
+VARIANTE CHAMBRE À AIR (à tester en parallèle)
+ - moyeu_chambre_M5 (ou M6) x3 + bague_serrage_chambre x3 (jante Ø53,6 pour une chambre de ~1 mm tendue)
+ - guide_coupe_chambre x1 : poser la chambre aplatie, bout contre le mur, couper au cutter le long du bord avant -> anneau de 13 mm
+ - Chambre VTT (26/27,5/29 x 1,9-2,4) idéale ; une chambre route est trop petite.
+
+PREMIER TEST : 1 seule roue, à la main puis à bas régime, carter en place, jamais à fond sur une pièce d'essai.

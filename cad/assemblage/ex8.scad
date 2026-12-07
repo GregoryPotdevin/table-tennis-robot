@@ -1,0 +1,41 @@
+include <../tete/systeme_v8.scad>
+which="x"; ai=0; a=angles[ai];
+if (which=="column") colonne5();
+if (which=="chute") goulotte5();
+if (which=="support") support8();
+if (which=="ir") ir5();
+if (which=="plate") translate([0,bowl_y,floor_z]) plateau();
+if (which=="elbow") coude();
+if (which=="frame") en_tete() frame();
+if (which=="front") en_tete() front_plate();
+if (which=="sleeve") en_tete() manchon_v4();
+if (which=="hub") en_tete() wheel_frame(a) translate([adj,0,0]) hub();
+if (which=="tyre") en_tete() wheel_frame(a) translate([adj,0,0]) tyre();
+if (which=="clamp") en_tete() wheel_frame(a) translate([adj,0,0]) clamp();
+if (which=="mplate") en_tete() wheel_frame(a) translate([adj,0,0]) motor_plate();
+if (which=="motor") en_tete() wheel_frame(a) translate([adj,0,0]) { translate([0,0,bell_top]) cylinder(d=motor_d,h=motor_len); translate([0,0,web_back]) cylinder(d=10,h=adapter_h); }
+if (which=="gate") en_tete() embout_vitesse();
+if (which=="esc") esc_fourche();
+if (which=="ringn") en_tete() bague_neutre();
+if (which=="prox") en_tete() capteur_sortie();
+if (which=="base") caisse();
+if (which=="riser") cales7();
+if (which=="bowl") seau();
+if (which=="feedmotor") moteur_alim7();
+if (which=="battery") batterie7();
+if (which=="cradle") tiroir7();
+if (which=="tclamp") pinces7();
+if (which=="level") niveau7();
+if (which=="estop") arret7();
+if (which=="panmotor") servo_orient8();
+if (which=="belt") pignon8();
+if (which=="panring") couronne8();
+if (which=="fork") fourche();
+if (which=="axle") axe_inclinaison();
+if (which=="servo") servo_ds3218();
+
+if (which=="foot") pied8();
+if (which=="crank") roue8(0);
+if (which=="liftmotor") moteur8();
+if (which=="top") dessus8();
+if (which=="cover") carter8();

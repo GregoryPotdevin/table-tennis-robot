@@ -1,0 +1,112 @@
+// =====================================================================
+//  v0.9 « cardan » = v0.8 (caisse, seau, plateau, roue à 4 bras) mais la colonne et le coude sont FIXES.
+//  Seule la tête bouge, sur un petit étrier :
+//   - orientation : l'étrier pivote autour d'un axe vertical qui passe par la SORTIE DU COUDE (y = 46),
+//     porté directement par le servo d'orientation (vissé en dessous, sur le support de colonne) ;
+//   - inclinaison : la tête pivote dans l'étrier sur ses 2 pivots Ø8 habituels ; le servo est fixé sur l'étrier
+//     et entraîne la tête par un petit parallélogramme (palonnier + biellette + levier sur le pivot droit).
+//  Plus de couronne, de roulement, de pignon, de fourche tournante. Course ±20° (±16° suffisent pour la largeur de table).
+// =====================================================================
+include <systeme_v8.scad>
+pan_y = 40;                       // axe d'orientation (vertical) : x = 0, y = 46
+module coude9() { difference() {
+    union() {
+        intersection() { coude_brut(); translate([-100, -100, col_top - 8]) cube([200, pan_y - 2 + 100, 200]); }
+        intersection() { translate([0, pan_y - 12, out_z - 2]) rotate([-90,0,0]) cylinder(d = 54, h = 10); translate([-100, -100, 0]) cube([200, pan_y - 4 + 100, 400]); }   // bec évasé
+    }
+    translate([0,0,col_top - 0.01]) cylinder(d1 = col_id, d2 = tube_id, h = 3);
+    for (i = [0:len(ELB)-2]) hull() { translate([0, ELB[i][0], ELB[i][1]]) sphere(d = tube_id, $fn = 32); translate([0, ELB[i+1][0], ELB[i+1][1]]) sphere(d = tube_id, $fn = 32); }   // canal intérieur
+    translate([0, pan_y - 13, out_z - 3]) rotate([-90,0,0]) cylinder(d1 = tube_id, d2 = 50, h = 11.1);   // la balle peut sortir de travers (±20°)
+} }
+module support9() {
+    translate([0,0,bear_z-26]) difference() { cylinder(d = 60, h = 20); translate([0,0,-1]) cylinder(d = col_od + 0.4, h = 22); }
+    translate([0,0,bear_z-16]) difference() {
+        hull() { cylinder(d = 60, h = 4); translate([-20, pan_y - 12, 0]) cube([60, 24, 4]); }
+        translate([0,0,-1]) cylinder(d = col_od + 0.4, h = 6);
+    }
+    for (x0 = [-19, 30]) translate([x0, pan_y - 10, bear_z - 12]) cube([7, 20, 30]);        // piliers jusqu'aux pattes du servo
+}
+module servo_pan9() { translate([0, pan_y, 0]) {
+    translate([-10, -10, bear_z - 12]) cube([40, 20, 38]);                                  // corps, axe à 10 mm du bout
+    translate([-17, -10, bear_z + 18]) cube([54, 20, 2.5]);                                // pattes
+    translate([0,0,bear_z + 26]) cylinder(d = 6, h = 8);
+    translate([0,0,bear_z + 32]) cylinder(d = 24, h = 3);                                  // palonnier alu
+} }
+yb = bear_z + 35;                 // dessous de l'étrier = 223
+module etrier9() { difference() { etrier9_plein();                                     // alésages des paliers : l'axe Ø8 y tourne (jeu 0,3)
+    for (s = [-1, 1]) translate([s*43, out_y, out_z]) rotate([0,90,0]) cylinder(d = 8.3, h = 20, center = true, $fn = 40); } }
+module etrier9_plein() {
+    difference() { translate([-48, pan_y - 8, yb]) cube([96, 16, 6]);                    // traverse basse (sur le palonnier)
+        translate([0, pan_y, yb - 1]) cylinder(d = 7, h = 8);
+        for (a = [0:90:270]) translate([0, pan_y, yb - 1]) rotate(a) translate([8, 0, 0]) cylinder(d = 3.2, h = 8, $fn = 16); }
+    for (s = [-1, 1]) {
+        hull() { translate([s*43 - 4, pan_y - 2, yb]) cube([8, 10, 6]); translate([s*43 - 4, out_y - 8, out_z - 12]) cube([8, 8, 4]); }
+        translate([s*43, out_y, out_z]) rotate([0,90,0]) cylinder(d = 18, h = 8, center = true);   // palier du pivot
+    }
+    difference() {                                                                         // berceau du servo d'inclinaison (ses pattes s'y vissent)
+        union() {
+            translate([72, 26, out_z - 20]) cube([3, 28, 60]);
+            hull() { translate([39, pan_y + 1, yb]) cube([8, 7, 6]); translate([72, 26, out_z - 20]) cube([3, 28, 4]); }
+        }
+        translate([71, 29.6, out_z - 10.4]) cube([5, 20.8, 40.8]);                         // passage du corps
+        for (y = [35, 45], z = [out_z - 15, out_z + 35]) translate([71, y, z]) rotate([0,90,0]) cylinder(d = 2.6, h = 5, $fn = 16);
+    }
+    translate([47, -8, yb]) cube([42, 42, 4]);                                             // tablette de l'ESC
+}
+module esc9() { translate([49, -6, yb + 4]) cube([38, 38, 10]); }
+module servo_tilt9() {
+    translate([50, 30, out_z - 10]) cube([38, 20, 40]);                                     // corps (axe x, à y 40 z 272... voir palonnier)
+    translate([75, 30, out_z - 17]) cube([2.5, 20, 54]);   // pattes, vissées sur le berceau (x 72-75)
+    translate([48.5, 40, out_z]) rotate([0,90,0]) cylinder(d = 6, h = 2);
+    hull() { translate([48, 40, out_z]) rotate([0,90,0]) cylinder(d = 8, h = 2); translate([48, 40, out_z + 18]) rotate([0,90,0]) cylinder(d = 5, h = 2); }   // bras du palonnier
+}
+module biellette9() { translate([45, 40, out_z + 18]) rotate([0,0,0]) hull() { rotate([0,90,0]) cylinder(d = 4, h = 1.5); translate([0, out_y - 40, 0]) rotate([0,90,0]) cylinder(d = 4, h = 1.5); } }
+module levier9() { difference() { hull() { translate([47.5, out_y, out_z]) rotate([0,90,0]) cylinder(d = 14, h = 4); translate([47.5, out_y, out_z + 18]) rotate([0,90,0]) cylinder(d = 7, h = 4); }
+    translate([47, out_y, out_z]) rotate([0,90,0]) cylinder(d = 8.2, h = 5, $fn = 32); translate([47, out_y, out_z + 18]) rotate([0,90,0]) cylinder(d = 3.2, h = 5, $fn = 16);
+    translate([47, out_y - 0.5, out_z]) cube([5, 1, 10]); translate([49.5, out_y - 6, out_z + 6]) rotate([-90,0,0]) cylinder(d = 2.6, h = 12, $fn = 16); } }   // tourne avec la tête : serrage par fente + vis M3
+module axe9() { translate([-40, out_y, out_z]) rotate([0,90,0]) cylinder(d = 8, h = 18, center = true); translate([42, out_y, out_z]) rotate([0,90,0]) cylinder(d = 8, h = 22, center = true); }
+// ---------- v0.9 simplifiée : 2 pièces seulement pour toute la partie fixe ----------
+// 1) pied-colonne imprimé d'un bloc (plus de tube PVC) ; 2) coude + support du servo d'orientation d'un bloc.
+colp_top = col_top - 6;          // haut de la colonne imprimée = début du canal du coude (196)
+skirt_z = bear_z - 16;           // bas de la jupe = niveau de la plaque du servo (172)
+pied_pattes = [150, 210, 300];
+module pied9() { difference() {
+    union() { translate([0,0,foot_bot]) cylinder(d = 58, h = min(foot_top, skirt_z - 1) - foot_bot); cylinder(d = 52, h = colp_top);
+        for (a = pied_pattes) hull() { cylinder(d = 52, h = 5); rotate(a) translate([40, 0, 0]) cylinder(d = 14, h = 5); }   // 3 pattes vissées au fond de la caisse
+        translate([25, -3, skirt_z + 2]) cube([3, 6, colp_top - skirt_z - 2]); }          // languette : le coude ne peut se monter que dans un sens et ne tourne jamais
+    translate([0,0,floor8]) cylinder(d = col_id, h = colp_top);                            // chambre + pile, d'un seul trait
+    for (y = [-8, 8]) translate([-20, y, skirt_z + 12]) rotate([0,-90,0]) cylinder(d = 2.6, h = 10, $fn = 16);   // 2 vis M3 de blocage (taraudées)
+    translate([0,-20,cham_z]) rotate([90,0,0]) cylinder(d = 43, h = 30, center = true);
+    translate([-4.5, -4, 30]) cube([9, 40, 100]);
+    translate([-10, wh_c[0], wh_c[1]]) rotate([0,90,0]) cylinder(d = 16, h = 60);
+    translate([-1, 21, -1]) cube([26, 32, 6]);                                               // dégagement pour la semelle de l'équerre du moteur
+    for (a = pied_pattes) rotate(a) translate([40, 0, -1]) { cylinder(d = 4.5, h = 10, $fn = 20); translate([0, 0, 4.2]) cylinder(d1 = 4.5, d2 = 9, h = 2.3, $fn = 20); }   // vis à bois 4×20 fraisées
+} }
+module coude9b() { difference() {
+    union() {
+        tube_path(ELB, 46.4, 41.6);
+        translate([0,0,skirt_z]) cylinder(d = 60, h = col_top + 6 - skirt_z);             // jupe emboîtée sur le haut de la colonne
+        translate([0,0,skirt_z]) hull() { cylinder(d = 60, h = 4); translate([-20, pan_y - 12, 0]) cube([60, 24, 4]); }   // plaque du servo
+        for (x0 = [-19, 30]) translate([x0, pan_y - 10, skirt_z + 4]) cube([7, 20, 30]);   // piliers jusqu'aux pattes
+        intersection() { translate([0, pan_y - 12, out_z - 2]) rotate([-90,0,0]) cylinder(d = 54, h = 10); translate([-100, -100, 0]) cube([200, pan_y - 4 + 100, 400]); }
+    }
+    translate([0,0,skirt_z - 1]) cylinder(d = 52.4, h = colp_top - skirt_z + 1);          // la colonne s'emboîte sur 24 mm
+    translate([24.5, -3.4, skirt_z - 1]) cube([4, 6.8, colp_top - skirt_z + 1]);           // rainure de la languette
+    for (x = [-14.75, 34.75], y = [pan_y - 5, pan_y + 5]) translate([x, y, skirt_z + 20]) cylinder(d = 2.6, h = 20, $fn = 16);   // vis des pattes du servo (M3 autotaraudeuses)
+    for (y = [-8, 8]) translate([-24, y, skirt_z + 12]) rotate([0,-90,0]) cylinder(d = 3.4, h = 10, $fn = 16);   // passage des 2 vis M3
+    translate([0,0,colp_top - 0.01]) cylinder(d1 = col_id, d2 = tube_id, h = 3);
+    for (i = [0:len(ELB)-2]) hull() { translate([0, ELB[i][0], ELB[i][1]]) sphere(d = tube_id, $fn = 32); translate([0, ELB[i+1][0], ELB[i+1][1]]) sphere(d = tube_id, $fn = 32); }
+    translate([0, pan_y - 13, out_z - 3]) rotate([-90,0,0]) cylinder(d1 = tube_id, d2 = 50, h = 11.1);
+    translate([-100, pan_y - 2, out_z - 34]) cube([200, 200, 200]);                                  // le coude s'arrête avant l'axe d'orientation
+} }
+
+// pièces d'impression supplémentaires
+module goulotte9() { difference() { goulotte5(); translate([0, 0, -1]) cylinder(d = 58.6, h = 160); } }
+module equerre9() { difference() { union() { cube([4, 30, wh_c[1] + 12]); translate([-20, 0, 0]) cube([24, 30, 4]); }
+    translate([-1, wh_c[0] - 22, wh_c[1]]) rotate([0,90,0]) cylinder(d = 11, h = 6);
+    for (dz = [-8.5, 8.5]) translate([-1, wh_c[0] - 22, wh_c[1] + dz]) rotate([0,90,0]) cylinder(d = 3.2, h = 6, $fn = 16);
+    for (y = [8, 22]) translate([-12, y, -1]) cylinder(d = 3.5, h = 6, $fn = 16); } }
+module roue9_imp() { difference() { roue8(0); translate([-5, wh_c[0], wh_c[1]]) rotate([0,90,0]) difference() { cylinder(d = 4.2, h = 40, $fn = 24); translate([1.6, -3, 0]) cube([3, 6, 40]); } } }
+
+// v0.9 abaissée d'une balle : la colonne imprimée n'a plus de contrainte de PVC ; limite = capot de la roue à 4 bras sous la plaque du servo
+col_top = 162;

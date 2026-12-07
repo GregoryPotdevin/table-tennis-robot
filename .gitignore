@@ -1,0 +1,9 @@
+# pièces d'assemblage regénérées par outils/export.py
+outils/parts/
+outils/parts6/
+outils/parts7/
+outils/parts8/
+outils/parts9/
+__pycache__/
+*.gcode
+node_modules/
