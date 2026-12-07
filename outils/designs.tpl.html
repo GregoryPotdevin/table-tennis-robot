@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plaque avant : 6 designs</title>
+<style>
+:root{--bg:#f4f3ef;--ink:#17181b;--mut:#61656d;--line:#dcdad3;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:22px;margin:4px 0 4px;letter-spacing:-.01em}.sub{color:var(--mut);margin:0 0 16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.cv{aspect-ratio:1/1;width:100%;display:block;touch-action:none;cursor:grab}
+.body{padding:12px 14px 14px}.k{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.name{font-size:20px;font-weight:800;margin:2px 0 4px}.name.pix{font-family:ui-monospace,monospace;letter-spacing:.04em}
+.tag{margin:0 0 10px}.sw{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mut);flex-wrap:wrap}
+.sw i{width:16px;height:16px;border-radius:4px;border:1px solid #0002;display:inline-block;vertical-align:-3px;margin-right:4px}
+ul{margin:10px 0 0;padding-left:18px;color:var(--ink)}li{margin:2px 0}
+.note{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.note h2{font-size:15px;margin:0 0 6px}.hint{font-size:12px;color:var(--mut);padding:6px 14px 0}
+</style></head><body><main>
+<h1>Plaque avant : 6 designs</h1>
+<p class="sub">Relief de 0,8 mm en 2<sup>e</sup> couleur, sur la vraie plaque de la tête (mêmes trous, mêmes vis). Glisse sur une vue pour la tourner.</p>
+<div class="grid" id="grid"></div>
+<div class="note"><h2>Impression en 2 couleurs sans AMS</h2>
+Plaque imprimée face avant vers le haut. Dans Bambu Studio : clic droit sur la couche à <b>4,0 mm</b> → « Ajouter une pause » (ou changement de filament). Le relief sort dans la 2<sup>e</sup> couleur. 3 couches de relief en 0,2 mm (0,8 mm). Les fraisures des 6 vis restent libres : le décor les évite.<br>
+Fichier : <code>cad/tete/plaque_avant_designs.scad</code> (<code>style</code> = 1 à 6 ; <code>quoi</code> = plaque ou relief).</div>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";import {STLLoader} from "three/addons/loaders/STLLoader.js";
+const DATA=__DATA__;
+const D=[
+ {k:"Design 1 · techno",name:"TRISPIN",cls:"",tag:"Trois pales en vortex autour de la sortie : le nom dit ce que fait la tête (3 roues, tous les effets).",c:[0x2b2f36,0xff7a1a],cn:["graphite","orange balle"],r:"relief1",
+  li:["Le plus sobre : passe partout, se lit de loin.","Les pales partent vers les 3 roues."]},
+ {k:"Design 2 · arcade",name:"PING KONG",cls:"pix",tag:"Lettres pixel façon borne d'arcade, 2 balles pixel, anneau en pointillés.",c:[0x16181c,0x7cff4f],cn:["noir","vert fluo"],r:"relief2",
+  li:["Le plus fun ; police pixel Unifont (libre).","Lisible même en petit : pixels de 3 mm."]},
+ {k:"Design 3 · bande dessinée",name:"EFFET BŒUF",cls:"",tag:"Éclat de BD autour de la sortie : « effet » comme l'effet de la balle.",c:[0xffd23f,0x17181b],cn:["jaune","noir"],r:"relief3",
+  li:["Le plus voyant ; jeu de mots en français.","Les rayons s'arrêtent avant les vis."]},
+ {k:"Design 4 · onde",name:"ONDE DE CHOC",cls:"",tag:"Ondes concentriques qui partent de la sortie, comme l'impact d'un smash.",c:[0x14213d,0x3ad1e8],cn:["bleu nuit","cyan"],r:"relief4",
+  li:["Graphique et calme, effet « vibration » en lumière rasante.","Les ondes s'arrêtent au bord de la plaque."]},
+ {k:"Design 5 · course",name:"RAFALE",cls:"",tag:"Nid d'abeille façon carbone de voiture de course, nom dans un bandeau.",c:[0xf3f1ea,0xd62828],cn:["blanc","rouge"],r:"relief5",
+  li:["Look technique ; les alvéoles font 9 mm.","Couche de relief fine : imprimer lentement (parois de 1 mm)."]},
+ {k:"Design 6 · mascotte",name:"CRACHOU",cls:"",tag:"Un petit monstre qui crache les balles : yeux, sourcils, lèvres et crocs autour de la sortie.",c:[0x6a3fb5,0xfafafa],cn:["violet","blanc"],r:"relief6",
+  li:["Le préféré des enfants (probablement).","Pupilles = couleur de la plaque, pas besoin de 3e filament."]}];
+const ld=new STLLoader();const geo=n=>{const b=Uint8Array.from(atob(DATA[n]),c=>c.charCodeAt(0)).buffer;const g=ld.parse(b);g.computeVertexNormals();return g};
+const gP=geo("plaque");const grid=document.getElementById("grid");
+for(const d of D){
+ const card=document.createElement("div");card.className="card";
+ card.innerHTML=`<canvas class="cv"></canvas><div class="hint">Glisse pour tourner</div><div class="body"><div class="k">${d.k}</div><div class="name ${d.cls}">${d.name}</div><p class="tag">${d.tag}</p><div class="sw"><span><i style="background:#${d.c[0].toString(16).padStart(6,"0")}"></i>${d.cn[0]}</span><span><i style="background:#${d.c[1].toString(16).padStart(6,"0")}"></i>${d.cn[1]}</span></div><ul>${d.li.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
+ grid.appendChild(card);const cv=card.querySelector("canvas");
+ const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
+ const S=new THREE.Scene();S.background=new THREE.Color(0xeceae4);
+ const C=new THREE.PerspectiveCamera(30,1,1,2000);C.up.set(0,0,1);
+ S.add(new THREE.HemisphereLight(0xffffff,0x8a8680,1.6));const L=new THREE.DirectionalLight(0xffffff,2.2);L.position.set(-120,260,160);S.add(L);
+ const g=new THREE.Group();g.position.set(-4.5,-38,-1);const piv=new THREE.Group();piv.add(g);S.add(piv);
+ g.add(new THREE.Mesh(gP,new THREE.MeshStandardMaterial({color:d.c[0],roughness:.62,metalness:.05})));
+ g.add(new THREE.Mesh(geo(d.r),new THREE.MeshStandardMaterial({color:d.c[1],roughness:.45,metalness:.05})));
+ let yaw=-.35,pitch=.18,drag=null,t0=performance.now(),auto=true;
+ cv.addEventListener("pointerdown",e=>{drag=[e.clientX,e.clientY,yaw,pitch];auto=false;cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener("pointermove",e=>{if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*.01;pitch=Math.max(-1.2,Math.min(1.2,drag[3]+(e.clientY-drag[1])*.01))});
+ cv.addEventListener("pointerup",()=>drag=null);
+ const size=()=>{const w=cv.clientWidth;R.setSize(w,w,false);C.aspect=1;C.updateProjectionMatrix()};size();addEventListener("resize",size);
+ (function f(t){if(auto)yaw=-.35+.35*Math.sin((t-t0)/2200);const r=300;C.position.set(r*Math.sin(yaw)*Math.cos(pitch),r*Math.cos(yaw)*Math.cos(pitch),r*Math.sin(pitch));C.lookAt(0,0,0);R.render(S,C);requestAnimationFrame(f)})(t0);
+}
+</script></body></html>
