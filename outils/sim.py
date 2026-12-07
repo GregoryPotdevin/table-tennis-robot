@@ -65,7 +65,7 @@ for ver, d, oz in (('v5', 'parts', 272), ('v6', 'parts6', 200), ('v7', 'parts7',
         if t in PRINT and not (ver in ('v7', 'v8', 'v9') and t in WOOD | set(V7)):
             ext = sorted(m.extents, reverse=True)
             if ext[0] > 256 or ext[1] > 256: big.append([t, [round(x) for x in ext]])
-    res[ver]['trop_grand_pour_P2S'] = big
+    res[ver]['trop_grand_pour_P2S'] = sorted(big)
 
 # ---------------- trajectoires ----------------
 m_b, r_b, rho, Cd = 0.0027, 0.02, 1.2, 0.45
