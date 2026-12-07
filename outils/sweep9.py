@@ -6,7 +6,7 @@ TILT={'lever','frame','front','sleeve','gate','ringn','prox','hub','tyre','clamp
 OKP={frozenset(p) for p in [('axle','sleeve'),('panring','column'),('elbow','column'),('panring','support'),('panring','belt'),('elbow','droptube'),('panring','droptube'),('clippan','fork'),('cliptilt','sleeve'),('esc','fork'),('axle','fork'),('servo','fork'),('servo','axle'),('clipfix','support'),('panring','clipfix'),('panring','hall'),('lever','axle'),('lever','fork'),('lever','servo'),('panmotor','fork'),('esc','fork')]}
 out={}
 for ver,d,oz in (('v9','parts9',232),):
-    M={f.split('/')[-1][:-4]:trimesh.load(f) for f in glob.glob(d+'/*.stl') if not f.endswith('link_0.stl')}
+    M={f.split('/')[-1][:-4]:trimesh.load(f) for f in glob.glob(os.environ.get('PARTS',d)+'/*.stl') if not f.endswith('link_0.stl')}
     typ=lambda n:n.rsplit('_',1)[0]
     g=lambda n:'pan' if typ(n) in PAN else 'tilt' if typ(n) in TILT else 'st'
     mov=[n for n in M if g(n)!='st']
@@ -50,4 +50,4 @@ for ver,d,oz in (('v9','parts9',232),):
     tight=sorted(clear.items(),key=lambda kv:kv[1][0])[:10]
     out[ver]=dict(poses=9*8,collisions=sorted(map(list,coll)),tight=[[a,b,v[0],v[1],v[2]] for (a,b),v in tight])
     print(ver,'collisions:',sorted(coll)); [print('  ',x) for x in out[ver]['tight']]
-json.dump(out,open('sweep9.json','w'))
+json.dump(out,open(os.environ.get('PARTS','parts9').replace('parts','sweep')+'.json','w'))

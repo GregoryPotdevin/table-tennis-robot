@@ -22,6 +22,7 @@ h1,h2,h3,.num,.tab b,.let{font-family:Archivo,Inter,sans-serif}
 header{padding:18px 16px 8px;max-width:1100px;margin:0 auto}
 h1{font-size:clamp(26px,6vw,36px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
 .sub{color:var(--mute);margin:6px 0 0;font-size:14px}
+.xl{color:var(--or-ink);font-weight:600;text-decoration:none;white-space:nowrap}
 .prog{height:6px;background:var(--soft);border-radius:3px;margin-top:12px;overflow:hidden}
 .prog i{display:block;height:100%;background:var(--or);width:0;transition:width .3s}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink)}
@@ -169,7 +170,8 @@ body:not(.v9) .only-v9{display:none}body.v9 .only-old{display:none}
 <body>
 <header>
 <h1>Robot ping-pong · tête 3 roues</h1>
-<p class="sub">Notice de montage. Coche au fur et à mesure : ta progression est enregistrée.</p>
+<p class="sub">Notice de montage. Coche au fur et à mesure : ta progression est enregistrée. <a class="xl" data-gh="../" href="https://claude.ai/artifact/G7qpTDLTjExy6HhWDM4ptS" target="_blank" rel="noopener">Vue 3D des versions →</a></p>
+<script>/* sur GitHub Pages : lien relatif ; dans claude.ai : l'artefact */if(/github\.io$/.test(location.hostname))document.querySelectorAll("a.xl").forEach(a=>{a.href=a.dataset.gh;a.removeAttribute("target")})</script>
 <div class="vsel" role="group" aria-label="Version du robot"><button data-ver="v9" aria-pressed="true"><b>v0.9 · Cardan</b><small>recommandée · ta caisse, ton seau</small></button><button data-ver="old" aria-pressed="false"><b>v0.5 à v0.8</b><small>anciennes versions (couronne, NEMA…)</small></button></div>
 <div class="rsel" role="group" aria-label="Type de roue">Roue :<span class="sw"><button data-roue="tpu" aria-pressed="true">Bande TPU</button><button data-roue="ch" aria-pressed="false">Chambre à air</button></span></div>
 <div class="prog" aria-hidden="true"><i id="pAll"></i></div>
