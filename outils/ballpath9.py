@@ -3,7 +3,7 @@ from trimesh.transformations import rotation_matrix as R
 PAN={'fork','axle','servo','horn','esc','covesc'}; SKIP={'tyre','hub','clamp','crank','plate','link','gate','clip'}
 M={f.split('/')[-1][:-4]:trimesh.load(f) for f in glob.glob(os.environ.get('PARTS','parts9')+'/*.stl')}
 typ=lambda n:n.rsplit('_',1)[0]
-TILT={'lever','frame','front','sleeve','ringn','prox','mplate','motor'}
+TILT={'lever','frame','front','sleeve','ringn','prox','mplate','motor','nfc','nfcclip'}
 fixed=[(0,0,z) for z in np.arange(77.5,182,4)]+[(0,50-50*math.cos(math.radians(a)),182+50*math.sin(math.radians(a))) for a in range(0,77,3)]
 for pan in (-20,0,20):
   for tilt in (-15,0,20):

@@ -30,6 +30,8 @@ if (which=="servo") servo_tilt9();
 if (which=="horn") palonnier9();
 if (which=="covesc") capot9_esc();
 if (which=="covpan") capot9_pan();
+if (which=="nfc") en_tete() lecteur_nfc();
+if (which=="nfcclip") en_tete() clips_nfc();
 if (which=="axle") axe9();
 if (which=="esc") esc9();
 if (which=="link") biellette9();

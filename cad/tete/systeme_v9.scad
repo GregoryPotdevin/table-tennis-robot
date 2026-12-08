@@ -164,9 +164,40 @@ module front_plate() {
             cylinder(d=m3, h=front_t+2, $fn=24);
             translate([0,0,front_t+1-1.8]) cylinder(d1=m3, d2=6.6, h=1.81, $fn=24);
         }
+        for (p = nfc_vis) translate([p[0], inner_y - 1, p[1]]) rotate([-90,0,0]) {   // 4 vis fraisées des clips NFC (à fleur sous la déco)
+            cylinder(d=m3, h=front_t+2, $fn=24);
+            translate([0,0,front_t+1-1.8]) cylinder(d1=m3, d2=6.6, h=1.81, $fn=24);
+        }
     }
     for (s = [-1, 1]) {
         rail_queue(s * rail_x);
         translate([s * rail_x, inner_y + front_t + rail_h - 0.4, rail_z0 + 7]) sphere(r = 1, $fn = 16);   // cran
     }
 }
+
+// ---------- lecteur NFC dans la tête : chaque face déco porte une pastille NTAG215 au dos -> programme d'entraînement ----------
+// PN532 « V3 » (42,7 x 40,4 mm), à plat contre le dos de la plaque avant, dans le lobe de la roue du haut.
+// Le dos de la carte (antenne) touche la plaque : pastille à ~8 mm (plaque 4 + déco 3,6 - creux), le PN532 lit à 3-5 cm.
+// Tenu par 2 clips identiques (le même STL deux fois) vissés de face par 4 vis M3x8 tête fraisée, cachées sous la déco.
+nfc_w = 42.7; nfc_h = 40.4; nfc_pcb = 1.6; nfc_z0 = 28.5;        // bas de la carte (z) : 8,5 mm au-dessus de la balle (le bord dépasse de 1,5 mm dans le trou)
+nfc_tag = [0, nfc_z0 + 0.6 * nfc_h];                              // centre de l'antenne (moitié haute de la carte), = centre de la pastille
+nfc_cx  = nfc_w/2 + 0.2;                                          // flanc intérieur des clips
+nfc_cz  = rc;                                                     // clips centrés sur l'axe de la roue du haut (z = 46,5)
+nfc_vis = [for (s = [-1, 1]) for (dz = [-9, 9]) [s * (nfc_cx + 3.3), nfc_cz + dz]];
+module lecteur_nfc() {
+    translate([-nfc_w/2, inner_y - nfc_pcb, nfc_z0]) cube([nfc_w, nfc_pcb, nfc_h]);               // carte, antenne contre la plaque
+    translate([-16, inner_y - nfc_pcb - 2.6, nfc_z0 + 1.5]) cube([32, 2.61, 15]);                  // composants (moitié basse)
+    translate([-10, inner_y - nfc_pcb - 1.2, nfc_z0 - 0.01]) cube([12, 1.21, 2]);                  // 4 fils soudés (3V3, GND, SDA, SCL)
+}
+module clip_nfc(s = 1) scale([s, 1, 1]) intersection() {
+    difference() {
+        union() {
+            translate([nfc_cx, inner_y - 5.6, nfc_cz - 15]) cube([7, 5.6, 30]);                     // barre vissée sous la plaque
+            translate([nfc_cx - 1.7, inner_y - 5.6, nfc_cz - 15]) cube([1.71, 3.8, 30]);            // lèvre qui plaque le bord de la carte
+        }
+        for (p = nfc_vis) if (p[0] > 0) translate([p[0], inner_y - 4.6, p[1]]) rotate([-90,0,0]) cylinder(d = 2.5, h = 5, $fn = 16);  // M3 autotaraudeuse, borgne côté dos
+    }
+    translate([0, inner_y - 7, nfc_cz]) rotate([-90,0,0]) cylinder(r = 30.8, h = 8, $fn = 96);    // suit la paroi du carter (rayon intérieur 32)
+}
+module clips_nfc() for (s = [-1, 1]) clip_nfc(s);
+module clip_nfc_imp() rotate([90,0,0]) translate([0, -(inner_y - 5.6), 0]) clip_nfc();      // dos (y = 30,4) sur le plateau

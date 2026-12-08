@@ -8,4 +8,6 @@ Pièces déjà orientées à plat.
  - plaque_moteur x3  : PETG, 4 parois
  - cales_0.4-4.0 x3 jeux : PETG, couches de 0,2 mm
  - bague_neutre x1   : PETG, à plat (va dans la poche du manchon)
+ - clip_nfc x2       : PETG, tel quel (dos sur le plateau). Tiennent le lecteur NFC PN532 derrière la plaque avant,
+                      4 vis M3x8 tête fraisée par l'avant (à fleur, cachées sous la déco)
 Test rapide d'assemblage possible en PLA brouillon (0,28 mm, 2 parois, 10 %).

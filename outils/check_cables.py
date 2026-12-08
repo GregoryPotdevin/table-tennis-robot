@@ -2,7 +2,7 @@ import trimesh, numpy as np, glob, json, math, sys
 from trimesh.transformations import rotation_matrix as R
 sys.argv=['x']; exec(open('cables.py').read().split('# ---------------- maillages')[0])
 PAN={'panring','elbow','fork','axle','servo','esc','clippan'}
-TILT={'frame','front','sleeve','gate','ringn','prox','hub','tyre','clamp','mplate','motor','cliptilt'}
+TILT={'frame','front','sleeve','gate','ringn','prox','hub','tyre','clamp','mplate','motor','cliptilt','nfc','nfcclip'}
 SKIP={'clip','grommet','clipfix','clippan','cliptilt','eplate','gate'}
 J=json.load(open('site/cables.json'))
 def load(d): return {f.split('/')[-1][:-4]:trimesh.load(f) for f in glob.glob(d+'/*.stl')}

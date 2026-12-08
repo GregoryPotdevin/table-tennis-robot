@@ -18,7 +18,7 @@ def mass_of(t, m, ver='v5'):
     fill = 0.55 if t in ('hub', 'clamp', 'mplate', 'pawls', 'piston', 'crank') else 0.42
     return m.volume / 1e9 * rho * fill
 PAN = {'panring', 'elbow', 'fork', 'axle', 'servo', 'esc', 'clippan'}
-TILT = {'frame', 'front', 'sleeve', 'gate', 'ringn', 'prox', 'hub', 'tyre', 'clamp', 'mplate', 'motor', 'cliptilt'}
+TILT = {'frame', 'front', 'sleeve', 'gate', 'ringn', 'prox', 'hub', 'tyre', 'clamp', 'mplate', 'motor', 'cliptilt', 'nfc', 'nfcclip'}
 res = {}
 for ver, d, oz in (('v5', 'parts', 272), ('v6', 'parts6', 200), ('v7', 'parts7', 272), ('v8', 'parts8', 272), ('v9', 'parts9', 232)):
     M = {f.split('/')[-1][:-4]: trimesh.load(f) for f in glob.glob(d + '/*.stl')}

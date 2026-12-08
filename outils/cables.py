@@ -183,6 +183,9 @@ MOD9_PAN = [
     dict(id="srvt", n="Câble du servo d'inclinaison", c="s", r=1.4, P=[[84, 28, 222], [78, 22, 206], [56, 20, 203], [42, 25, 200], [36, 44, 195], R9], fix="Rejoint le faisceau au clip sous la traverse, 1 collier sur le berceau du servo."),
 ]
 MOD9_TILT = [dict(c, P=[sh40(p) for p in c["P"]]) for c in MOD_TILT]
+MOD9_TILT.append(dict(id="nfc", n="Lecteur NFC PN532 (I2C : 3,3 V, masse, SDA G16, SCL G17)", c="s", r=1.3,
+    P=[P29, [46, 76, 250], [10, 76, 268], [-30, 77, 272], [-30, 86, 272], [-30, 100, 272], [-27, 112, 261.5], [-24, 140, 261], [-20, 152, 261], [-6, 156.5, 261.5]],
+    fix="4 fils soudés sur la carte (sans connecteur). Par le trou du haut de la plaque arrière, sous le support Hall, puis sous le moteur du haut jusqu'au bas de la carte. Interrupteurs de la carte : I2C (SW1 ON, SW2 OFF)."))
 def st9():
     b = B8; G = G9
     out = [c for c in st8() if c["id"] not in ("harn", "srvpan", "irp2", "swau", "auw")]
@@ -190,7 +193,7 @@ def st9():
     out.append(dict(id="sww", n="Interrupteur → Wago +15 V", c="p", r=1.8, P=[[-112, -160, 50], [-104, -168, 36], [-100, -175, 28], top(b["wago1"])], fix="2 embases sur la paroi gauche."))
     out.append(dict(id="irp2", n="IR passage, côté droit (plus tard)", c="s", r=1.1, P=[[-44, -6, 110], [-40, 50, 116], [-14, 80, 116], [14, 80, 116], [40, 50, 116], [39, -4, 117]], fix="Contourne le pied par l'avant, sous la platine du servo, 2 colliers."))
     out.append(dict(id="srvpan", n="Servo d'orientation : 6 V + signal ESP32 (G15)", c="s", r=1.4, P=[top(b["buck6"], .5), [-70, -60, 30], [-55, 20, 60], [-47, 38, 82], G, [-46, 60, 118], [-16, 64, 134], [12, 60, 140], [20, 53, 141]], fix="Rallonge servo dans le faisceau jusqu'au passe-fil, puis colliers sur la jupe du coude."))
-    out.append(dict(id="harn", n="Faisceau vers la tête (gaine tressée)", c="h", r=3.6, P=[top(b["esp"], .8, .5, 3), [-90, -60, 40], [-60, 20, 70], G, [-46, 63, 120], [-16, 68, 140], [18, 60, 150], A9], fix="15 V + masse, 6 V servo, 3 DShot, signal servo d'inclinaison, TCRT5000. Passe-fil de la planche, 2 colliers sur la jupe du coude, clip sur l'arrière du capot du servo d'orientation."))
+    out.append(dict(id="harn", n="Faisceau vers la tête (gaine tressée)", c="h", r=3.6, P=[top(b["esp"], .8, .5, 3), [-90, -60, 40], [-60, 20, 70], G, [-46, 63, 120], [-16, 68, 140], [18, 60, 150], A9], fix="15 V + masse, 6 V servo, 3 DShot, signal servo d'inclinaison, TCRT5000, lecteur NFC (SDA G16, SCL G17 ; 3,3 V partagé avec le TCRT5000). Passe-fil de la planche, 2 colliers sur la jupe du coude, clip sur l'arrière du capot du servo d'orientation."))
     for c in out:                          # traversée verticale du passe-fil de la planche
         P = [list(p) for p in c["P"]]
         for i in range(len(P) - 1, -1, -1):

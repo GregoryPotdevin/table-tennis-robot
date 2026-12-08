@@ -3,7 +3,7 @@ GR5={'static':'base cover bowl column foot pawls chute feedmotor shaft bevel pan
 GR6={'static':'base rods ring tclamp reservoir droptube platine panmotor feedmotor belt ir elec support battery cradle batbox hall level estop'.split(),'pan':'panring elbow fork axle servo esc'.split()}
 WA=[90,210,330]; RAD={'tyre':25,'hub':45,'clamp':65,'mplate':85,'motor':105}
 PAN={'panring','elbow','fork','axle','servo','esc','clippan'}
-TILT={'frame','front','sleeve','gate','ringn','prox','hub','tyre','clamp','mplate','motor','cliptilt'}
+TILT={'frame','front','sleeve','gate','ringn','prox','hub','tyre','clamp','mplate','motor','cliptilt','nfc','nfcclip'}
 def build(d,GR,head,tag,PAN=PAN,TILT=TILT):
   sc=trimesh.Scene(); meta={}
   ms={f.split('/')[-1][:-4]:trimesh.load(f) for f in glob.glob(d+'/*.stl')}

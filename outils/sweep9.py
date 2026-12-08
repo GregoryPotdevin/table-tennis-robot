@@ -2,7 +2,7 @@
 import os, trimesh, numpy as np, glob, math, json, itertools, sys
 from trimesh.transformations import rotation_matrix as R
 PAN={'fork','axle','servo','horn','esc','covesc','clippan'}
-TILT={'lever','frame','front','sleeve','gate','ringn','prox','hub','tyre','clamp','mplate','motor','cliptilt'}
+TILT={'lever','frame','front','sleeve','gate','ringn','prox','hub','tyre','clamp','mplate','motor','cliptilt','nfc','nfcclip'}
 OKP={frozenset(p) for p in [('axle','sleeve'),('panring','column'),('elbow','column'),('panring','support'),('panring','belt'),('elbow','droptube'),('panring','droptube'),('clippan','fork'),('cliptilt','sleeve'),('esc','fork'),('axle','fork'),('servo','fork'),('servo','axle'),('clipfix','support'),('panring','clipfix'),('panring','hall'),('lever','axle'),('lever','fork'),('lever','servo'),('panmotor','fork'),('esc','fork')]}
 out={}
 for ver,d,oz in (('v9','parts9',232),):

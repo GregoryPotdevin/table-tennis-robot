@@ -22,6 +22,7 @@ JOBS = {
     'tete/manchon.stl':        TETE + 'rotate([-90,0,0]) manchon_v4();',
     'tete/plaque_moteur.stl':  TETE + 'motor_plate();',
     'tete/bague_neutre.stl':   TETE + 'bague_neutre();',
+    'tete/clip_nfc.stl':       TETE + 'clip_nfc_imp();',   # x2 : tient le lecteur NFC PN532 derrière la plaque avant
     'tete/cales_0.4-4.0.stl':  TETE + 'for (i = [1:10]) translate([0, (i-1)*12, 0]) shim(i*0.4);',
     # roues (identiques dans stl/tete/ et stl/roues/)
     'roues/moyeu_M5.stl':              ROUES + 'hub();',

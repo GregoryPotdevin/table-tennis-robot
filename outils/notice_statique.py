@@ -7,7 +7,7 @@ Usage : python3 notice_statique.py   (depuis outils/)"""
 import os, re, shutil, json, zipfile, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 SRC, OUT, STL = os.path.join(ROOT, 'notice'), os.path.join(ROOT, 'site', 'notice'), os.path.join(ROOT, 'site', 'stl')
-ZIPS = {'tete_impression.zip': 'tete', 'roues.zip': 'roues', 'v09_impression.zip': 'v0.9'}
+ZIPS = {'tete_impression.zip': 'tete', 'roues.zip': 'roues', 'v09_impression.zip': 'v0.9', 'decos.zip': 'deco'}
 
 shutil.rmtree(OUT, ignore_errors=True); shutil.rmtree(STL, ignore_errors=True)
 shutil.copytree(SRC, OUT); shutil.copytree(os.path.join(ROOT, 'stl'), STL)
