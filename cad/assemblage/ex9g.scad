@@ -1,12 +1,13 @@
 // =====================================================================
-//  VARIANTE d'étude « gouttière » (v0.9g, 2e version) : comme sur la photo d'un autre robot,
+//  VARIANTE d'étude « gouttière » (v0.9g, 3e version, centrée) : comme sur la photo d'un autre robot,
 //  la gouttière est plaquée contre le bout de la table, juste sous le plateau ; au centre, la jonction (agitateur) ;
-//  de là les balles tombent vers l'ARRIÈRE dans la chambre du pied, placé derrière la gouttière, sous le niveau de la table ;
-//  une REHAUSSE (tube imprimé, 185 mm de plus) remonte jusqu'au coude : la tête est à la même hauteur que la v0.9.
+//  la balle tombe par un trou à l'ARRIÈRE de la poche dans la chambre du pied, placé juste derrière, sur l'axe de la table,
+//  sous le niveau de la table ; une REHAUSSE (tube imprimé, 185 mm de plus) remonte jusqu'au coude.
 //  - Tête, étrier, servos, capots, coude : ceux de la v0.9, inclus tels quels, AU MÊME ENDROIT (axe à z = 232, 24 cm au-dessus de la table).
-//  - Pied-colonne, roue à 4 bras, moteur, équerre : ceux de la v0.9, déplacés en bloc (185 mm plus bas, tournés de -102° autour
-//    de l'axe de la colonne pour que l'entrée de la chambre regarde la jonction). La rehausse a une rainure à chaque bout.
-//  - La colonne est à 85 mm derrière le bord de la table et à 99 mm à droite du centre de la table (à côté de la jonction).
+//  - Pied-colonne, roue à 4 bras, moteur, équerre : ceux de la v0.9, déplacés en bloc : 185 mm plus bas et tournés de 180°
+//    (une translation ne suffit pas : l'entrée de la chambre est côté -Y, la jonction est devant, côté +Y).
+//    La rehausse a une rainure à chaque bout (languette du pied d'un côté, du coude de l'autre).
+//  - Colonne et tête sur l'axe de la table (x = 0), colonne à 127 mm derrière le bord ; jonction à cheval sur le bord (3 cm sous le plateau).
 //  - Semelle (contreplaqué) sous le pied, pendue à 2 pinces de table à crochet ; coffret batterie + électronique sur la semelle.
 //  Repère : celui de la v0.9 (colonne en x = 0, y = 0 ; table à z = -10 ; la balle part vers +Y).
 // =====================================================================
@@ -56,19 +57,19 @@ if (which=="battery") translate(bat9g_p) cube([139, 80, 26.5]);
 if (which=="elec") translate(elec9g_p) cube([145, 64, 25]);   // plaque électronique (ESP32-S3, drivers, Wago)
 
 // ---------------- cotes de la variante ----------------
-y_e = 90;                            // bord de la table (plateau en y > 90, dessus à z = -10, épaisseur 20)
+y_e = 127;                           // bord de la table (plateau en y > 90, dessus à z = -10, épaisseur 20)
 z_t = -10;
 g_y = y_e - 31; g_z0 = -40; g_pente = 0.04; g_x0 = 64; g_x1 = 762;   // gouttière Ø50 : 6 mm derrière le bord (plaque des pinces) ; bord haut à -40 au centre, -12 aux coins
 j_R = 60; j_f = -65; j_rb = 39;      // jonction : poche Ø120, dessus du fond ; rayon du trajet de la balle (moyeu Ø36)
-j_y = g_y - 38; j_D = 101;           // centre de la jonction ; distance jonction - colonne
-j_x = -sqrt(j_D*j_D - j_y*j_y);      // = -98,8 : centre de la table
-th = atan2(j_y, j_x);                // direction colonne -> jonction (168°)
-ah = th - 180;                       // direction jonction -> colonne (-12°) : trou de chute
-r_p = th - 270;                      // rotation du pied : son entrée (côté -Y) regarde la jonction
+j_y = g_y; j_D = j_y;                // centre de la jonction (sur l'axe de la gouttière) ; distance jonction - colonne (96)
+j_x = 0;                             // centre de la table : jonction, colonne et tête sur l'axe de la table
+th = atan2(j_y, j_x);                // direction colonne -> jonction (90° : droit devant)
+ah = th - 180;                       // direction jonction -> colonne (-90°) : trou de chute à l'arrière de la poche
+r_p = th - 270;                      // rotation du pied (-180°) : son entrée (côté -Y) regarde la jonction, devant
 z_p = -185;                          // le pied descend de 185 mm (= longueur ajoutée par la rehausse)
-s_x0 = -215; s_x1 = 95; s_y0 = -120; s_y1 = y_e - 6;   // semelle
-bat9g_p = [-200, -109, z_p + 3];
-elec9g_p = [-200, -101, z_p + 33];
+s_x0 = -135; s_x1 = 205; s_y0 = -110; s_y1 = y_e - 6;   // semelle
+bat9g_p = [48, -77, z_p + 3];
+elec9g_p = [48, -69, z_p + 33];
 function gz(x) = g_z0 + g_pente * (abs(x - j_x) - g_x0);
 module en_pied() { translate([0, 0, z_p]) rotate(r_p) children(); }
 
@@ -101,7 +102,7 @@ module pince9g(x, zb) {
     translate([x - 15, g_y - 29, gz(x) - 32]) cube([30, y_e - 6 - g_y + 29, 6]);            // tablette sous la gouttière
     translate([x - 15, g_y - 29, gz(x) - 32]) cube([30, 4, 20]);                            // butée arrière
 }
-module pinces9g() { for (x = [-200, 80]) { pince9g(x, z_p - 15);
+module pinces9g() { for (x = [-120, 120]) { pince9g(x, z_p - 15);
     hull() { translate([x - 3, y_e - 7, z_p]) cube([6, 1, 80]); translate([x - 3, y_e - 90, z_p]) cube([6, 1, 1]); }   // voile sur la semelle
 } }
 module supports9g() { for (x = [j_x - 450, j_x + 450]) pince9g(x, gz(x) - 32); }
@@ -114,7 +115,7 @@ module gouttiere9g() { for (s = [-1, 1]) translate([j_x, 0, 0]) mirror([s < 0 ? 
     } }
 // jonction : poche Ø120 ; les 2 gouttières arrivent à 38 mm du centre ; trou de chute Ø44 dans le fond, côté colonne ;
 // servo 360° dessous (tourné : son corps ne gêne pas la chute) ; 2 jambes jusqu'à la semelle
-JL = [[-50, 0], [0, 50]];
+JL = [[-50, 0], [50, 0]];
 module jonction9g() { translate([j_x, j_y, 0]) difference() {
     union() { translate([0, 0, j_f - 4]) cylinder(r = j_R + 3, h = 36);
         rotate(ah) for (y = [-37, 11]) translate([-6, y, j_f - 14.5]) cube([12, 6, 10.5]);  // pattes du servo
@@ -125,7 +126,7 @@ module jonction9g() { translate([j_x, j_y, 0]) difference() {
     translate([-80, g_y - j_y, g_z0]) rotate([0, 90, 0]) cylinder(d = 46, h = 160);        // arrivée des gouttières
     rotate(ah) translate([j_rb, 0, j_f - 6]) cylinder(d = 44, h = 8);                       // trou de chute
     rotate(ah) for (y = [-37, 11]) translate([0, y + 3, j_f - 23]) cylinder(d = 2.6, h = 12, $fn = 16);
-    for (p = JL, d = [-9, 9]) translate([p[0] + d, p[1] + (p[0] == 0 ? 0 : d), z_p - 1]) cylinder(d = 4.5, h = 8, $fn = 20);
+    for (p = JL, d = [-9, 9]) translate([p[0], p[1] + d, z_p - 1]) cylinder(d = 4.5, h = 8, $fn = 20);
 } }
 module etoile9g() { translate([j_x, j_y, j_f + 1]) difference() {                       // TPU : la branche plie au lieu de pincer une balle
     union() { cylinder(d = 36, h = 14); for (a = [30, 150, 270]) rotate(a) translate([16, -4, 0]) cube([j_R - 3 - 16, 8, 12]); }
@@ -133,18 +134,18 @@ module etoile9g() { translate([j_x, j_y, j_f + 1]) difference() {               
     translate([0, 0, -1]) cylinder(d = 3.2, h = 20, $fn = 16);
 } }
 // goulotte : chute verticale sous le trou de la jonction, puis le tronçon d'entrée de la v0.9 (repère du pied)
-CHG = [[0, -62, j_f - 2 - z_p], [0, -62, 90], [0, -16, 80]];
+CHG = [[0, -57, j_f - 2 - z_p], [0, -57, 90], [0, -16, 80]];
 module goulotte9g() { difference() { en_pied() tube3(CHG, 50, 44);
     en_pied() { translate([0, 0, col_bot - 1]) cylinder(d = col_id, h = 100);
         translate([0, 0, -1]) cylinder(d = 58.6, h = 160);
-        translate([0, -62, 95]) cylinder(d = 44, h = 40); }
+        translate([0, -57, 95]) cylinder(d = 44, h = 40); }
     translate([j_x, j_y, j_f - 4.5]) cylinder(r = j_R + 3.5, h = 40);                       // bout à bout sous la jonction (collé)
 } }
 // coffret (PETG ou contreplaqué) sur la semelle, derrière la jonction : batterie à plat, plaque électronique au-dessus ;
 // la batterie sort par le côté -X, couvercle vissé
 module coffret9g() { difference() {
-    translate([-205, -114, z_p]) cube([155, 89, 62]);
-    translate([-202, -111, z_p + 3]) cube([149, 83, 56]);
-    translate([-206, -110, z_p + 3]) cube([5, 82, 28]);                                     // trappe de la batterie
-    translate([-120, -50, z_p + 58]) cylinder(d = 16, h = 6);                               // passe-fil du faisceau
+    translate([45, -80, z_p]) cube([155, 89, 62]);
+    translate([48, -77, z_p + 3]) cube([149, 83, 56]);
+    translate([196, -76, z_p + 3]) cube([5, 82, 28]);                                       // trappe de la batterie (côté +X)
+    translate([60, -20, z_p + 58]) cylinder(d = 16, h = 6);                               // passe-fil du faisceau
 } }
