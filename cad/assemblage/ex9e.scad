@@ -76,8 +76,7 @@ if (which=="panmotor") servo_pan9();
 if (which=="servo") servo_tilt9();
 if (which=="axle") axe9();
 if (which=="esc") esc9();
-if (which=="escbox") boitier9_esc();
-if (which=="esclid") couvercle9_esc();
+if (which=="escsup") support9_esc();     // ESC plaqué contre l'arrière de la tête (bascule avec elle)
 if (which=="escvis") vis9_esc();
 if (which=="link") biellette9();
 if (which=="lever") levier9();

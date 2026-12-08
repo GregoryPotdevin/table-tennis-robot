@@ -43,8 +43,7 @@ if (which=="fork") etrier9();
 if (which=="panmotor") servo_pan9();
 if (which=="servo") servo_tilt9();
 if (which=="horn") palonnier9();
-if (which=="escbox") boitier9_esc();     // ESC derrière la tête (bascule avec elle)
-if (which=="esclid") couvercle9_esc();
+if (which=="escsup") support9_esc();     // ESC plaqué contre l'arrière de la tête (bascule avec elle)
 if (which=="escvis") vis9_esc();
 if (which=="covpan") capot9_pan();
 if (which=="nfc") en_tete() lecteur_nfc();

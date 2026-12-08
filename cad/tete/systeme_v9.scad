@@ -51,7 +51,7 @@ module etrier9_plein() {
         translate([71, 29.6, out_z - 10.4]) cube([5, 20.8, 40.8]);                         // passage du corps
         for (y = [35, 45], z = [out_z - 15, out_z + 35]) translate([71, y, z]) rotate([0,90,0]) cylinder(d = 2.6, h = 5, $fn = 16);
     }
-    // (v0.9 du 8/12 : plus de tablette ni de capot de l'ESC sur l'étrier : l'ESC est passé derrière la tête, voir boitier9_esc)
+    // (v0.9 du 8/12 : plus de tablette ni de capot de l'ESC sur l'étrier : l'ESC est plaqué contre l'arrière de la tête, voir support9_esc)
 }
 module servo_tilt9() {
     translate([50, 30, out_z - 10]) cube([38, 20, 40]);                                     // corps (axe x, à y 40 z 272... voir palonnier)
@@ -118,60 +118,53 @@ col_top = 162;
 module dessus9() { dessus8(); translate([-100, 60, ch]) cylinder(d = 23.2, h = top_t); }
 
 // ---------- capots (v0.9) : propres, et les câbles ne pendent plus ----------
-// ---------- ESC derrière la tête (v0.9 du 8/12) ----------
-// L'ESC 4-en-1 (MicoAir AM32 55A : 44 × 43,5 × 5,2 mm, 14 g, trous 30,5 × 30,5 avec silentblocs M3) bascule avec la tête :
-// il est posé à plat AU-DESSUS du manchon et déborde vers l'arrière, au-dessus du coude (contrepoids derrière l'axe d'inclinaison).
-// Les 9 phases vont directement aux 3 trous de la plaque arrière du cadre ; seuls 15 V + masse + 3 DShot passent la boucle d'inclinaison.
-// Berceau : plancher + 2 pattes vissées par les 2 vis HAUTES de la bride du manchon (M3×12 au lieu de M3×8 : la patte de 4 mm
-// se serre entre la tête de vis et la bride). Rien ne change sur la tête. Trou Ø5 au-dessus de la vis sans tête du pivot droit.
-// Couvercle : dessus ajouré + côtés + arrière ajouré, ouvert à l'avant (sortie des fils vers les trous du cadre).
-// 4 vis M3×18 autotaraudeuses traversent couvercle, silentblocs de l'ESC et entretoises du berceau : une seule visserie pour tout.
-esc_w = 44; esc_l = 43.5; esc_t = 5.2;          // carte (x, y, épaisseur avec composants)
-eb_y0 = 21; eb_y1 = 75;                         // berceau : de l'arrière (au-dessus du coude) jusqu'au plan de la bride du manchon (y 75) ; couvercle jusqu'à y 79
-eb_z0 = 279;                                    // dessous du plancher (au-dessus du capteur TCRT5000, haut à z 275)
-eb_x = 26;                                      // demi-largeur
-esc_c = [0, eb_y0 + 4.2 + esc_l/2];             // centre de l'ESC (x, y) : y 46,95 -> 15 mm derrière l'axe
-esc_z0 = eb_z0 + 2 + 5;                         // dessous de la carte (entretoises de 5 mm)
-eb_ztop = esc_z0 + esc_t + 0.2 + 5.6;           // dessous du dessus du couvercle
-esc_holes = [for (sx = [-1, 1], sy = [-1, 1]) [esc_c[0] + sx*15.25, esc_c[1] + sy*15.25]];
-module esc9() { translate([esc_c[0] - esc_w/2, esc_c[1] - esc_l/2, esc_z0]) difference() {
-    cube([esc_w, esc_l, esc_t]);
-    for (h = esc_holes) translate([h[0] - esc_c[0] + esc_w/2, h[1] - esc_c[1] + esc_l/2, -1]) cylinder(d = 4, h = esc_t + 2, $fn = 20); } }
-module boitier9_esc() { difference() {
+// ---------- ESC plaqué contre l'arrière de la tête (v0.9 du 8/12, 2e version) ----------
+// L'ESC 4-en-1 (MicoAir AM32 55A : 44 × 43,5 × 5,2 mm, 14 g, trous 30,5 × 30,5 avec silentblocs M3) est DEBOUT,
+// parallèle à la plaque arrière du cadre, dans le lobe du haut, juste au-dessus de la bride du manchon : il bascule avec la tête,
+// les phases du moteur du haut entrent directement dans le trou Ø16 voisin (x -30, z 46,5). 3 mm d'air entre l'ESC et la plaque.
+// Repère tête (en_tete) : face arrière de la plaque = y -44 (plate_t vaut 8 : voir le piège des variables redéfinies, systeme_v5).
+// Position : x -16..28 (décalé de 6 mm à droite : la fiche Dupont du TCRT5000 monte à 60° derrière le bas de l'ESC, côté +x ;
+// l'écrou du trou bas droit passe à côté) ; z 37,5..81 (1,5 mm au-dessus du coin de la carte du TCRT5000 ; haut de la tête à 80,9).
+// Support imprimé (support9_esc) : 2 montants + 4 bossages de 3 mm dans l'espace entre l'ESC et la plaque (l'air monte librement
+// entre eux), une barre posée sur le haut de la bride du manchon et 2 pattes serrées sous les 2 vis HAUTES de la bride
+// (M3×12 au lieu de M3×8). Aucun perçage : le cadre et le manchon ne changent pas.
+// L'ESC tient par 4 vis M3×16 tête fraisée, prisonnières du support (têtes côté plaque) + 4 écrous M3 nylstop derrière l'ESC.
+esc_w = 44; esc_l = 43.5; esc_t = 5.2;          // carte (x, z, épaisseur avec composants)
+esc_yp = -44;                                   // face arrière de la plaque arrière du cadre (repère tête)
+esc_g = 3;                                      // air entre l'ESC et la plaque = épaisseur des bossages
+esc_y1 = esc_yp - esc_g;                        // face avant de l'ESC (-47)
+esc_y0 = esc_y1 - esc_t;                        // face arrière de l'ESC (-52,2)
+esc_c = [6, 59.25];                             // centre de l'ESC (x, z) dans le repère tête
+esc_z0 = esc_c[1] - esc_l/2;                    // bas de l'ESC (37,5)
+esc_holes = [for (sx = [-1, 1], sz = [-1, 1]) [esc_c[0] + sx*15.25, esc_c[1] + sz*15.25]];
+es_zb = 28.2;                                   // dessous de la barre basse = haut de la bride du manchon (28) + 0,2
+es_px = 34; es_pz = 20;                         // vis hautes de la bride (rear_screws)
+module esc9() en_tete() translate([esc_c[0] - esc_w/2, esc_y0, esc_z0]) difference() {
+    cube([esc_w, esc_t, esc_l]);
+    for (h = esc_holes) translate([h[0] - esc_c[0] + esc_w/2, -1, h[1] - esc_z0]) rotate([-90, 0, 0]) cylinder(d = 4, h = esc_t + 2, $fn = 20); }
+module support9_esc() en_tete() difference() {
     union() {
-        translate([-eb_x, eb_y0, eb_z0]) cube([2*eb_x, eb_y1 - eb_y0, 2]);                               // plancher
-        for (h = esc_holes) translate([h[0], h[1], eb_z0 + 1]) cylinder(d = 8, h = 6, $fn = 32);          // entretoises (5 mm au-dessus du plancher)
+        for (h = esc_holes) translate([h[0], esc_y1, h[1]]) rotate([-90, 0, 0]) cylinder(d = 8, h = esc_g, $fn = 32);   // bossages (appuis de l'ESC)
+        for (x = [esc_holes[0][0], esc_holes[2][0]]) translate([x - 2.5, esc_y1, es_zb]) cube([5, esc_g, esc_holes[1][1] - es_zb]);   // 2 montants
+        translate([-es_px - 4, esc_y1, es_zb]) cube([2*es_px + 8, esc_g, 5.8]);                                   // barre basse, posée sur la bride
         for (s = [-1, 1]) {
-            translate([s > 0 ? 29.5 : -37.3, 71, eb_z0 - 32]) cube([7.8, 4, 34]);                         // patte serrée sous la vis haute de la bride
-            translate([s > 0 ? eb_x - 1 : -37.3, 40, eb_z0]) cube([37.3 - eb_x + 1, 35, 2]);              // bras de la patte
-            hull() { translate([s > 0 ? 28.6 : -31, 71, eb_z0 - 23]) cube([2.4, 4, 1]);                   // voile de raidissement (au-dessus de la tête de vis)
-                     translate([s > 0 ? 28.6 : -31, 44, eb_z0]) cube([2.4, 4, 2]); }
-            translate([s*eb_x - (s > 0 ? 1.6 : 0), eb_y0, eb_z0 + 2]) cube([1.6, 46, 2]);                // rebord : guide le couvercle
+            translate([s*es_px - 4, esc_yp - 9, es_zb]) cube([8, 9, 5.8]);                                       // passage au-dessus de la bride
+            translate([s*es_px - 4, esc_yp - 9, 15]) cube([8, 4, es_zb - 15 + 0.01]);                             // patte serrée sous la vis haute de la bride
         }
-        translate([-eb_x, eb_y0, eb_z0 + 2]) cube([2*eb_x, 1.6, 2]);
     }
-    for (h = esc_holes) translate([h[0], h[1], eb_z0 + 0.6]) cylinder(d = 2.6, h = 8, $fn = 16);       // M3 autotaraudeuses (borgnes)
-    for (s = [-1, 1]) translate([s*34, 70, 252]) rotate([-90, 0, 0]) cylinder(d = 3.4, h = 6, $fn = 20);   // vis haute de la bride (M3×12)
-    translate([34, 62, eb_z0 - 1]) cylinder(d = 5, h = 4, $fn = 20);                                  // accès à la vis sans tête du pivot droit
-    for (i = [-1:1]) translate([i*8 - 2, eb_y0 + 6, eb_z0 - 1]) cube([4, 10, 4]);                     // aération par le dessous (arrière)
-} }
-module couvercle9_esc() { difference() {
-    union() {
-        translate([-eb_x, eb_y0, eb_ztop]) cube([2*eb_x, 79 - eb_y0, 2]);                                 // dessus (1 mm devant la plaque arrière du cadre)
-        for (s = [-1, 1]) translate([s > 0 ? eb_x - 1.6 - 1.8 : -eb_x + 1.8, eb_y0 + 1.8, eb_z0 + 2.2]) cube([1.6, 66 - eb_y0 - 1.8, eb_ztop - eb_z0 - 2.2]);   // côtés (dans le rebord)
-        translate([-eb_x + 1.8, eb_y0 + 1.8, eb_z0 + 2.2]) cube([2*eb_x - 3.6, 1.6, eb_ztop - eb_z0 - 2.2]);   // arrière
-        for (h = esc_holes) translate([h[0], h[1], esc_z0 + esc_t + 0.2]) cylinder(d = 7, h = eb_ztop - esc_z0 - esc_t, $fn = 28);   // appuis sur les silentblocs
-    }
-    for (h = esc_holes) { translate([h[0], h[1], esc_z0]) cylinder(d = 3.4, h = 20, $fn = 16);
-        translate([h[0], h[1], eb_ztop + 0.8]) cylinder(d = 6.4, h = 2, $fn = 24); }                    // vis M3×18, tête noyée de 1,2 mm
-    for (i = [-2:2]) translate([i*8 - 1.5, esc_c[1] - 10, eb_ztop - 1]) cube([3, 20, 4]);             // fentes d'aération au-dessus des MOSFET
-    for (k = [0:1]) translate([-14, eb_y0 + 1, eb_z0 + 5 + k*4]) cube([28, 4, 2]);                     // fentes arrière : l'air entre derrière, sort devant
-} }
-// vis du boîtier (pièce factice pour le contrôle d'interférences) : 2 × M3×12 dans les inserts de la plaque arrière, 4 × M3×18 autotaraudeuses
-// (noyau Ø2,5 dans les avant-trous Ø2,6 des entretoises)
-module vis9_esc() {
-    for (s = [-1, 1]) translate([s*34, 0, 252]) rotate([-90, 0, 0]) { translate([0, 0, 68]) cylinder(d = 5.5, h = 3, $fn = 20); translate([0, 0, 71]) cylinder(d = 3, h = 12, $fn = 16); }
-    for (h = esc_holes) translate([h[0], h[1], 0]) { translate([0, 0, eb_ztop + 0.8]) cylinder(d = 5.5, h = 1.2, $fn = 20); translate([0, 0, eb_ztop + 2 - 18]) cylinder(d = 2.5, h = 18, $fn = 16); }
+    for (h = esc_holes) translate([h[0], esc_yp + 0.01, h[1]]) rotate([90, 0, 0]) {
+        cylinder(d = 3.4, h = esc_g + 1, $fn = 20);
+        cylinder(d1 = 6.4, d2 = 3.4, h = 1.5, $fn = 24); }                                                      // vis M3 tête fraisée, tête côté plaque
+    for (s = [-1, 1]) translate([s*es_px, esc_yp - 10, es_pz]) rotate([-90, 0, 0]) cylinder(d = 3.4, h = 6, $fn = 20);   // vis haute de la bride (M3×12)
+}
+// vis et écrous du support (pièces factices pour le contrôle d'interférences) :
+// 2 × M3×12 dans les inserts de la plaque arrière (à travers patte + bride), 4 × M3×16 fraisées + écrous nylstop (Ø6,4 × 4) derrière l'ESC
+module vis9_esc() en_tete() {
+    for (s = [-1, 1]) translate([s*es_px, esc_yp - 9, es_pz]) rotate([90, 0, 0]) { translate([0, 0, 0]) cylinder(d = 5.5, h = 3, $fn = 20); }
+    for (s = [-1, 1]) translate([s*es_px, esc_yp - 9, es_pz]) rotate([-90, 0, 0]) cylinder(d = 3, h = 12, $fn = 16);
+    for (h = esc_holes) translate([h[0], esc_yp, h[1]]) rotate([90, 0, 0]) {
+        cylinder(d1 = 6, d2 = 3, h = 1.5, $fn = 24); cylinder(d = 3, h = 16, $fn = 16);
+        translate([0, 0, esc_g + esc_t]) cylinder(d = 6.4, h = 4, $fn = 6); }
 }
 // capot du servo d'orientation : fixe, posé sur la plaque du coude, 2 vis M3 dans les piliers ; le palonnier alu reste au-dessus.
 // Ouvert côté colonne (la jupe du coude ferme l'avant).

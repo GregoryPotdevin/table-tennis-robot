@@ -10,30 +10,34 @@ Toutes les pièces sont déjà posées dans le bon sens. PETG, couche 0,20 mm. D
  equerre_moteur      1   4 parois, 40 %                                  non                 ≈ 40 min
  levier              1   100 %                                           non                 ≈ 5 min
  capot_roue          1   3 parois, 20 %                                  non                 ≈ 10 min
- boitier_esc         1   3 parois, 25 %  (debout sur sa face avant)      non                 ≈ 50 min
- couvercle_esc       1   3 parois, 15 %  (dessus sur le plateau)         non                 ≈ 40 min
+ support_esc         1   4 parois, 40 %  (à plat sur sa face avant)      sous les 2 pattes   ≈ 20 min
  capot_servo_pan     1   3 parois, 15 %  (dessus sur le plateau)         non                 ≈ 30 min
  goulotte            1   3 parois, 20 %                                  OUI, arborescents   ≈ 2 h 40
  tiroir_batterie     1   3 parois, 20 %                                  peu                 ≈ 2 h 40
- Total ≈ 17 h 40.
+ Total ≈ 16 h 30.
 
 À PRÉVOIR (en plus de la liste v0.7)
  - 2e servo DS3218 (orientation) ; le 1er sert à l'inclinaison
  - 2 rotules M3 + tige filetée M3 de 22 mm (biellette)
  - 1 vis sans tête M3 (bloque le pivot droit dans l'oreille du manchon)
  - vis M3 : 2 (coude sur colonne), 4 (palonnier sur étrier), 4 (servo d'inclinaison), 4 (servo d'orientation), 1 (serrage du levier), 2 (capot du servo d'orientation)
- - boîtier de l'ESC : 4 vis M3×18 autotaraudeuses (couvercle + ESC sur ses silentblocs + berceau) ; 2 vis M3×12
-   à la place des 2 vis HAUTES de la bride du manchon (M3×8) : les pattes du berceau se serrent entre la tête de vis et la bride
+ - support de l'ESC : 4 vis M3×16 tête fraisée + 4 écrous M3 nylstop (ESC sur ses silentblocs) ; 2 vis M3×12
+   à la place des 2 vis HAUTES de la bride du manchon (M3×8) : les pattes du support se serrent entre la tête de vis et la bride
  - 3 vis à bois 4×20 tête fraisée (pattes du pied-colonne dans le fond de la caisse)
  - 2 vis à bois 3×12 (capot de la roue sur la planche)
  - 2 tiges Ø8 (ou vis épaulées M8) pour les pivots de la tête, graissées dans les paliers de l'étrier
  - PLUS BESOIN : roulement 61810, NEMA17, TMC2209, courroie, capteur Hall, tube PVC, couronne
 
-ESC DERRIÈRE LA TÊTE (8/12) : plus de capot ni de tablette d'ESC sur l'étrier
- - L'ESC est posé à plat sur le boîtier_esc, au-dessus du manchon, et bascule avec la tête. Les 9 phases vont directement
-   aux 3 trous de la plaque arrière (10 à 20 cm) ; seuls 15 V + masse + 3 DShot (+ TCRT5000 et NFC) passent les boucles.
- - Ordre : serrer d'abord la vis sans tête du pivot droit (le trou Ø5 du berceau laisse passer la clé), puis visser le
-   berceau par les 2 vis hautes de la bride, souder/brancher l'ESC, poser le couvercle (4 vis).
+ESC PLAQUÉ CONTRE L'ARRIÈRE DE LA TÊTE (8/12) : plus de capot ni de tablette d'ESC sur l'étrier, plus de boîtier sur pied
+ - L'ESC est DEBOUT contre la plaque arrière du cadre (3 mm d'air), dans le lobe du haut, juste au-dessus de la bride du
+   manchon, et bascule avec la tête. Les phases du moteur du haut entrent directement dans le trou voisin (5 cm), celles des
+   2 autres moteurs descendent le long de la bride (15 à 20 cm) ; seuls 15 V + masse + 3 DShot (+ TCRT5000 et NFC) passent les boucles.
+ - support_esc : 2 montants + 4 bossages de 3 mm entre l'ESC et la plaque (l'air monte librement entre eux), une barre posée
+   sur le haut de la bride, 2 pattes serrées sous les 2 vis hautes de la bride. Aucun perçage : cadre et manchon inchangés.
+ - Ordre : glisser les 4 vis fraisées M3×16 dans le support (têtes côté plaque), enfiler l'ESC (MOSFET vers l'arrière) et
+   serrer les 4 écrous nylstop sans écraser les silentblocs ; souder les phases ; poser le support sur la bride et remplacer
+   les 2 vis hautes de la bride par les M3×12. Brancher le TCRT5000 avant (sa fiche monte derrière le bas de l'ESC, côté droit vu de derrière).
+ - Pas de couvercle : rien ne vient de l'arrière (les balles partent devant), et la fiche du TCRT5000 passe juste derrière le bas de l'ESC.
  - Le servo d'inclinaison reste nu sur l'étrier (boîtier fermé, pas besoin de capot).
 
 MONTAGE EN 3 ÉTAPES (rien n'est jeté entre deux)
