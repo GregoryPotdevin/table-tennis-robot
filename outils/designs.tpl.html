@@ -5,7 +5,7 @@
 :root{--bg:#f4f3ef;--ink:#17181b;--mut:#61656d;--line:#dcdad3;--card:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:1100px;margin:0 auto;padding:18px 14px 40px}
-h1{font-size:22px;margin:4px 0 4px;letter-spacing:-.01em}.sub{color:var(--mut);margin:0 0 16px}
+h1{font-size:22px;margin:4px 0 4px;letter-spacing:-.01em}.lk{margin:0 0 8px;font-size:14px}.xl{color:#b8460a;font-weight:600;text-decoration:none;white-space:nowrap}.sub{color:var(--mut);margin:0 0 16px}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .cv{aspect-ratio:1/1;width:100%;display:block;touch-action:none;cursor:grab}
@@ -19,6 +19,8 @@ ul{margin:10px 0 0;padding-left:18px;color:var(--ink)}li{margin:2px 0}
 .note h2{font-size:15px;margin:0 0 6px}.hint{font-size:12px;color:var(--mut);padding:6px 14px 0}
 </style></head><body><main>
 <h1>Plaque avant : 12 exercices + 12 fantaisies</h1>
+<p class="lk"><a class="xl" data-gh="../" href="https://claude.ai/artifact/G7qpTDLTjExy6HhWDM4ptS" target="_blank" rel="noopener">Vue 3D du robot →</a> · <a class="xl" data-gh="../notice/" href="https://claude.ai/artifact/L62KuBadpAKjnVtSJyKkeH" target="_blank" rel="noopener">Notice de montage →</a></p>
+<script>/* sur GitHub Pages : lien relatif ; dans claude.ai : l'artefact */if(/github\.io$/.test(location.hostname))document.querySelectorAll("a.xl").forEach(a=>{a.href=a.dataset.gh;a.removeAttribute("target")})</script>
 <p class="sub">Faces déco qui coulissent sur la plaque avant de la tête, relief de 0,8 mm en 2<sup>e</sup> couleur. Chaque déco porte une puce NFC : le robot lance l'exercice dessiné dessus. Lecture d'une plaque exercice (vue du joueur droitier) : en haut ta demi-table, filet en haut, les points où la balle rebondit dans l'ordre ; ● liftée, ◆ coupée, ★ haute, ? au hasard. À gauche l'effet, à droite le numéro et le niveau. Glisse sur une vue pour la tourner.</p>
 <div class="grid" id="grid"></div>
 <div class="note"><h2>Une face déco qui coulisse</h2>

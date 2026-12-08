@@ -153,7 +153,9 @@ dialog.d3 .hint{margin:8px 12px 12px;font-size:13px;color:var(--mute)}
 .hwt .tip svg{width:100%;height:auto;max-height:70px}.hwt .tip .s{fill:var(--bg);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}.hwt .tip .th{fill:none;stroke:var(--ink);stroke-width:1.2}.hwt .tip b{display:block;font-size:13px}.hwt .tip small{display:block;font-size:11px;color:var(--mute)}
 .hwt:hover .tip,.hwt:focus .tip,.hwt:focus-within .tip{display:block}
 .pth{width:64px;height:64px;object-fit:contain;align-self:start;background:var(--soft,rgba(127,127,127,.08));border-radius:10px}
-.vsel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
+.vsel{display:grid;grid-template-columns:1fr;gap:6px;margin:10px 0 4px}
+.vsel .vold summary{cursor:pointer;color:var(--mute);font-weight:600;font-size:14px;padding:6px 2px;min-height:32px;width:max-content}
+.vsel .vold[open] summary{color:var(--ink)}.vsel .vold button{width:100%;margin-top:4px}
 .vsel button{appearance:none;border:2px solid var(--line,#ccc);background:transparent;color:inherit;border-radius:12px;padding:8px 10px;text-align:left;font:inherit;cursor:pointer}
 .vsel button b{display:block}.vsel button small{color:var(--mute);font-size:12px}
 .rsel{display:flex;align-items:center;gap:8px;margin:6px 0 4px;font-size:13px;color:var(--mute)}
@@ -170,9 +172,9 @@ body:not(.v9) .only-v9{display:none}body.v9 .only-old{display:none}
 <body>
 <header>
 <h1>Robot ping-pong · tête 3 roues</h1>
-<p class="sub">Notice de montage. Coche au fur et à mesure : ta progression est enregistrée. <a class="xl" data-gh="../" href="https://claude.ai/artifact/G7qpTDLTjExy6HhWDM4ptS" target="_blank" rel="noopener">Vue 3D des versions →</a></p>
+<p class="sub">Notice de montage. Coche au fur et à mesure : ta progression est enregistrée. <a class="xl" data-gh="../" href="https://claude.ai/artifact/G7qpTDLTjExy6HhWDM4ptS" target="_blank" rel="noopener">Vue 3D des versions →</a> · <a class="xl" data-gh="../designs/" href="https://claude.ai/artifact/TEUqEKNsMb38vqwjiLCKVU" target="_blank" rel="noopener">Faces déco de la tête (exercices) →</a></p>
 <script>/* sur GitHub Pages : lien relatif ; dans claude.ai : l'artefact */if(/github\.io$/.test(location.hostname))document.querySelectorAll("a.xl").forEach(a=>{a.href=a.dataset.gh;a.removeAttribute("target")})</script>
-<div class="vsel" role="group" aria-label="Version du robot"><button data-ver="v9" aria-pressed="true"><b>v0.9 · Cardan</b><small>recommandée · ta caisse, ton seau</small></button><button data-ver="old" aria-pressed="false"><b>v0.5 à v0.8</b><small>anciennes versions (couronne, NEMA…)</small></button></div>
+<div class="vsel" role="group" aria-label="Version du robot"><button data-ver="v9" aria-pressed="true"><b>v0.9 · Cardan</b><small>recommandée · ta caisse, ton seau</small></button><details class="vold"><summary>Autres modèles</summary><button data-ver="old" aria-pressed="false"><b>v0.5 à v0.8</b><small>anciennes versions (couronne, NEMA…)</small></button></details></div>
 <div class="rsel" role="group" aria-label="Type de roue">Roue :<span class="sw"><button data-roue="tpu" aria-pressed="true">Bande TPU</button><button data-roue="ch" aria-pressed="false">Chambre à air</button></span></div>
 <div class="prog" aria-hidden="true"><i id="pAll"></i></div>
 <p class="save" id="save" role="status"></p>
@@ -354,7 +356,7 @@ const STEPS=[
 {x:"v9",id:"v9-elec",t:"Électronique, batterie et faisceau",img:"v9/v9-elec.jpg",need:["Platine électronique","Tiroir batterie","Faisceau sous gaine"],p:"Fixe la platine électronique au fond gauche de la caisse et glisse le tiroir de la batterie par l'ouverture droite. Câble selon l'onglet Câblage. Fais monter le faisceau de la tête par le passe-fil de la planche, puis le long du coude jusqu'à l'étrier : laisse une boucle souple d'environ 10 cm, car la tête bouge de ±20° dans les deux sens."},
 {id:"essai",t:"Premier essai",need:["Lunettes"],ill:S('<ellipse class="s" cx="110" cy="90" rx="58" ry="58"/><ellipse class="s" cx="110" cy="90" rx="18" ry="18"/><path class="a" d="M40 40a80 80 0 0 1 60-24M30 70a80 80 0 0 1 14-24"/><path class="a" d="M100 16l-6-6M100 16l-8 2"/><circle class="s" cx="222" cy="80" r="20"/><circle class="s" cx="268" cy="80" r="20"/><path class="l" d="M242 78q3-6 6 0"/><text x="196" y="134" class="b">1 roue</text><text x="196" y="154" class="o">vitesse basse</text>'),p:"Une seule roue d'abord, sans balle, à basse vitesse. Vérifie le sens de rotation et la vitesse renvoyée par l'ESC (tr/min réels = valeur ÷ 7).",w:"Toujours des lunettes, et personne dans l'axe des roues. Une bande qui se détache part très vite."}];
 const eur=n=>(Math.round(n*100)/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:n%1?2:0});
-let VER="v9";try{VER=localStorage.getItem("robotVer")||"v9"}catch(_){}
+let VER="v9";try{VER=localStorage.getItem("robotVer9")||"v9"}catch(_){}
 let ROUE="tpu";try{ROUE=localStorage.getItem("robotRoue")||"tpu"}catch(_){}
 const VIS=b=>(!b.x||(b.x==="v9")===(VER==="v9"))&&(!b.w||b.w===ROUE);
 let st={buy:{},print:{},steps:{}},db=null,ref=null,ro=false,busy=false,again=false;
@@ -376,10 +378,11 @@ const WG={"frame": 205, "front": 47, "rear": 45, "clamp": 3, "mplate": 3, "pied_
 function pset(p){const parts=p[PM].split(" · ").map(x=>x.trim()).filter(Boolean),ch=[],nt=[];for(const x of parts){(x.length<=22&&nt.length===0?ch:nt).push(x)}
 const t=TM[TMK[p.id]||p.id]||TM9[p.id];if(t){const m=t[PM],n=(PM==="rap"&&p.id==="shims")?1:p.q;ch.push(`<span class="tm">⏱ ${hm(m)}${n>1?" × "+n+" = "+hm(m*n):""}</span>`)}if(PM==="fin"&&WG[p.id])ch.push(`<span class="tm">⚖ ${WG[p.id]} g${p.q>1?" × "+p.q+" = "+WG[p.id]*p.q+" g":""}</span>`);
 return`<div class="pset"><div class="pk">${PM==="rap"?"Impression rapide (test)":"Impression finale"}</div><div class="chips">${ch.map(x=>x.startsWith("<span")?x:`<span>${x}</span>`).join("")}</div>${nt.length?`<div class="nt">${nt.join(" · ")}</div>`:""}</div>`}
+const DSG=/github\.io$/.test(location.hostname)?"../designs/":"https://claude.ai/artifact/TEUqEKNsMb38vqwjiLCKVU";
 function renderPrint(){
 document.querySelectorAll(".pm button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pm===PM)));for(const k of ["fin","rap"]){let m=0,tp=0;for(const p of PRINT.filter(VIS)){if(p.o)continue;const t=TM[TMK[p.id]||p.id]||TM9[p.id];if(!t)continue;const n=(k==="rap"&&p.id==="shims")?1:p.q;if(p.id==="tyre")tp+=t[k]*n;else m+=t[k]*n}$("pmT-"+k).textContent="≈ "+hm(m)+" + TPU ≈ "+hm(tp)+(k==="rap"?" · pour vérifier l'assemblage":"")}
 $("pmHint").innerHTML=PM==="rap"?"Pour vérifier que tout s'assemble (vis, inserts, roues, cales) avant d'imprimer pour de vrai. Profil Bambu « 0.28 mm Extra Draft ». Durées estimées pièce par pièce (Bambu Studio te donnera le chiffre exact) ; en groupant plusieurs pièces sur un plateau, tu gagnes un peu. Les pièces PLA ne servent pas à tirer longtemps : elles chauffent près des moteurs.":"Réglages pour les pièces qui serviront vraiment. Profil Bambu « 0.20 mm Standard », en changeant parois et remplissage. Durées estimées pièce par pièce (Bambu Studio te donnera le chiffre exact).";
-$("printList").innerHTML=PRINT.filter(VIS).map(p=>{const c=Math.min(p.q,st.print[p.id]||0);return`<div class="it${c>=p.q?" got":""}" style="grid-template-columns:auto minmax(0,1fr)">${V3.has(p.id)?`<button class="pth3d" data-a3="p-${p.id}" data-n="${p.n}" aria-label="Voir où va ${p.n} en 3D">${'<img class="pth" src="th/'+p.id+'.png" alt="" width="64" height="64" loading="lazy">'}<i>3D</i></button>`:`<img class="pth" src="th/${p.id}.png" alt="" width="64" height="64" loading="lazy">`}<div><div class="n">${p.n}${p.q>1?" ×"+p.q:""}${p.o?'<span class="tag">optionnel</span>':""}</div><div class="d">${ROLE[p.id]||ROLE9[p.id]||""}</div>${pset(p)}<div>${(ROUE==="ch"&&p.fc?p.fc:p.f).map(f=>`<button class="dlf" data-dl="${f}">${f.replace(".stl","")}.zip</button>`).join("")}${V3.has(p.id)?`<button class="dlf w3" data-a3="p-${p.id}" data-n="${p.n}">▶ Où elle va</button>`:""}</div><div class="prow"><div class="cnt"><button data-p="${p.id}" data-v="-1" aria-label="Retirer une ${p.n}">−</button><output>${c} / ${p.q}</output><button data-p="${p.id}" data-v="1" aria-label="Ajouter une ${p.n} imprimée">+</button></div></div></div></div>`}).join("");
+$("printList").innerHTML=PRINT.filter(VIS).map(p=>{const c=Math.min(p.q,st.print[p.id]||0);return`<div class="it${c>=p.q?" got":""}" style="grid-template-columns:auto minmax(0,1fr)">${V3.has(p.id)?`<button class="pth3d" data-a3="p-${p.id}" data-n="${p.n}" aria-label="Voir où va ${p.n} en 3D">${'<img class="pth" src="th/'+p.id+'.png" alt="" width="64" height="64" loading="lazy">'}<i>3D</i></button>`:`<img class="pth" src="th/${p.id}.png" alt="" width="64" height="64" loading="lazy">`}<div><div class="n">${p.n}${p.q>1?" ×"+p.q:""}${p.o?'<span class="tag">optionnel</span>':""}</div><div class="d">${ROLE[p.id]||ROLE9[p.id]||""}</div>${pset(p)}<div>${(ROUE==="ch"&&p.fc?p.fc:p.f).map(f=>`<button class="dlf" data-dl="${f}">${f.replace(".stl","")}.zip</button>`).join("")}${V3.has(p.id)?`<button class="dlf w3" data-a3="p-${p.id}" data-n="${p.n}">▶ Où elle va</button>`:""}${p.id==="decos"?`<a class="dlf dsg" href="${DSG}"${DSG[0]==="h"?' target="_blank" rel="noopener"':""}>Faces déco de la tête (exercices) →</a>`:""}</div><div class="prow"><div class="cnt"><button data-p="${p.id}" data-v="-1" aria-label="Retirer une ${p.n}">−</button><output>${c} / ${p.q}</output><button data-p="${p.id}" data-v="1" aria-label="Ajouter une ${p.n} imprimée">+</button></div></div></div></div>`}).join("");
 }
 function renderBag(){$("bag").innerHTML=BAG.map(h=>`<div class="hw"><div class="top"><span class="let">${h.l}</span><span class="qty">${h.q}×</span></div>${h.s}<div><div class="n">${h.n}</div><div class="d">${h.d}</div></div></div>`).join("")}
 function HWT(t){const tip=l=>{const h=BAG.find(b=>b.l===l);return h?`<span class="tip" role="tooltip">${h.s}<b>${l} · ${h.n}</b><small>${h.d}</small></span>`:""};
@@ -397,14 +400,14 @@ $("pAll").style.width=((got/nb+dp/tp+ds/ns)/3*100)+"%";
 const tot=VB.filter(b=>!b.l).reduce((a,b)=>a+b.q*b.p,0),ord=VB.filter(b=>(st.buy[b.id]||0)>=1).reduce((a,b)=>a+b.q*b.p,0),rec=VB.filter(b=>(st.buy[b.id]||0)===2).reduce((a,b)=>a+b.q*b.p,0);
 $("bTot").textContent=eur(tot);$("bOrd").textContent=eur(ord);$("bRec").textContent=eur(rec);
 }
-function all(){document.body.classList.toggle("v9",VER==="v9");document.querySelectorAll(".vsel button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ver===VER)));document.querySelectorAll("[data-roue]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.roue===ROUE)));renderBuy();renderPrint();renderSteps();counts()}
+function all(){document.body.classList.toggle("v9",VER==="v9");if(VER!=="v9")document.querySelectorAll(".vold").forEach(d=>d.open=true);document.querySelectorAll(".vsel button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ver===VER)));document.querySelectorAll("[data-roue]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.roue===ROUE)));renderBuy();renderPrint();renderSteps();counts()}
 renderBag();all();
 $("d3").addEventListener("close",()=>{if(window.N3D)N3D.stop();$("d3f").innerHTML=""});
 $("d3").addEventListener("click",e=>{if(e.target===$("d3"))$("d3").close()});
 document.addEventListener("click",e=>{
 const b=e.target.closest("button");if(!b)return;
 if(b.dataset.b){const id=b.dataset.b;st.buy[id]=((st.buy[id]||0)+1)%3;renderBuy();counts();save();return}
-if(b.dataset.ver){VER=b.dataset.ver;try{localStorage.setItem("robotVer",VER)}catch(_){}all();return}
+if(b.dataset.ver){VER=b.dataset.ver;try{localStorage.setItem("robotVer9",VER)}catch(_){}all();return}
 if(b.dataset.roue){ROUE=b.dataset.roue;try{localStorage.setItem("robotRoue",ROUE)}catch(_){}all();return}
 if(b.dataset.pm){PM=b.dataset.pm;renderPrint();return}
 if(b.dataset.dl){const f=b.dataset.dl,name=f.endsWith(".zip")?f:f.replace(".stl",".zip"),old=b.textContent;b.disabled=true;b.textContent="…";

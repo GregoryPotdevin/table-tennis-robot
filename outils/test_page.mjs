@@ -39,6 +39,13 @@ const spread = async png => pg.evaluate(async b64 => {
   return Math.sqrt(s2 / n - (s / n) ** 2);
 }, png.toString('base64'));
 
+if (ok) {   // ouverture : v0.9 active, anciennes versions repliées dans « Autres modèles »
+  const st = await pg.evaluate(() => ({ v9: document.querySelector('#v9').getAttribute('aria-pressed'),
+    open: document.querySelector('details.vold').open }));
+  st.vis = await pg.locator('#v5').isVisible();
+  res.push({ test: 'ouverture sur v0.9, autres modèles repliés', ok: st.v9 === 'true' && !st.open && !st.vis, detail: JSON.stringify(st) });
+  await pg.click('details.vold > summary');   // déplie l'accordéon pour cliquer les anciennes versions
+}
 if (ok) for (const v of ['v5', 'v6', 'v7', 'v8', 'v9']) {
   const n0 = errs.length;
   await pg.click('#' + v); await pg.waitForTimeout(2500);
@@ -62,6 +69,8 @@ if (fs.existsSync(path.join(ROOT, 'site', 'notice', 'index.html'))) {
   await pg.route('https://fonts.**', r => r.fulfill({ status: 200, body: '' }));
   await pg.setViewportSize({ width: 430, height: 900 });
   await pg.goto('http://loc/notice/index.html'); await pg.waitForTimeout(1500);
+  const nv = await pg.evaluate(() => ({ v9: document.querySelector('[data-ver="v9"]').getAttribute('aria-pressed'), open: document.querySelector('.vsel details').open }));
+  res.push({ test: 'notice : ouverture sur v0.9, autres modèles repliés', ok: nv.v9 === 'true' && !nv.open, detail: JSON.stringify(nv) });
   await pg.click('#t-imprimer'); await pg.waitForTimeout(500);
   const dls = await pg.$$eval('[data-dl]', bs => bs.map(b => b.dataset.dl));
   let okDl = 0, ko = [];

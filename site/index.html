@@ -16,7 +16,10 @@ h1{font:800 clamp(22px,5vw,30px)/1.1 Archivo,Inter,sans-serif;margin:0;letter-sp
 .tot{font-size:13px;color:var(--mute)}
 .xl{color:var(--or-ink);font-weight:600;text-decoration:none;white-space:nowrap}
 .wrap{max-width:1100px;margin:0 auto;padding:0 16px 40px}
-.ver{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.ver{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:8px}
+.ver .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.vold summary{cursor:pointer;color:var(--mute);font:600 14px Inter,sans-serif;padding:6px 2px;min-height:32px;width:max-content}
+.vold[open] summary{color:var(--ink)}
 .ver button{appearance:none;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 10px;text-align:left;cursor:pointer;font:inherit;min-height:56px}
 .ver button b{display:block;font:800 16px Archivo,Inter,sans-serif}
 .ver button small{color:var(--mute);font-size:12px}
@@ -68,10 +71,10 @@ h3{font:800 16px Archivo,Inter,sans-serif;margin:18px 0 8px}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<header><h1>Robot ping-pong · 3D</h1><span class="tot">5 versions · même module tête (retourné en v0.6) · <a class="xl" data-gh="notice/" href="https://claude.ai/artifact/L62KuBadpAKjnVtSJyKkeH" target="_blank" rel="noopener">Notice de montage →</a></span></header>
+<header><h1>Robot ping-pong · 3D</h1><span class="tot">5 versions · même module tête (retourné en v0.6) · <a class="xl" data-gh="notice/" href="https://claude.ai/artifact/L62KuBadpAKjnVtSJyKkeH" target="_blank" rel="noopener">Notice de montage →</a> · <a class="xl" data-gh="designs/" href="https://claude.ai/artifact/TEUqEKNsMb38vqwjiLCKVU" target="_blank" rel="noopener">Faces déco de la tête (exercices) →</a></span></header>
 <script>/* sur GitHub Pages : lien relatif ; dans claude.ai : l'artefact */if(/github\.io$/.test(location.hostname))document.querySelectorAll("a.xl").forEach(a=>{a.href=a.dataset.gh;a.removeAttribute("target")})</script>
 <div class="wrap">
-<div class="ver" role="group" aria-label="Version"><button id="v5" aria-pressed="true"><b>v0.5 · Bol + colonne</b><small>esprit HP-07 · poussoir à manivelle</small></button><button id="v6" aria-pressed="false"><b>v0.6 · Gravité</b><small>réservoir en haut · sans pousseur</small></button><button id="v7" aria-pressed="false"><b>v0.7 · Récup</b><small>ta caisse, ton seau · v0.5 dessus</small></button><button id="v8" aria-pressed="false"><b>v0.8 · Récup + servo</b><small>roue à 4 bras · orientation par servo</small></button><button id="v9" aria-pressed="false"><b>v0.9 · Cardan</b><small>coude fixe · seule la tête bouge</small></button></div>
+<div class="ver" role="group" aria-label="Version"><button id="v9" aria-pressed="true"><b>v0.9 · Cardan</b><small>coude fixe · seule la tête bouge</small></button><details class="vold"><summary>Autres modèles</summary><div class="vgrid"><button id="v5" aria-pressed="false"><b>v0.5 · Bol + colonne</b><small>esprit HP-07 · poussoir à manivelle</small></button><button id="v6" aria-pressed="false"><b>v0.6 · Gravité</b><small>réservoir en haut · sans pousseur</small></button><button id="v7" aria-pressed="false"><b>v0.7 · Récup</b><small>ta caisse, ton seau · v0.5 dessus</small></button><button id="v8" aria-pressed="false"><b>v0.8 · Récup + servo</b><small>roue à 4 bras · orientation par servo</small></button></div></details></div>
 <div class="modes" role="tablist"><button role="tab" id="mP" aria-selected="false">Pièces</button><button role="tab" id="mF" aria-selected="true">Fonctionnement</button></div>
 <div class="stage">
 <canvas id="cv" aria-label="Vue 3D du robot, cliquable"></canvas>
@@ -299,7 +302,7 @@ function showCable(c){sel=null;paint();document.querySelectorAll(".chip").forEac
  const col={p:"puissance",n:"masse",m:"moteur",s:"signal",h:"faisceau",u:"USB-C"}[c.c];
  $("card").innerHTML=`<h2>${c.n}<span>${c.l?"plus tard · ":""}${col} · ≈ ${c.L} mm</span></h2><p><b>Fixation :</b> ${c.fix}</p>`}
 // ---------- modèle ----------
-let cur="v5",sel=null,mode="F",target=0,ex=0,loaded=0;
+let cur="v9",sel=null,mode="F",target=0,ex=0,loaded=0;
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);resize();
 function frame(view){const c=CFG[cur],t=view==="T"?V(0,1000,0):V(...c.ctr),k=cam.aspect>1.2?.72:1,d=(view==="T"?3600:mode==="P"?1100:c.d)*k;
@@ -313,7 +316,7 @@ let parent=(S.pin&&m.type==="belt")?S.pin.i:(S.horn&&m.type==="horn")?S.horn.i:(
 if(["hub","tyre","clamp","motor"].includes(m.type))parent=S.wheel[m.i].i;
 o.removeFromParent();o.position.set(0,0,0);o.rotation.set(0,0,0);o.scale.set(1,1,1);parent.add(o);
 o.userData={type:m.type,ex:V(...m.ex)};S.meshes.push(o)}ok()},ko)}));
-Promise.all([load("v5"),load("v6"),load("v7"),load("v8"),load("v9")]).then(()=>{$("load").remove();loaded=1;setVer("v5")}).catch(()=>{$("load").textContent="Impossible de charger les modèles 3D."});
+Promise.all([load("v5"),load("v6"),load("v7"),load("v8"),load("v9")]).then(()=>{$("load").remove();loaded=1;setVer("v9")}).catch(()=>{$("load").textContent="Impossible de charger les modèles 3D."});
 // ---------- interface ----------
 const chip=k=>{const d=T[k];return`<button class="chip" data-k="${k}" aria-pressed="false"><i style="background:${hex(d.c)}"></i><b>${d.n}${d.q>1?" ×"+d.q:""}</b><small>${sub(d)}</small></button>`};
 function chips(){const ty=[...new Set(Object.values(META[cur]).map(m=>m.type))].filter(t=>T[t]);
