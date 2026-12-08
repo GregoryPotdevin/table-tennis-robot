@@ -184,7 +184,7 @@ MOD9_PAN = [
 ]
 MOD9_TILT = [dict(c, P=[sh40(p) for p in c["P"]]) for c in MOD_TILT]
 MOD9_TILT.append(dict(id="nfc", n="Lecteur NFC PN532 (I2C : 3,3 V, masse, SDA G16, SCL G17)", c="s", r=1.3,
-    P=[P29, [46, 76, 250], [10, 76, 268], [-30, 77, 272], [-30, 86, 272], [-30, 100, 272], [-27, 112, 261.5], [-24, 140, 261], [-20, 152, 261], [-6, 156.5, 261.5]],
+    P=[P29, [46, 76, 252], [22, 76, 283], [-30, 77, 272], [-30, 86, 272], [-30, 100, 272], [-27, 112, 261.5], [-24, 140, 261], [-20, 152, 261], [-6, 156.5, 261.5]],
     fix="4 fils soudés sur la carte (sans connecteur). Par le trou du haut de la plaque arrière, sous le support Hall, puis sous le moteur du haut jusqu'au bas de la carte. Interrupteurs de la carte : I2C (SW1 ON, SW2 OFF)."))
 def st9():
     b = B8; G = G9
