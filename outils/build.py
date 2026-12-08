@@ -10,7 +10,7 @@ def build(d,GR,head,tag,PAN=PAN,TILT=TILT):
   allb=np.vstack([m.bounds for m in ms.values() if m.extents.max()<1000]); C=(allb.min(0)+allb.max(0))/2
   for n,m in ms.items():
     t,i=n.rsplit('_',1); i=int(i)
-    g='pan' if t in PAN else 'tilt' if t in TILT else t if t in ('plate','crank','piston') else 'static'
+    g='pan' if t in PAN else 'tilt' if t in TILT else t if t in ('plate','crank','piston') else 'plate' if t=='star' else 'static'   # étoile de l'agitateur (v0.9g) : tourne comme le plateau
     if t in RAD: a=np.radians(WA[i]); f=-1 if tag=='6' else 1; ex=[f*RAD[t]*np.cos(a),0,f*RAD[t]*np.sin(a)]
     elif t=='front': ex=[0,70,0]
     elif t=='sleeve': ex=[0,-50,0]
@@ -24,4 +24,5 @@ def build(d,GR,head,tag,PAN=PAN,TILT=TILT):
   json.dump({'glb':base64.b64encode(glb).decode()},open(f'site/model{tag}.json','w'))
   print(tag,len(glb)//1024,'kB',len(meta)); return meta
 M5=build('parts',GR5,None,'5'); M6=build('parts6',GR6,None,'6'); M7=build('parts7',GR5,None,'7'); M8=build('parts8',GR5,None,'8'); M9=build('parts9',GR5,None,'9',PAN={'fork','axle','servo','horn','esc','covesc','link','clippan'},TILT=TILT|{'lever'})
-json.dump({'v5':M5,'v6':M6,'v7':M7,'v8':M8,'v9':M9},open('meta.json','w'))
+M9g=build('parts9g',GR5,None,'9g',PAN={'fork','axle','servo','horn','esc','covesc','link','clippan'},TILT=TILT|{'lever'})   # variante gouttière : tête de la v0.9
+json.dump({'v5':M5,'v6':M6,'v7':M7,'v8':M8,'v9':M9,'v9g':M9g},open('meta.json','w'))

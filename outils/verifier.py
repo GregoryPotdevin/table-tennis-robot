@@ -18,12 +18,12 @@ def note(nom, ok, detail=''):
 # 1. export des pièces (toutes les versions : cables.py et la vue 3D en ont besoin)
 if '--sans-export' not in sys.argv:
     import shutil   # dossiers vidés : les attaches de câbles (cables.py) ne doivent pas fausser sweep9
-    for d in ('parts', 'parts6', 'parts7', 'parts8', 'parts9'): shutil.rmtree(d, ignore_errors=True)
+    for d in ('parts', 'parts6', 'parts7', 'parts8', 'parts9', 'parts9g'): shutil.rmtree(d, ignore_errors=True)
     errs = []
-    for v in '56789':
+    for v in ['5', '6', '7', '8', '9', '9g']:   # 9g : variante gouttière, affichée dans la vue 3D
         p = run(f'python3 export.py {v}')
         errs += [l for l in p.stdout.splitlines() if l.startswith('ERR')] + ([p.stderr.strip()[-200:]] if p.returncode else [])
-    note('Export OpenSCAD (v5 à v9)', not errs, '; '.join(errs[:3]))
+    note('Export OpenSCAD (v5 à v9, v9g)', not errs, '; '.join(errs[:3]))
 
 # 2. interférences statiques : aucune ligne
 p = run('python3 interf9.py')

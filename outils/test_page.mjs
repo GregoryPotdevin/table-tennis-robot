@@ -1,4 +1,4 @@
-// Test de la vue 3D (site/index.html) dans Chromium : aucune erreur JS, les 5 modèles se chargent,
+// Test de la vue 3D (site/index.html) dans Chromium : aucune erreur JS, les 6 modèles (v0.5 à v0.9 + v0.9 gouttière) se chargent,
 // chaque version s'affiche (image non vide). Captures dans outils/captures/.
 // Usage : node test_page.mjs   (depuis outils/ ; THREE_DIR=…/node_modules/three pour se passer du CDN)
 import { chromium } from 'playwright';
@@ -28,7 +28,7 @@ await pg.goto('http://loc/index.html');
 let ok = true;
 try { await pg.waitForSelector('#load', { state: 'detached', timeout: 90000 }); }
 catch { ok = false; errs.push('les modèles ne se sont pas chargés en 90 s : ' + await pg.textContent('#load').catch(() => '?')); }
-res.push({ test: 'chargement des 5 modèles', ok, detail: ok ? `${((Date.now() - t0) / 1000).toFixed(1)} s` : '' });
+res.push({ test: 'chargement des 6 modèles', ok, detail: ok ? `${((Date.now() - t0) / 1000).toFixed(1)} s` : '' });
 
 // écart-type des pixels d'une capture : ~0 si le canvas est vide
 const spread = async png => pg.evaluate(async b64 => {
@@ -42,11 +42,11 @@ const spread = async png => pg.evaluate(async b64 => {
 if (ok) {   // ouverture : v0.9 active, anciennes versions repliées dans « Autres modèles »
   const st = await pg.evaluate(() => ({ v9: document.querySelector('#v9').getAttribute('aria-pressed'),
     open: document.querySelector('details.vold').open }));
-  st.vis = await pg.locator('#v5').isVisible();
-  res.push({ test: 'ouverture sur v0.9, autres modèles repliés', ok: st.v9 === 'true' && !st.open && !st.vis, detail: JSON.stringify(st) });
+  st.vis = await pg.locator('#v5').isVisible(); st.v9g = await pg.locator('#v9g').isVisible();
+  res.push({ test: 'ouverture sur v0.9, v0.9 gouttière visible, autres modèles repliés', ok: st.v9 === 'true' && !st.open && !st.vis && st.v9g, detail: JSON.stringify(st) });
   await pg.click('details.vold > summary');   // déplie l'accordéon pour cliquer les anciennes versions
 }
-if (ok) for (const v of ['v5', 'v6', 'v7', 'v8', 'v9']) {
+if (ok) for (const v of ['v5', 'v6', 'v7', 'v8', 'v9', 'v9g']) {
   const n0 = errs.length;
   await pg.click('#' + v); await pg.waitForTimeout(2500);
   const png = await pg.locator('#cv').screenshot();
@@ -60,6 +60,19 @@ if (ok) {   // animation + câblage en v9
   await pg.check('#wires'); await pg.waitForTimeout(1500);
   fs.writeFileSync(path.join(OUT, 'v9_fonctionnement.png'), await pg.screenshot());
   res.push({ test: 'animation et câblage v9', ok: errs.length === n0, detail: '' });
+}
+if (ok) {   // variante gouttière : animation, câblage désactivé (pas de câbles tracés), pas de faux contrôles
+  const n0 = errs.length;
+  await pg.click('#v9g'); await pg.waitForTimeout(3000);
+  const g = await pg.evaluate(() => ({ wires: document.querySelector('#wires').disabled, note: !document.querySelector('#wno').hidden,
+    verif: document.querySelector('#verif').textContent.includes('ramp9g'), tc: !!document.querySelector('#tc'), chips: document.querySelectorAll('.chip').length,
+    fiche: [...document.querySelectorAll('.chip b')].some(b => b.textContent.includes('Gouttière')) }));
+  fs.writeFileSync(path.join(OUT, 'v9g_fonctionnement.png'), await pg.screenshot());
+  const sd = await spread(await pg.locator('#cv').screenshot());
+  res.push({ test: 'v0.9 gouttière : animation, fiches, câblage désactivé', ok: errs.length === n0 && g.wires && g.note && g.verif && g.tc && g.fiche && sd > 8, detail: JSON.stringify(g) + ` contraste ${sd.toFixed(0)}` });
+  await pg.click('#v9'); await pg.waitForTimeout(500);
+  const w9 = await pg.evaluate(() => !document.querySelector('#wires').disabled && document.querySelector('#wno').hidden);
+  res.push({ test: 'retour en v0.9 : câblage réactivé', ok: w9 && errs.length === n0, detail: '' });
 }
 res.push({ test: 'aucune erreur dans la page 3D', ok: errs.length === 0, detail: errs.slice(0, 5).join(' | ') });
 
