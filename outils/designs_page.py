@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 SRC = os.path.join(ROOT, 'cad', 'tete', 'plaque_avant_designs.scad')
 tmp = tempfile.mkdtemp(prefix='deco_')
-jobs = [('plaque', ['-D', 'quoi="plaque"'])] + [(f'relief{i}', ['-D', f'style={i}']) for i in range(1, 13)]
+jobs = [('plaque', ['-D', 'quoi="plaque"'])] + [(f'relief{i}', ['-D', f'style={i}']) for i in range(1, 25)]
 def run(j):
     n, a = j; out = os.path.join(tmp, n + '.stl')
     subprocess.run(['openscad', '-o', out, *a, SRC], check=True, capture_output=True); return n, out

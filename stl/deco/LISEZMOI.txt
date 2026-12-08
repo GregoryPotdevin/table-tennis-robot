@@ -12,6 +12,17 @@ Le lecteur NFC de la tête la lit à travers la plaque : chaque déco lance son 
 Elle se réécrit au téléphone (app NFC Tools) autant de fois qu'on veut : ne jamais la verrouiller.
 Si la déco force trop sur les rails : poncer légèrement le cran (petit bossage en bas de chaque rail).
 
+ EXERCICES (une plaque = un exercice ; programmes dans programmes/exercices.json, code NFC « PP:EXnn »)
+ 13 TOUT DROIT    coup droit lifté                 19 DEUX-UN      2 revers, 1 coup droit
+ 14 REVERS ZEN    revers lifté                     20 FALKENBERG   revers, CD pivot, CD plein
+ 15 ÇA COUPE !    coupé en coup droit              21 OUVERTURE    1 coupée à ouvrir + 2 liftées
+ 16 POUSSETTE     coupé court en revers            22 SURPRISE     CD ou revers au hasard
+ 17 TIC-TAC       coup droit / revers              23 DEVINE !     lifté ou coupé au hasard (CD)
+ 18 ESSUIE-GLACE  CD, centre, revers, centre       24 SMASH        balles hautes à smasher
+ Lecture (vue du joueur droitier) : en haut la demi-table du joueur, filet en haut, points de rebond dans l'ordre ;
+ rond = liftée, losange = coupée, étoile = haute, « ? » = au hasard. Lobe gauche : l'effet ; lobe droit : numéro et niveau.
+
+ FANTAISIE (n'importe quel programme sur la puce)
  01 TRISPIN       graphite + orange        07 SAKURA       rose pâle + framboise
  02 PING KONG     noir + vert fluo         08 ARC-EN-PING  lilas + blanc
  03 EFFET BŒUF    jaune + noir             09 MIAOU        blanc + rose

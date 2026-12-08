@@ -18,8 +18,8 @@ ul{margin:10px 0 0;padding-left:18px;color:var(--ink)}li{margin:2px 0}
 .dl{display:inline-block;margin-top:10px;padding:8px 12px;border-radius:9px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;font-size:14px}
 .note h2{font-size:15px;margin:0 0 6px}.hint{font-size:12px;color:var(--mut);padding:6px 14px 0}
 </style></head><body><main>
-<h1>Plaque avant : 12 designs</h1>
-<p class="sub">Faces déco qui coulissent sur la plaque avant de la tête, relief de 0,8 mm en 2<sup>e</sup> couleur. Glisse sur une vue pour la tourner.</p>
+<h1>Plaque avant : 12 exercices + 12 fantaisies</h1>
+<p class="sub">Faces déco qui coulissent sur la plaque avant de la tête, relief de 0,8 mm en 2<sup>e</sup> couleur. Chaque déco porte une puce NFC : le robot lance l'exercice dessiné dessus. Lecture d'une plaque exercice (vue du joueur droitier) : en haut ta demi-table, filet en haut, les points où la balle rebondit dans l'ordre ; ● liftée, ◆ coupée, ★ haute, ? au hasard. À gauche l'effet, à droite le numéro et le niveau. Glisse sur une vue pour la tourner.</p>
 <div class="grid" id="grid"></div>
 <div class="note"><h2>Une face déco qui coulisse</h2>
 La plaque avant vissée (PETG) porte 2 rails en queue d'aronde. La face déco (3,6 mm + 0,8 mm de relief) s'enfile <b>par le haut</b> et descend jusqu'à la butée ; un petit cran fait « clic ». Pas de vis, pas d'aimant : on la change en 5 secondes. Avec une déco, on ne monte pas l'embout de vitesse.
@@ -31,7 +31,7 @@ Fichier : <code>cad/tete/plaque_avant_designs.scad</code> (<code>style</code> = 
 <script type="module">
 import * as THREE from "three";import {STLLoader} from "three/addons/loaders/STLLoader.js";
 const DATA=__DATA__;
-const FN=['trispin','ping_kong','effet_boeuf','onde_de_choc','rafale','pingy','sakura','arc_en_ping','miaou','paillettes','papillong','boba'];const PAGES=/github\.io$/.test(location.hostname);
+const FN=['trispin','ping_kong','effet_boeuf','onde_de_choc','rafale','pingy','sakura','arc_en_ping','miaou','paillettes','papillong','boba','tout_droit','revers_zen','ca_coupe','poussette','tic_tac','essuie_glace','deux_un','falkenberg','ouverture','surprise','devine','smash'];const PAGES=/github\.io$/.test(location.hostname);
 const D=[
  {k:"Design 1 · techno",name:"TRISPIN",cls:"",tag:"Trois pales en vortex autour de la sortie : le nom dit ce que fait la tête (3 roues, tous les effets).",c:[0x2b2f36,0xff7a1a],cn:["graphite","orange balle"],r:"relief1",
   li:["Le plus sobre : passe partout, se lit de loin.","Les pales partent vers les 3 roues."]},
@@ -56,7 +56,19 @@ const D=[
  {k:"Design 11 · girly",name:"PAPILLONG",cls:"",tag:"Un papillon dont le corps est la sortie : 4 ailes à pois, 2 antennes.",c:[0xa8e6dc,0x7b3fa0],cn:["turquoise pastel","violet"],r:"relief11",
   li:["Les ailes suivent les 3 lobes de la plaque.","Pois ajoutés dans les grandes ailes."]},
  {k:"Design 12 · kawaii",name:"BOBA",cls:"",tag:"Les perles d'un bubble tea qui remontent, pleines ou en anneau, avec 2 cœurs.",c:[0xc7f0d8,0x5b3a29],cn:["menthe","brun boba"],r:"relief12",
-  li:["Pleins/vides alternés : relief varié.","Nom court, grosse police ronde."]}];
+  li:["Pleins/vides alternés : relief varié.","Nom court, grosse police ronde."]},
+ {"k": "Exercice 1 · coup droit · ★", "name": "TOUT DROIT", "cls": "", "tag": "Régularité en coup droit : même balle, même endroit.", "c": [0xffb347, 0x5a2d0c], "cn": ["abricot", "brun"], "r": "relief13", "li": ["Le robot : coup droit (liftée), 40 balles/min (réglable).", "Puce NFC : PP:EX01."]},
+ {"k": "Exercice 2 · revers · ★", "name": "REVERS ZEN", "cls": "", "tag": "Régularité en revers.", "c": [0xa7d3f5, 0x173a6b], "cn": ["bleu ciel", "bleu marine"], "r": "relief14", "li": ["Le robot : revers (liftée), 40 balles/min (réglable).", "Puce NFC : PP:EX02."]},
+ {"k": "Exercice 3 · coupé · ★", "name": "ÇA COUPE !", "cls": "", "tag": "Balles coupées en coup droit : les remonter en topspin (ouverture).", "c": [0xbfeedd, 0x135e46], "cn": ["menthe", "vert sapin"], "r": "relief15", "li": ["Le robot : coup droit (coupée), 30 balles/min (réglable).", "Puce NFC : PP:EX03."]},
+ {"k": "Exercice 4 · coupé · ★", "name": "POUSSETTE", "cls": "", "tag": "Coupé court/mi-long en revers : poussette, garder la balle basse.", "c": [0xd6c6f5, 0x4b2a85], "cn": ["lilas", "violet"], "r": "relief16", "li": ["Le robot : revers (coupée), 30 balles/min (réglable).", "Puce NFC : PP:EX04."]},
+ {"k": "Exercice 5 · déplacement · ★★", "name": "TIC-TAC", "cls": "", "tag": "Coup droit, revers, en alternance : déplacement et changement de prise.", "c": [0xff9ec7, 0x4a1942], "cn": ["rose bonbon", "prune"], "r": "relief17", "li": ["Le robot : coup droit (liftée) → revers (liftée), 40 balles/min (réglable).", "Puce NFC : PP:EX05."]},
+ {"k": "Exercice 6 · déplacement · ★★", "name": "ESSUIE-GLACE", "cls": "", "tag": "Coup droit, centre, revers, centre : le jeu de jambes en continu.", "c": [0xffe27a, 0x17181b], "cn": ["jaune", "noir"], "r": "relief18", "li": ["Le robot : coup droit (liftée) → centre (liftée) → revers (liftée) → centre (liftée), 40 balles/min (réglable).", "Puce NFC : PP:EX06."]},
+ {"k": "Exercice 7 · déplacement · ★★", "name": "DEUX-UN", "cls": "", "tag": "2 revers, 1 coup droit.", "c": [0xff8a7a, 0x6b1020], "cn": ["corail", "bordeaux"], "r": "relief19", "li": ["Le robot : revers (liftée) → revers (liftée) → coup droit (liftée), 40 balles/min (réglable).", "Puce NFC : PP:EX07."]},
+ {"k": "Exercice 8 · club · ★★★", "name": "FALKENBERG", "cls": "", "tag": "Revers, coup droit en pivot depuis le revers, coup droit plein : l'exercice classique des clubs.", "c": [0x2b2f36, 0xff7a1a], "cn": ["graphite", "orange"], "r": "relief20", "li": ["Le robot : revers (liftée) → revers (liftée) → coup droit large (liftée), 45 balles/min (réglable).", "Puce NFC : PP:EX08."]},
+ {"k": "Exercice 9 · enchaînement · ★★", "name": "OUVERTURE", "cls": "", "tag": "1 balle coupée à ouvrir en topspin, puis 2 balles liftées à enchaîner.", "c": [0xa8e6dc, 0x7b3fa0], "cn": ["turquoise", "violet"], "r": "relief21", "li": ["Le robot : coup droit (coupée) → revers (liftée) → centre (liftée), 30 balles/min (réglable).", "Puce NFC : PP:EX09."]},
+ {"k": "Exercice 10 · lecture · ★★★", "name": "SURPRISE", "cls": "", "tag": "Coup droit ou revers au hasard : lire la balle et se placer.", "c": [0xf9d3e0, 0xc2185b], "cn": ["rose pâle", "framboise"], "r": "relief22", "li": ["Le robot : au hasard : coup droit ou revers (liftée), 40 balles/min (réglable).", "Puce NFC : PP:EX10."]},
+ {"k": "Exercice 11 · lecture · ★★★", "name": "DEVINE !", "cls": "", "tag": "Toujours en coup droit, mais liftée ou coupée au hasard : lire l'effet.", "c": [0x14213d, 0x3ad1e8], "cn": ["bleu nuit", "cyan"], "r": "relief23", "li": ["Le robot : toujours en coup droit, liftée ou coupée au hasard, 30 balles/min (réglable).", "Puce NFC : PP:EX11."]},
+ {"k": "Exercice 12 · smash · ★★", "name": "SMASH", "cls": "", "tag": "Balles hautes (chandelles) à smasher.", "c": [0xf3f1ea, 0xd62828], "cn": ["blanc", "rouge"], "r": "relief24", "li": ["Le robot : centre (haute), 20 balles/min (réglable).", "Puce NFC : PP:EX12."]}];
 const ld=new STLLoader();const G={};   /* modèles STL compressés (gzip + base64) */
 const un=async n=>{const b=Uint8Array.from(atob(DATA[n]),c=>c.charCodeAt(0));const r=new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip")));const g=ld.parse(await r.arrayBuffer());g.computeVertexNormals();return g};
 await Promise.all(Object.keys(DATA).map(async n=>G[n]=await un(n)));const geo=n=>G[n];
@@ -64,7 +76,7 @@ const gP=geo("plaque");const grid=document.getElementById("grid");
 /* UN SEUL contexte WebGL pour les 12 cartes : les mobiles n'en gardent qu'environ 8 actifs (les plus anciens se perdent → cartes vides).
    On rend chaque carte visible dans ce renderer partagé, puis on recopie l'image dans le canvas 2D de la carte. */
 const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});const V=[];
-for(const d of D){
+for(const d of [...D.slice(12),...D.slice(0,12)]){
  const card=document.createElement("div");card.className="card";
  card.innerHTML=`<canvas class="cv"></canvas><div class="hint">Glisse pour tourner</div><div class="body"><div class="k">${d.k}</div><div class="name ${d.cls}">${d.name}</div><p class="tag">${d.tag}</p><div class="sw"><span><i style="background:#${d.c[0].toString(16).padStart(6,"0")}"></i>${d.cn[0]}</span><span><i style="background:#${d.c[1].toString(16).padStart(6,"0")}"></i>${d.cn[1]}</span></div><ul>${d.li.map(x=>`<li>${x}</li>`).join("")}</ul>${PAGES?`<a class="dl" download href="../stl/deco/${String(D.indexOf(d)+1).padStart(2,"0")}_${FN[D.indexOf(d)]}.stl">Télécharger le STL</a>`:""}</div>`;
  grid.appendChild(card);const cv=card.querySelector("canvas");

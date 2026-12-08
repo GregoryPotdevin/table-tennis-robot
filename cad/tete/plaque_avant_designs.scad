@@ -10,6 +10,8 @@
 //  4 = ONDE DE CHOC (ondes)       5 = RAFALE (nid d'abeille)     6 = PINGY (frimousse kawaii)
 //  7 = SAKURA (fleurs)            8 = ARC-EN-PING (arc-en-ciel)  9 = MIAOU (chat)
 // 10 = PAILLETTES (étoiles)      11 = PAPILLONG (papillon)      12 = BOBA (bulles)
+// 13-24 = EXERCICES : 13 TOUT DROIT, 14 REVERS ZEN, 15 ÇA COUPE !, 16 POUSSETTE, 17 TIC-TAC, 18 ESSUIE-GLACE,
+//         19 DEUX-UN, 20 FALKENBERG, 21 OUVERTURE, 22 SURPRISE, 23 DEVINE !, 24 SMASH (voir plus bas)
 // =====================================================================
 include <systeme_v9.scad>
 use <polices/Fredoka-Bold.ttf>              // police ronde (SIL OFL, voir polices/OFL-Fredoka.txt)
@@ -128,13 +130,75 @@ module deco12() {                            // BOBA : bulles de bubble tea qui 
     for (c = [[-32, 44, 6], [40, 32, 5], [-46, 14, 5]]) translate([c[0], c[1]]) coeur(c[2]);
     nom("BOBA", 11, FR);
 }
+// ======================= 13-24 : plaques EXERCICES (une puce NFC = un exercice du robot) =======================
+// Dessinées vue du JOUEUR (droitier) : en haut, sa demi-table (filet en haut), les points où la balle rebondit,
+// numérotés dans l'ordre ; rond = balle liftée, losange = balle coupée, étoile = balle haute, « ? » = au hasard.
+// Lobe gauche : l'effet. Lobe droit : le numéro et le niveau (1 à 3 étoiles). En bas : le nom.
+// Le programme correspondant est dans programmes/exercices.json (même numéro, même nom).
+EX = [   // nom, taille du nom, effet (lift | coupe | mixte | haute), niveau, points [x, y, forme, étiquette] (x > 0 = coup droit)
+    ["TOUT DROIT",   8.0, "lift",  1, [[11, 42, "o", ""]]],
+    ["REVERS ZEN",   8.0, "lift",  1, [[-11, 42, "o", ""]]],
+    ["ÇA COUPE !",   8.0, "coupe", 1, [[11, 42, "d", ""]]],
+    ["POUSSETTE",    8.4, "coupe", 1, [[-10, 52, "d", ""]]],
+    ["TIC-TAC",      9.5, "lift",  2, [[11, 42, "o", "1"], [-11, 42, "o", "2"]]],
+    ["ESSUIE-GLACE", 6.6, "lift",  2, [[13, 42, "o", "1"], [0, 50, "o", "2"], [-13, 42, "o", "3"]]],
+    ["DEUX-UN",      9.0, "lift",  2, [[-12, 41, "o", "1"], [-8, 52, "o", "2"], [12, 44, "o", "3"]]],
+    ["FALKENBERG",   7.4, "lift",  3, [[-12, 41, "o", "1"], [-4, 52, "o", "2"], [13, 43, "o", "3"]]],
+    ["OUVERTURE",    7.8, "mixte", 2, [[11, 41, "d", "1"], [-11, 44, "o", "2"], [5, 53, "o", "3"]]],
+    ["SURPRISE",     8.6, "lift",  3, [[13, 43, "o", "?"], [-13, 43, "o", "?"]]],
+    ["DEVINE !",     9.0, "mixte", 3, [[11, 44, "o", "?"]]],
+    ["SMASH",       10.0, "haute", 2, [[6, 46, "s", ""]]],
+];
+module arc(r, w, a0, a1) polygon(concat([for (i = [0:24]) let(a = a0 + (a1 - a0) * i / 24) (r + w/2) * [cos(a), sin(a)]],
+                                         [for (i = [24:-1:0]) let(a = a0 + (a1 - a0) * i / 24) (r - w/2) * [cos(a), sin(a)]]));
+module fleche_rond(r, w = 2) {               // flèche circulaire dans le sens horaire = lift (balle vue de côté, qui part à droite)
+    arc(r, w, 150, -150);
+    rotate(-150) translate([r, 0]) polygon([[-w * 1.5, 0], [w * 1.5, 0], [0, w * 2.2]]);
+}
+module effet(t) {
+    if (t == "lift")  { fleche_rond(7.5); circle(r = 2.6); }
+    if (t == "coupe") { mirror([1, 0]) fleche_rond(7.5); circle(r = 2.6); }
+    if (t == "mixte") { translate([-6.5, 0]) { fleche_rond(4.8, 1.6); circle(r = 1.6); } translate([6.5, 0]) mirror([1, 0]) { fleche_rond(4.8, 1.6); circle(r = 1.6); } }
+    if (t == "haute") { for (i = [0:15]) hull() for (j = [i, i + 1]) let(u = -11 + 22 * j / 16) translate([u, 6 - 0.1 * u * u]) circle(r = 0.9, $fn = 12);
+                        translate([11, -6.1]) circle(r = 2.4); }
+}
+mot = function(t) t == "lift" ? "LIFT" : t == "coupe" ? "COUPÉ" : t == "mixte" ? "MIXTE" : "HAUTE";
+module texte(t, sz) text(t, size = sz, font = FR, halign = "center", valign = "center");   // dans exo() on dessine déjà vu du joueur
+module point(p) translate([p[0], p[1]]) difference() {
+    if (p[2] == "o") circle(r = 5.2);
+    else if (p[2] == "d") rotate(45) square(8.6, center = true);
+    else etoile(7);
+    if (p[3] != "") texte(p[3], 6.4);
+}
+module halo(e) for (p = e[4]) translate([p[0], p[1]]) circle(r = 6.8);
+module demi_table(e) difference() {
+    union() {
+        difference() { translate([-20, 35]) square([40, 28]); translate([-18.6, 36.4]) square([37.2, 25.2]); }   // demi-table
+        translate([-0.5, 36]) square([1, 26]);                                                                   // ligne médiane : revers | coup droit
+        translate([-21.5, 62.4]) square([43, 2.8]);                                                              // filet
+    }
+    halo(e);
+}
+module exo(n) let(e = EX[n - 1]) {
+    mirror([1, 0]) {                                      // dessin vu du joueur : x > 0 à SA droite
+        demi_table(e);
+        for (p = e[4]) point(p);
+        translate([-45, -9]) effet(e[2]);
+        translate([-45, -25]) texte(mot(e[2]), 4.6);
+        translate([45, -9]) texte(str("N°", n), 8);
+        for (i = [0:e[3] - 1]) translate([45 + (i - (e[3] - 1) / 2) * 9, -25]) etoile(4);
+    }
+    nom(e[0], e[1], FR);
+}
+
 if (quoi == "plaque") face_deco();
 if (quoi == "support") front_plate();
 module relief_deco() slab(yf - 0.01, yf + relief) intersection($fn = 40) { zone();
     if (style == 1) deco1(); if (style == 2) deco2(); if (style == 3) deco3();
     if (style == 4) deco4(); if (style == 5) deco5(); if (style == 6) deco6();
     if (style == 7) deco7(); if (style == 8) deco8(); if (style == 9) deco9();
-    if (style == 10) deco10(); if (style == 11) deco11(); if (style == 12) deco12(); }
+    if (style == 10) deco10(); if (style == 11) deco11(); if (style == 12) deco12();
+    if (style >= 13 && style <= 24) offset(delta = 0.02) exo(style - 12, $fn = 20); }   // offset : referme les contours de texte qui se touchent (CGAL)
 if (quoi == "relief") relief_deco();
 // pièce à imprimer (stl/deco/) : face avant en haut, rainures sur le plateau ; changement de couleur à 3,6 mm
 if (quoi == "impression") rotate([90, 0, 0]) translate([0, -yp, 0]) { face_deco(); relief_deco(); }
