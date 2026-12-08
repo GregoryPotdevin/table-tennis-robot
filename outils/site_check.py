@@ -33,7 +33,7 @@ def parts(j):
             for n, g in sc.geometry.items()}
 
 rows = []; bad = 0
-for f in ['outils/meta.json', 'site/sim.json', 'site/cables.json'] + [f'site/model{v}.json' for v in range(5, 10)]:
+for f in ['outils/meta.json', 'site/sim.json', 'site/cables.json'] + [f'site/model{v}.json' for v in (5, 6, 7, 8, 9, '9g')]:
     a = head(f)
     if a is None: rows.append((f, 'nouveau fichier')); bad += 1; continue
     b = now(f); out = []

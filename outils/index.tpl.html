@@ -17,6 +17,7 @@ h1{font:800 clamp(22px,5vw,30px)/1.1 Archivo,Inter,sans-serif;margin:0;letter-sp
 .xl{color:var(--or-ink);font-weight:600;text-decoration:none;white-space:nowrap}
 .wrap{max-width:1100px;margin:0 auto;padding:0 16px 40px}
 .ver{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:8px}
+.ver .vcur{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ver .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .vold summary{cursor:pointer;color:var(--mute);font:600 14px Inter,sans-serif;padding:6px 2px;min-height:32px;width:max-content}
 .vold[open] summary{color:var(--ink)}
@@ -71,10 +72,10 @@ h3{font:800 16px Archivo,Inter,sans-serif;margin:18px 0 8px}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<header><h1>Robot ping-pong · 3D</h1><span class="tot">5 versions · même module tête (retourné en v0.6) · <a class="xl" data-gh="notice/" href="https://claude.ai/artifact/L62KuBadpAKjnVtSJyKkeH" target="_blank" rel="noopener">Notice de montage →</a> · <a class="xl" data-gh="designs/" href="https://claude.ai/artifact/TEUqEKNsMb38vqwjiLCKVU" target="_blank" rel="noopener">Faces déco de la tête (exercices) →</a></span></header>
+<header><h1>Robot ping-pong · 3D</h1><span class="tot">5 versions + la variante gouttière · même module tête (retourné en v0.6) · <a class="xl" data-gh="notice/" href="https://claude.ai/artifact/L62KuBadpAKjnVtSJyKkeH" target="_blank" rel="noopener">Notice de montage →</a> · <a class="xl" data-gh="designs/" href="https://claude.ai/artifact/TEUqEKNsMb38vqwjiLCKVU" target="_blank" rel="noopener">Faces déco de la tête (exercices) →</a></span></header>
 <script>/* sur GitHub Pages : lien relatif ; dans claude.ai : l'artefact */if(/github\.io$/.test(location.hostname))document.querySelectorAll("a.xl").forEach(a=>{a.href=a.dataset.gh;a.removeAttribute("target")})</script>
 <div class="wrap">
-<div class="ver" role="group" aria-label="Version"><button id="v9" aria-pressed="true"><b>v0.9 · Cardan</b><small>coude fixe · seule la tête bouge</small></button><details class="vold"><summary>Autres modèles</summary><div class="vgrid"><button id="v5" aria-pressed="false"><b>v0.5 · Bol + colonne</b><small>esprit HP-07 · poussoir à manivelle</small></button><button id="v6" aria-pressed="false"><b>v0.6 · Gravité</b><small>réservoir en haut · sans pousseur</small></button><button id="v7" aria-pressed="false"><b>v0.7 · Récup</b><small>ta caisse, ton seau · v0.5 dessus</small></button><button id="v8" aria-pressed="false"><b>v0.8 · Récup + servo</b><small>roue à 4 bras · orientation par servo</small></button></div></details></div>
+<div class="ver" role="group" aria-label="Version"><div class="vcur"><button id="v9" aria-pressed="true"><b>v0.9 · Cardan</b><small>coude fixe · seule la tête bouge</small></button><button id="v9g" aria-pressed="false"><b>v0.9 gouttière</b><small>au bout de la table · ramasse les balles</small></button></div><details class="vold"><summary>Autres modèles</summary><div class="vgrid"><button id="v5" aria-pressed="false"><b>v0.5 · Bol + colonne</b><small>esprit HP-07 · poussoir à manivelle</small></button><button id="v6" aria-pressed="false"><b>v0.6 · Gravité</b><small>réservoir en haut · sans pousseur</small></button><button id="v7" aria-pressed="false"><b>v0.7 · Récup</b><small>ta caisse, ton seau · v0.5 dessus</small></button><button id="v8" aria-pressed="false"><b>v0.8 · Récup + servo</b><small>roue à 4 bras · orientation par servo</small></button></div></details></div>
 <div class="modes" role="tablist"><button role="tab" id="mP" aria-selected="false">Pièces</button><button role="tab" id="mF" aria-selected="true">Fonctionnement</button></div>
 <div class="stage">
 <canvas id="cv" aria-label="Vue 3D du robot, cliquable"></canvas>
@@ -86,7 +87,7 @@ h3{font:800 16px Archivo,Inter,sans-serif;margin:18px 0 8px}
 <div id="ctlP" class="bar" hidden>
 <div class="seg" role="group" aria-label="Vue"><button id="bA" aria-pressed="true">Assembler</button><button id="bE" aria-pressed="false">Éclater</button></div>
 <label class="tg"><input type="checkbox" id="bought" checked> Pièces achetées</label>
-<label class="tg"><input type="checkbox" id="wiresP"> Câblage</label>
+<label class="tg" id="lwiresP"><input type="checkbox" id="wiresP"> Câblage</label>
 <label class="tg"><input type="checkbox" id="laterP" checked> Options « plus tard »</label>
 </div>
 <div id="ctlF">
@@ -95,9 +96,10 @@ h3{font:800 16px Archivo,Inter,sans-serif;margin:18px 0 8px}
 <div class="seg" role="group" aria-label="Cadrage"><button id="vR" aria-pressed="true">Robot</button><button id="vT" aria-pressed="false">Table</button></div>
 <label class="tg"><input type="checkbox" id="xray" checked> Transparence</label>
 <label class="tg"><input type="checkbox" id="sweep"> Balayage 3 points</label>
-<label class="tg"><input type="checkbox" id="wires"> Câblage</label>
+<label class="tg" id="lwires"><input type="checkbox" id="wires"> Câblage</label>
 <label class="tg"><input type="checkbox" id="later" checked> Options « plus tard »</label>
 </div>
+<p class="note" id="wno" hidden>Câblage pas encore tracé pour la variante gouttière : les câbles et leurs contrôles ne portent que sur la v0.9.</p>
 <p class="note" id="wleg" hidden><b style="color:#d62828">■</b> 15 V · <b style="color:#222">■</b> masse · <b style="color:#e0a800">■</b> moteurs · <b style="color:#2b7bd6">■</b> signaux · <b style="color:#3a3f4a">■</b> faisceau sous gaine · <b style="color:#aaa">■</b> USB-C. Touche un câble pour voir où et comment le fixer. Les 2 boucles de service se déforment avec la tête.</p>
 <div class="sl">
 <label>Cadence <output id="oC"></output><input type="range" id="sC" min="10" max="60" step="5" value="30"></label>
@@ -215,14 +217,31 @@ esclid:{n:"Couvercle de l'ESC",k:"p",m:"PETG · dessus sur le plateau",c:0x2b2f3
 escvis:{n:"Vis du boîtier de l'ESC",k:"b",m:"2 × M3×12 + 4 × M3×18 autotaraudeuses",c:0xa0a4aa,p:"Les 2 M3×12 remplacent les vis hautes de la bride du manchon et serrent les pattes du berceau ; les 4 M3×18 traversent couvercle, ESC et entretoises."},covpan:{n:"Capot du servo d'orientation",k:"p",m:"PETG · imprimé dessus sur le plateau",c:0x2b2f36,p:"Fixe, posé sur la plaque du coude, 2 vis M3 dans les piliers. Le palonnier alu tourne au-dessus ; le clip du faisceau est sur son arrière."},
 lever:{n:"Levier de pivot",k:"p",m:"PETG",c:0xd85a30,p:"Serré sur le pivot droit, qui est bloqué dans l'oreille du manchon par une vis."}});
 delete TV.v9.belt;delete TV.v9.panring;
-const XRAY=new Set(["esclid","covpan","top","riser","capot","gate","batbox","hatch","base","bowl","column","foot","chute","reservoir","droptube","post","elbow","frame","front","sleeve","platine","support"]);
+TV.v9g=Object.assign({},TV.v9,{
+gutter:{n:"Gouttière",k:"c",q:2,m:"tube PVC Ø50 fendu en U, ou gouttière du commerce · 2 × 70 cm",c:0xdfe6ee,p:"Plaquée contre le bout de la table (6 mm : l'épaisseur des pinces), le bord haut juste sous le plateau : 3 cm sous le dessus au centre, 1 cm aux coins (pente 4 % vers le centre). Les balles qui roulent du bout de la table y tombent et descendent jusqu'à la jonction."},
+junction:{n:"Jonction des gouttières",k:"p",m:"PETG · poche Ø120",c:0x8a8f98,p:"Au centre, sous le bord de la table : les 2 gouttières y arrivent. Trou de chute Ø44 dans le fond, côté colonne ; le servo 360° est vissé dessous, tourné pour laisser passer la chute. 2 jambes la portent jusqu'à la semelle."},
+star:{n:"Étoile de l'agitateur",k:"p",m:"TPU 95A · moyeu Ø36, 3 branches",c:0x3a3f4a,p:"Emboîtée sur le palonnier rond du servo 360°, au fond de la jonction. Un tiers de tour par balle : elle amène les balles une à une au-dessus du trou de chute et les empêche de se coincer ; en TPU, une branche plie au lieu de pincer une balle."},
+feedmotor:{n:"Servo de l'agitateur",k:"b",m:"ton servo treuil · 360°, 35 kg·cm",c:0x55585e,p:"Sous la jonction, son axe au centre de la poche : il fait tourner l'étoile en continu (vitesse et sens par un simple signal PWM, marche arrière pour dégager un bourrage)."},
+chute:{n:"Goulotte de chute",k:"p",m:"PETG",c:0x9aa0a8,p:"Collée sous le trou de la jonction : 5 cm de chute verticale, puis le tronçon d'entrée de la v0.9 jusqu'à la chambre du pied."},
+foot:{n:"Pied-colonne (v0.9, descendu)",k:"p",m:"PETG · la pièce de la v0.9",c:0x9aa3b5,p:"La même pièce que la v0.9, tournée de 180° (son entrée regarde la jonction) et 185 mm plus bas, sous le niveau de la table ; vissée sur la semelle (3 vis)."},
+riser:{n:"Rehausse de la colonne",k:"p",m:"PETG · tube Ø52/44, 21 cm",c:0x7f9cc4,p:"Rattrape les 185 mm dont le pied est descendu : douille sur le haut du pied (2 vis M3), tenon et languette pour le coude, comme le haut du pied v0.9. La pile de balles y monte jusqu'au coude."},
+bracket:{n:"Équerre du moteur",k:"p",m:"PETG",c:0x7a7f88,p:"Tient le moteur de la roue à 4 bras contre le pied ; vissée sur la semelle."},
+base:{n:"Semelle",k:"c",m:"contreplaqué 15 mm · 340 × 231",c:0xd9c3a0,p:"Sous le niveau de la table, derrière la gouttière, pendue aux 2 pinces. Le pied, l'équerre du moteur, les jambes de la jonction et le coffret y sont vissés."},
+tclamp:{n:"Pinces de table à crochet",k:"p",q:2,m:"PETG + vis M8 + molette",c:0xe0442a,p:"À ±12 cm de l'axe : la plaque passe entre la table et la gouttière (6 mm) et descend jusqu'à la semelle ; un crochet de 25 mm posé sur le plateau porte le poids, le patin de la vis M8 serre le dessous. Une tablette porte aussi la gouttière."},
+gclamp:{n:"Supports de gouttière",k:"p",q:2,m:"PETG + vis M8 + molette",c:0xc0392b,p:"À ±45 cm du centre : la même pince à crochet, plaque courte, avec la tablette sous la gouttière."},
+box:{n:"Coffret batterie + électronique",k:"p",m:"PETG ou contreplaqué · 155 × 89 × 62",c:0x7f9cc4,p:"Sur la semelle, à côté du pied, sous le niveau de la table et à l'abri des balles : batterie à plat au fond, plaque électronique au-dessus, couvercle vissé. La batterie sort par le côté."},
+battery:{n:"Batterie UGREEN 100 W",k:"b",m:"achetée · 20 000 mAh",c:0x3b3f46,p:"À plat au fond du coffret (139 × 80 × 27 mm)."},
+elec:{n:"Plaque électronique",k:"c",m:"ESP32-S3, pilotes, Wago",c:0x3c4a5a,p:"Les cartes de la v0.9 sur une plaque, au-dessus de la batterie dans le coffret. Le câblage de cette variante n'est pas encore tracé."}});
+const XRAY=new Set(["box","junction","gutter","gclamp","esclid","covpan","top","riser","capot","gate","batbox","hatch","base","bowl","column","foot","chute","reservoir","droptube","post","elbow","frame","front","sleeve","platine","support"]);
 const HEADT=new Set(["frame","front","sleeve","hub","tyre","clamp","mplate","motor"]);
-const CMP={v5:["<b>Pour :</b> compact (~40 cm), pile de balles en attente = cadence très régulière, réservoir facile à remplir, pile de balles en attente = cadence très régulière.","<b>Contre :</b> 2 moteurs d'alimentation (plateau + poussoir à manivelle) et des cliquets à régler ; c'est la partie la plus délicate."],
+const CMP={v9g:["<b>Pour :</b> ramasse les balles qui roulent du bout de la table : plus de seau à vider à la main. Robot sur l'axe de la table, tête de la v0.9 au même endroit (24 cm au-dessus du plateau) ; batterie et électronique en bas, dans un coffret.","<b>Contre :</b> variante d'étude : plus de pièces (2 gouttières de 70 cm, jonction, rehausse, semelle, 4 pinces) ; la tête lance à 8,5 cm du bout de la table ; câblage pas encore tracé."],
+v5:["<b>Pour :</b> compact (~40 cm), pile de balles en attente = cadence très régulière, réservoir facile à remplir, pile de balles en attente = cadence très régulière.","<b>Contre :</b> 2 moteurs d'alimentation (plateau + poussoir à manivelle) et des cliquets à régler ; c'est la partie la plus délicate."],
 v9:["<b>Pour :</b> le plus simple des 4 : coude et colonne fixes, seule la tête bouge sur un petit étrier porté directement par le servo d'orientation. Plus de couronne, roulement, pignon, fourche tournante ni boucle de câbles autour de la colonne.","<b>Contre :</b> orientation limitée à ±20° (il en faut ±16° pour couvrir la table) ; tout le poids de la tête repose sur l'axe du servo d'orientation ; la balle passe un petit coude au bec évasé."],
 v8:["<b>Pour :</b> la v0.7 avec une roue à 4 bras à la place du piston (plus de manivelle, bielle, piston ni cliquets) et un servo à la place de NEMA17 + TMC2209 + courroie + capteur Hall : 4 pièces en moins, pas de recherche d'origine, et plus de force (rapport 1,8).","<b>Contre :</b> un peu de jeu dans les engrenages et le servo (≈0,5°, soit ≈2-3 cm à l'autre bout de la table) ; le servo grésille légèrement à l'arrêt."],
 v7:["<b>Pour :</b> la mécanique de la v0.5 sur ce que tu as déjà (caisse, seau, plateau, servo treuil) : presque rien de gros à imprimer, et la caisse lourde rend le robot stable.","<b>Contre :</b> la caisse et le seau imposent les dimensions ; il faut percer le seau et découper la planche du dessus."],
 v6:["<b>Pour :</b> le plus simple, pas de pousseur ni de clapets ; un seul mécanisme d'alimentation (ton plateau v2).","<b>Contre :</b> plus haut (~54 cm), réservoir rempli en hauteur. Trépied + pinces de table pour la stabilité."]};
-const CFG={v5:{rear:-292,OZ:272,plate:[0,-170,138],hole:60,ctr:[0,-100,215],d:1450},v6:{rear:-230,OZ:200,plate:[0,-60,344],hole:90,ctr:[0,-40,290],d:1450},v7:{rear:-224,OZ:272,plate:[0,-178,135],hole:90,ctr:[0,-100,200],d:1450,tz:-10},v8:{rear:-224,OZ:272,plate:[0,-178,135],hole:90,ctr:[0,-100,200],d:1450,tz:-10},v9:{rear:-224,OZ:232,plate:[0,-178,135],hole:90,ctr:[0,-100,200],d:1450,tz:-10,panC:[0,40,0],panMax:20}};
+const CFG={v5:{rear:-292,OZ:272,plate:[0,-170,138],hole:60,ctr:[0,-100,215],d:1450},v6:{rear:-230,OZ:200,plate:[0,-60,344],hole:90,ctr:[0,-40,290],d:1450},v7:{rear:-224,OZ:272,plate:[0,-178,135],hole:90,ctr:[0,-100,200],d:1450,tz:-10},v8:{rear:-224,OZ:272,plate:[0,-178,135],hole:90,ctr:[0,-100,200],d:1450,tz:-10},v9:{rear:-224,OZ:232,plate:[0,-178,135],hole:90,ctr:[0,-100,200],d:1450,tz:-10,panC:[0,40,0],panMax:20},
+ v9g:{rear:127,OZ:232,plate:[0,96,-65],hole:90,ctr:[0,20,20],d:1450,tz:-10,panC:[0,40,0],panMax:20,crank:[0,-32,-108],crankAx:-1,noW:1}};   // table : dessus à z = -10, bout en y = 127 (ex9g.scad) ; étoile sur l'axe du servo (0, 96) ; roue du pied tourné de 180° et descendu de 185 mm
 const $=id=>document.getElementById(id);
 const hex=c=>"#"+c.toString(16).padStart(6,"0");
 const sub=d=>(d.l?"plus tard · ":"")+(d.k==="b"?d.m:d.k==="c"?"concept · "+d.m:"à imprimer · "+d.m);
@@ -250,23 +269,24 @@ const ballGeo=new THREE.SphereGeometry(20,24,16),ballMat=new THREE.MeshStandardM
 const mkBall=p=>{const b=new THREE.Mesh(ballGeo,ballMat);p.add(b);return b};
 // ---------- versions ----------
 const VS={};
-for(const v of ["v5","v6","v7","v8","v9"]){const c=CFG[v],g=new THREE.Group();root.add(g);const L5=v!=="v6";
+for(const v of ["v5","v6","v7","v8","v9","v9g"]){const c=CFG[v],g=new THREE.Group();root.add(g);const L5=v!=="v6",N9=v==="v9"||v==="v9g";
  const S={g,c,meshes:[],balls:[]};S.st=new THREE.Group();g.add(S.st);
  S.pan=pivot(g,c.panC?V(...c.panC):V(0,0,0),V(0,0,1));S.tilt=pivot(S.pan.i,V(0,62,c.OZ),V(1,0,0));
- if(v==="v9"){S.horn=pivot(S.pan.i,V(0,40,c.OZ),V(1,0,0));S.link=new THREE.Group();S.pan.i.add(S.link)}   // parallélogramme : palonnier (axe du servo) + biellette
+ if(N9){S.horn=pivot(S.pan.i,V(0,40,c.OZ),V(1,0,0));S.link=new THREE.Group();S.pan.i.add(S.link)}   // parallélogramme : palonnier (axe du servo) + biellette
  S.plate=pivot(g,V(...c.plate),V(0,0,1));if(v==="v8")S.pin=pivot(g,V(-62,0,0),V(0,0,1));
- if(L5){S.crank=pivot(g,v==="v8"||v==="v9"?V(0,32,77):V(0,60,33),V(1,0,0));S.piston=new THREE.Group();g.add(S.piston);S.rod=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.5,1,12),new THREE.MeshStandardMaterial({color:0xa0a4aa,metalness:.4,roughness:.4}));g.add(S.rod)}
+ if(L5){S.crank=pivot(g,c.crank?V(...c.crank):v==="v8"||v==="v9"?V(0,32,77):V(0,60,33),V(c.crankAx||1,0,0));S.piston=new THREE.Group();g.add(S.piston);S.rod=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.5,1,12),new THREE.MeshStandardMaterial({color:0xa0a4aa,metalness:.4,roughness:.4}));g.add(S.rod)}
  const fl=v==="v6"?-1:1;S.wheel=[90,210,330].map(a=>{a*=Math.PI/180;return pivot(S.tilt.i,V(fl*46.5*Math.cos(a),124,c.OZ+fl*46.5*Math.sin(a)),V(-fl*Math.sin(a),0,fl*Math.cos(a)))});
  // balles du réservoir
  let s=v==="v5"?7:v==="v7"||v==="v8"||v==="v9"?5:11;const r=()=>(s=s*16807%2147483647)/2147483647;
  for(let k=0;k<(v==="v5"?40:46);k++){const a=r()*6.283;let p;
-  if(v==="v7"||v==="v8"||v==="v9"){const d=r()*80;p=V(d*Math.cos(a),-178+d*Math.sin(a),180+r()*110)}
+  if(v==="v9g"){if(k>=16)continue;const dx=85+41*(k>>1);p=V((k%2?1:-1)*dx,96,-43+.04*(dx-64))}   // balles dans les 2 gouttières (fond à -63, pente 4 %)
+  else if(v==="v7"||v==="v8"||v==="v9"){const d=r()*80;p=V(d*Math.cos(a),-178+d*Math.sin(a),180+r()*110)}
   else if(v==="v5"){const z=c.plate[2]+30+r()*110,R=55+(z-135)*.31;const d=r()*R;p=V(d*Math.cos(a),-170+d*Math.sin(a),z)}
   else{const d=r()*90;p=V(d*Math.cos(a),-60+d*Math.sin(a),375+r()*110)}
   const b=mkBall(S.st);b.position.copy(p);S.balls.push(b)}
- const R7=v==="v7"||v==="v8"||v==="v9",pr=v==="v5"?44:R7?72:60,np=R7?3:4;S.pocket=[...Array(np)].map((_,k)=>{const b=mkBall(S.plate.o);b.position.set(pr*Math.cos(k*2*Math.PI/np),pr*Math.sin(k*2*Math.PI/np),20);S.balls.push(b);return b});
+ const R7=v==="v7"||N9,pr=v==="v5"?44:v==="v9g"?39:R7?72:60,np=R7?3:4;S.pocket=[...Array(np)].map((_,k)=>{const b=mkBall(S.plate.o);b.position.set(pr*Math.cos(k*2*Math.PI/np),pr*Math.sin(k*2*Math.PI/np),20);S.balls.push(b);return b});
  S.drop=mkBall(S.pan.i);S.balls.push(S.drop);
- if(L5){S.stack=[...Array(v==="v9"?6:7)].map(()=>mkBall(S.pan.i));S.balls.push(...S.stack)}
+ if(L5){S.stack=[...Array(v==="v9g"?11:v==="v9"?6:7)].map(()=>mkBall(S.pan.i));S.balls.push(...S.stack)}
  S.wires=[];S.loops=[];
  VS[v]=S}
 // trajets (repère modèle)
@@ -277,6 +297,8 @@ const H5=V(44*Math.cos(Math.PI/3),-170+44*Math.sin(Math.PI/3),0);
 const CHUTE=poly([V(H5.x,H5.y,158),V(H5.x,H5.y,112),V(H5.x/2,-95,100),V(0,-38,80),V(0,-16,78),V(0,0,75)]);
 const COL=poly([V(0,0,75),V(0,0,222),...arc(222,180,90),V(0,62,272),V(0,124,272),V(0,200,272)]);
 const COL9=poly([V(0,0,75),V(0,0,182),...arc(182,180,90),V(0,62,232),V(0,124,232),V(0,200,232)]);
+const COL9G=poly([V(0,0,-110),V(0,0,182),...arc(182,180,90),V(0,62,232),V(0,124,232),V(0,200,232)]);   // v0.9g : pied 185 mm plus bas + rehausse
+const CHUTE9G=poly([V(0,57,-45),V(0,57,-95),V(0,16,-105),V(0,0,-110)]);   // trou de chute de la jonction -> goulotte -> chambre du pied (tourné)
 const CHUTE7=poly([V(0,-106,158),V(0,-106,112),V(0,-55,88),V(0,-16,80),V(0,0,75)]);
 const DROP=poly([V(0,0,364),V(0,0,250),...arc(250,180,270),V(0,62,200),V(0,124,200),V(0,200,200)]);
 
@@ -299,7 +321,7 @@ let lastLoop="";
 function updLoops(S,v,pan,tilt){if(!S.loops||!S.loops.length||!S.loops[0].visible)return;const key=v+pan.toFixed(1)+tilt;if(key===lastLoop)return;lastLoop=key;const lp=loopPts(v,pan,tilt);
  [lp.pan,lp.tilt].forEach((P,i)=>{const m=S.loops[i];m.geometry.dispose();m.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P,false,"centripetal"),40,i?2.6:3.6,7)})}
 const isFix=t=>/^clip|^grommet/.test(t);
-function wires(){const on=mode==="F"?$("wires").checked:$("wiresP").checked;$("wleg").hidden=!on;for(const v in VS){for(const m of VS[v].wires)m.visible=on&&v===cur&&(mode==="F"||ex===0)&&($("later").checked||!m.userData.cable?.l);for(const o of VS[v].meshes)if(isFix(o.userData.type))o.visible=on&&v===cur}}
+function wires(){const noW=!!CFG[cur].noW;for(const id of ["wires","wiresP"]){$(id).disabled=noW;$("l"+id).style.opacity=noW?.45:1;$("l"+id).title=noW?"Câblage pas encore tracé pour la variante gouttière":""}$("wno").hidden=!(noW&&mode==="F");const on=!noW&&(mode==="F"?$("wires").checked:$("wiresP").checked);$("wleg").hidden=!on;for(const v in VS){for(const m of VS[v].wires)m.visible=on&&v===cur&&(mode==="F"||ex===0)&&($("later").checked||!m.userData.cable?.l);for(const o of VS[v].meshes)if(isFix(o.userData.type))o.visible=on&&v===cur}}
 $("wires").addEventListener("change",()=>{$("wiresP").checked=$("wires").checked;wires();lastLoop=""});$("wiresP").addEventListener("change",()=>{$("wires").checked=$("wiresP").checked;wires();lastLoop=""});
 function showCable(c){sel=null;paint();document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed","false"));
  const col={p:"puissance",n:"masse",m:"moteur",s:"signal",h:"faisceau",u:"USB-C"}[c.c];
@@ -319,21 +341,21 @@ let parent=(S.pin&&m.type==="belt")?S.pin.i:(S.horn&&m.type==="horn")?S.horn.i:(
 if(["hub","tyre","clamp","motor"].includes(m.type))parent=S.wheel[m.i].i;
 o.removeFromParent();o.position.set(0,0,0);o.rotation.set(0,0,0);o.scale.set(1,1,1);parent.add(o);
 o.userData={type:m.type,ex:V(...m.ex)};S.meshes.push(o)}ok()},ko)}));
-Promise.all([load("v5"),load("v6"),load("v7"),load("v8"),load("v9")]).then(()=>{$("load").remove();loaded=1;setVer("v9")}).catch(()=>{$("load").textContent="Impossible de charger les modèles 3D."});
+Promise.all([load("v5"),load("v6"),load("v7"),load("v8"),load("v9"),load("v9g")]).then(()=>{$("load").remove();loaded=1;setVer("v9")}).catch(()=>{$("load").textContent="Impossible de charger les modèles 3D."});
 // ---------- interface ----------
 const chip=k=>{const d=T[k];return`<button class="chip" data-k="${k}" aria-pressed="false"><i style="background:${hex(d.c)}"></i><b>${d.n}${d.q>1?" ×"+d.q:""}</b><small>${sub(d)}</small></button>`};
 function chips(){const ty=[...new Set(Object.values(META[cur]).map(m=>m.type))].filter(t=>T[t]);
 $("chH").innerHTML=ty.filter(t=>T[t].k==="p").map(chip).join("");$("chS").innerHTML=ty.filter(t=>T[t].k==="c").map(chip).join("");$("chB").innerHTML=ty.filter(t=>T[t].k==="b").map(chip).join("");
 document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{const k=c.dataset.k;if(mode==="P"&&T[k].k==="b"&&!$("bought").checked){$("bought").checked=true;visib()}select(k);stage.scrollIntoView({behavior:"smooth",block:"nearest"})}));
-verif();$("cmp").innerHTML="<b>"+({v5:"v0.5 · bol + colonne",v6:"v0.6 · gravité",v7:"v0.7 · récup",v8:"v0.8 · récup + servo",v9:"v0.9 · cardan"})[cur]+"</b><ul>"+CMP[cur].map(x=>"<li>"+x+"</li>").join("")+"</ul>"}
+verif();$("cmp").innerHTML="<b>"+({v5:"v0.5 · bol + colonne",v6:"v0.6 · gravité",v7:"v0.7 · récup",v8:"v0.8 · récup + servo",v9:"v0.9 · cardan",v9g:"v0.9 gouttière · variante d'étude"})[cur]+"</b><ul>"+CMP[cur].map(x=>"<li>"+x+"</li>").join("")+"</ul>"}
 function paint(){const xr=mode==="F"&&$("xray").checked;for(const o of VS[cur].meshes){const t=o.userData.type,on=!sel||t===sel;let op=on?1:.15;if(on&&!sel&&xr&&XRAY.has(t))op=.25;if(sel&&t===sel&&xr&&XRAY.has(t))op=.85;o.material.opacity=op;o.material.depthWrite=op>.5;o.material.emissive.setHex(sel&&t===sel?0x3a1600:0)}}
-function visib(){const showB=$("bought").checked;for(const v in VS){const S=VS[v];S.g.visible=v===cur;const showL=$("later").checked;for(const o of S.meshes)o.visible=(mode==="F"||showB||T[o.userData.type].k!=="b")&&!isFix(o.userData.type)&&(showL||!T[o.userData.type].l);for(const b of S.balls)b.visible=mode==="F"}
+function visib(){const showB=$("bought").checked;for(const v in VS){const S=VS[v];S.g.visible=v===cur;const showL=$("later").checked;for(const o of S.meshes){const d=T[o.userData.type]||{};o.visible=(mode==="F"||showB||d.k!=="b")&&!isFix(o.userData.type)&&(showL||!d.l)}for(const b of S.balls)b.visible=mode==="F"}
 tableG.visible=mode==="F";wires();for(const f of flyers)f.m.visible=mode==="F"&&f.ver===cur}
 function select(k){sel=(k&&k!==sel)?k:null;document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.k===sel)));paint();
 const d=sel&&T[sel];$("card").innerHTML=!d?`<div class="empty">Touche une pièce dans la vue ou dans la liste.</div>`:`<h2>${d.n}<span>${d.q>1?"×"+d.q+" · ":""}${sub(d)}</span></h2><p>${d.p}</p>`}
-function setVer(v){cur=v;tableG.position.y=CFG[v].rear-TY0;tableG.position.z=CFG[v].tz||0;for(const k of ["v5","v6","v7","v8","v9"])$(k).setAttribute("aria-pressed",String(v===k));for(const k in T)delete T[k];Object.assign(T,T0,TV[v]||{});sel=null;select(null);chips();visib();paint();frame($("vT").getAttribute("aria-pressed")==="true"&&mode==="F"?"T":"R")}
+function setVer(v){cur=v;tableG.position.y=CFG[v].rear-TY0;tableG.position.z=CFG[v].tz||0;for(const k of ["v5","v6","v7","v8","v9","v9g"])$(k).setAttribute("aria-pressed",String(v===k));for(const k in T)delete T[k];Object.assign(T,T0,TV[v]||{});sel=null;select(null);chips();visib();paint();frame($("vT").getAttribute("aria-pressed")==="true"&&mode==="F"?"T":"R")}
 $("zIn").addEventListener("click",()=>zoomBy(.75));$("zOut").addEventListener("click",()=>zoomBy(1.33));
-$("v5").addEventListener("click",()=>loaded&&setVer("v5"));$("v6").addEventListener("click",()=>loaded&&setVer("v6"));$("v7").addEventListener("click",()=>loaded&&setVer("v7"));$("v8").addEventListener("click",()=>loaded&&setVer("v8"));$("v9").addEventListener("click",()=>loaded&&setVer("v9"));
+$("v5").addEventListener("click",()=>loaded&&setVer("v5"));$("v6").addEventListener("click",()=>loaded&&setVer("v6"));$("v7").addEventListener("click",()=>loaded&&setVer("v7"));$("v8").addEventListener("click",()=>loaded&&setVer("v8"));$("v9").addEventListener("click",()=>loaded&&setVer("v9"));$("v9g").addEventListener("click",()=>loaded&&setVer("v9g"));
 function setMode(m){mode=m;$("mP").setAttribute("aria-selected",String(m==="P"));$("mF").setAttribute("aria-selected",String(m==="F"));$("ctlP").hidden=m!=="P";$("ctlF").hidden=m!=="F";$("cap").hidden=m!=="F";
 if(m==="P"){for(const S of Object.values(VS)){setRot(S.pan,0);setRot(S.tilt,0);if(S.pin)setRot(S.pin,0);setPara(S,0)}}else{target=0}
 visib();paint();frame(m==="F"&&$("vT").getAttribute("aria-pressed")==="true"?"T":"R")}
@@ -356,7 +378,8 @@ const hits=ray.intersectObjects(VS[cur].meshes.filter(o=>o.visible).concat(VS[cu
 
 // ---------- vérifications ----------
 const SIM=__SIM__,SWP=__SWEEP__;let spinK="lift";
-function verif(){const r=SIM.res[cur],w=SWP[cur],ok=(b,t)=>`<div class="${b?"ok":"wa"}">${t}</div>`;
+function verif0(){const r=SIM.res[cur],w=SWP[cur],ok=(b,t)=>`<div class="${b?"ok":"wa"}">${t}</div>`;
+ if(!w){$("verif").innerHTML=`<b>Vérifications et simulations · v0.9 gouttière</b><p class="note">Variante d'étude. La tête, l'étrier, les servos et le coude sont ceux de la v0.9, au même endroit : les contrôles de débattement et de couple de la v0.9 s'y appliquent. Le trajet de la balle (gouttière, jonction, étoile, chute, pile dans la rehausse) est vérifié par <code>outils/ramp9g.py</code>. Câblage, masse et taille d'impression ne sont pas encore calculés pour cette variante.</p>`+traj();return}
  const tight=w.tight.slice(0,4).map(x=>`<div>Jeu mini ${T[x[0]]?.n||x[0]} ↔ ${T[x[1]]?.n||x[1]} (orientation ${x[3]}°, inclinaison ${x[4]}°)</div>${ok(x[2]>=3,x[2]+" mm")}`).join("");
  $("verif").innerHTML=`<b>Vérifications et simulations · ${({v5:"v0.5",v6:"v0.6",v7:"v0.7",v8:"v0.8",v9:"v0.9"})[cur]}</b>
  <div class="vt">
@@ -368,23 +391,25 @@ function verif(){const r=SIM.res[cur],w=SWP[cur],ok=(b,t)=>`<div class="${b?"ok"
  <div>${cur==="v8"?"Servo d'orientation (×1,8)":cur==="v9"?"Servo d'orientation (direct)":"NEMA17 d'orientation"} : 40° en 0,25 s</div>${ok(r.couple_orientation_Nm<r.nema_dispo_couronne_Nm/2,r.couple_orientation_Nm.toFixed(2)+" / "+r.nema_dispo_couronne_Nm+" N·m")}
  <div>Masse estimée (tête ${Math.round(r.masse_tete_kg*1000)} g)</div><div class="ok">${r.masse_totale_kg} kg</div>
  <div>Pièces trop grandes pour la P2S (256 mm)</div>${ok(!r.trop_grand_pour_P2S.filter(x=>x[0]!=="clip").length,r.trop_grand_pour_P2S.filter(x=>x[0]!=="clip").map(x=>T[x[0]]?.n||x[0]).join(", ")+" → bois ou en 2 parties"||"aucune")}
- </div>
- <b>Où tombe la balle ?</b> <span class="note">vitesse de sortie × inclinaison, avec traînée et effet Magnus (modèle simplifié). Orange = passe le filet et tombe dans la moitié adverse.</span>
+ </div>`+traj()}
+function traj(){return`<b>Où tombe la balle ?</b> <span class="note">vitesse de sortie × inclinaison, avec traînée et effet Magnus (modèle simplifié). Orange = passe le filet et tombe dans la moitié adverse.</span>
  <div class="seg" role="group" aria-label="Effet" style="margin-top:6px;width:max-content"><button data-sp="lift" aria-pressed="${spinK==="lift"}">Lift</button><button data-sp="sans" aria-pressed="${spinK==="sans"}">Sans effet</button><button data-sp="coupe" aria-pressed="${spinK==="coupe"}">Coupé</button></div>
- <canvas id="tc" width="720" height="330"></canvas>`;
- document.querySelectorAll("#verif [data-sp]").forEach(b=>b.addEventListener("click",()=>{spinK=b.dataset.sp;verif()}));
+ <canvas id="tc" width="720" height="330"></canvas>`}
+function trajDraw(){document.querySelectorAll("#verif [data-sp]").forEach(b=>b.addEventListener("click",()=>{spinK=b.dataset.sp;verif()}));
  const c=$("tc"),x=c.getContext("2d"),G=SIM.traj[cur][spinK],W=c.width,H=c.height,l=60,b=40,cw=(W-l-10)/G[0].length,ch=(H-b-10)/G.length;
  const css=getComputedStyle(document.body),ink=css.getPropertyValue("--ink"),mute=css.getPropertyValue("--mute");x.clearRect(0,0,W,H);x.font="20px Inter,sans-serif";
  G.forEach((row,i)=>row.forEach((v,j)=>{x.fillStyle=v?"#f26b1d":"rgba(128,128,128,.18)";x.fillRect(l+j*cw+1,H-b-(i+1)*ch+1,cw-2,ch-2)}));
  x.fillStyle=mute;x.textAlign="center";for(let j=0;j<G[0].length;j+=5)x.fillText((j-15)+"°",l+j*cw+cw/2,H-12);
  x.textAlign="right";for(let i=0;i<G.length;i+=2)x.fillText((4+i)+" m/s",l-6,H-b-i*ch-ch/2+7);
  const tj=(P.T+15);x.strokeStyle=ink;x.lineWidth=3;x.strokeRect(l+tj*cw,H-b-(P.V-3)*ch,cw,ch)}
+const verif=()=>{verif0();trajDraw()};
 // ---------- animation ----------
 // roue à 4 bras (v0.8, v0.9) : axe en y 32, z 77 ; bras de 36 mm, Ø8 ; balle Ø40 posée au fond à z 77.
 // Hauteur du centre de la balle (dans la colonne, y = 0) posée sur un bras incliné de b (rad) au-dessus de l'horizontale.
 const zArm=b=>{const c=Math.cos(b),sn=Math.sin(b);let m=-1e9;for(let t=0;t<=36;t+=.5){const y=32-t*c,z=77+t*sn;if(Math.abs(y)<24)m=Math.max(m,z+Math.sqrt(576-y*y))}return m};
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
-const CAP={v5:["<b>1.</b> Le plateau tourne au fond du bol : une alvéole passe sur le trou et lâche une balle.","<b>2.</b> La balle roule dans la goulotte et attend sur le piston, au pied de la colonne.","<b>3.</b> La manivelle monte le piston de 54 mm : la balle passe les cliquets et pousse toute la pile d'un cran.","<b>4.</b> La balle du haut entre dans les 3 roues, qui la lancent. Le piston redescend, les cliquets retiennent la pile."],
+const CAP={v9g:["<b>1.</b> Les balles qui roulent du bout de la table tombent dans la gouttière et descendent vers la jonction, au centre ; l'étoile (servo 360°) en amène une au-dessus du trou de chute.","<b>2.</b> La balle tombe dans la goulotte, sous la jonction, et attend au fond du pied, sous le niveau de la table.","<b>3.</b> Un bras de la roue la prend par-dessous et la monte de 40 mm : la pile, dans le pied et la rehausse, avance d'un cran.","<b>4.</b> Le TCRT5000 voit la balle du haut partir dans les roues : la tête passe à la position suivante."],
+v5:["<b>1.</b> Le plateau tourne au fond du bol : une alvéole passe sur le trou et lâche une balle.","<b>2.</b> La balle roule dans la goulotte et attend sur le piston, au pied de la colonne.","<b>3.</b> La manivelle monte le piston de 54 mm : la balle passe les cliquets et pousse toute la pile d'un cran.","<b>4.</b> La balle du haut entre dans les 3 roues, qui la lancent. Le piston redescend, les cliquets retiennent la pile."],
 v9:["<b>1.</b> Ton plateau tourne au fond du seau (servo treuil) : une alvéole passe sur le trou et lâche une balle.","<b>2.</b> La balle descend la goulotte, à travers la planche, et attend au fond du pied de la colonne.","<b>3.</b> Un bras de la roue la prend par-dessous et la monte de 40 mm : la pile avance d'un cran, le bras suivant est déjà prêt.","<b>4.</b> Le TCRT5000 voit la balle du haut partir dans les roues : la tête passe à la position suivante."],
 v8:["<b>1.</b> Ton plateau tourne au fond du seau (servo treuil) : une alvéole passe sur le trou et lâche une balle.","<b>2.</b> La balle descend la goulotte, à travers la planche, et attend au fond du pied de la colonne.","<b>3.</b> Un bras de la roue la prend par-dessous et la monte de 40 mm : la pile avance d'un cran, le bras suivant est déjà prêt.","<b>4.</b> Le TCRT5000 voit la balle du haut partir dans les roues : la tête passe à la position suivante."],
 v7:["<b>1.</b> Ton plateau tourne au fond du seau (servo treuil) : une alvéole passe sur le trou et lâche une balle.","<b>2.</b> La balle descend la goulotte, à travers la planche, et attend sur le piston au pied de la colonne.","<b>3.</b> La manivelle, cachée dans la caisse, monte le piston de 54 mm : la balle passe les cliquets et pousse la pile d'un cran.","<b>4.</b> Le TCRT5000 voit la balle du haut partir dans les roues : la tête passe à la position suivante."],
@@ -401,16 +426,17 @@ function step(dt){const S=VS[cur],sdt=dt/SLOW[P.S];clock+=sdt;const Tc=60/P.C,n=
  spin+=sdt*4*P.V*0.9;S.wheel.forEach(p=>setRot(p,-spin*57.3));   // au contact, la surface des roues pousse la balle vers la sortie (+y)
  let st=0,fire=false;
  if(cur!=="v6"){
-  if(cur==="v7"||cur==="v8"||cur==="v9"){S.plate.o.rotation.z=(120*n)*Math.PI/180;S.pocket.forEach((b,i)=>{const a=((i*120+120*n-90)%360+360)%360;b.visible=!(a>0&&a<200)})}
+  if(cur==="v9g"){S.plate.o.rotation.z=-(120*n)*Math.PI/180;S.pocket.forEach((b,i)=>{const a=((344.4-i*120-120*n)%360+360)%360;b.position.set(39*Math.cos((344.4-i*120)*Math.PI/180),39*Math.sin((344.4-i*120)*Math.PI/180),20);b.visible=!(a>180&&a<270)})}   // étoile : 1/3 de tour par balle, sens horaire (gouttière +X -> trou de chute côté colonne)
+  else if(cur==="v7"||cur==="v8"||cur==="v9"){S.plate.o.rotation.z=(120*n)*Math.PI/180;S.pocket.forEach((b,i)=>{const a=((i*120+120*n-90)%360+360)%360;b.visible=!(a>0&&a<200)})}
   else{const off=4.2;S.plate.o.rotation.z=(90*n+off)*Math.PI/180;
   S.pocket.forEach((b,i)=>{const a=((i*90+90*n+off-60)%360+360)%360;b.visible=!(a>0&&a<200)})}
   const ph=(270+360*u)*Math.PI/180,yc=60+27*Math.cos(ph),zc=33+27*Math.sin(ph),zp=zc+Math.sqrt(45*45-(yc-60)**2),d=zp+4-55;
-  const W4=cur==="v8"||cur==="v9";let s0=0,s1=0;if(W4){const b0=(-50+90*u)*Math.PI/180;setRot(S.crank,50-90*u);S.rod.visible=false;s0=Math.max(77,zArm(b0))-75;s1=Math.max(s0+40,zArm(b0+Math.PI/2)-75)}else{setRot(S.crank,360*u);S.rod.visible=true}S.piston.position.z=d;
+  const W4=cur==="v8"||cur==="v9"||cur==="v9g";let s0=0,s1=0;if(W4){const b0=(-50+90*u)*Math.PI/180;setRot(S.crank,50-90*u);S.rod.visible=false;s0=Math.max(77,zArm(b0))-75;s1=Math.max(s0+40,zArm(b0+Math.PI/2)-75)}else{setRot(S.crank,360*u);S.rod.visible=true}S.piston.position.z=d;
   const a1=V(3.5,yc,zc),a2=V(3.5,60,zp);S.rod.position.copy(a1).add(a2).multiplyScalar(.5);S.rod.scale.set(1,a1.distanceTo(a2),1);S.rod.quaternion.setFromUnitVectors(V(0,1,0),a2.clone().sub(a1).normalize());
   const rise=u<.5?Math.max(0,d-6):48-8*ease((u-.5)/.1);
   S.stack.forEach((b,j)=>{let s;if(W4)s=j===0?s0:s1+40*(j-1);else if(j===0)s=u<.5?d:46+(u<.6?8-8*ease((u-.5)/.1):0);else s=46+40*(j-1)+rise;
-   const C9=cur==="v9",jl=C9?5:6;if(j===jl&&s>=(C9?240:W4?280:287)&&shot!==k){shot=k;fire=true}b.visible=!(j===jl&&(shot===k&&u>.3));place(S,b,C9?COL9:COL,s)});
-  const CHx=cur==="v7"||cur==="v8"||cur==="v9"?CHUTE7:CHUTE;S.drop.visible=u>.62&&u<.98;if(S.drop.visible)place(S,S.drop,CHx,CHx.len*ease((u-.62)/.33));
+   const G9=cur==="v9g",C9=cur==="v9"||G9,jl=G9?10:C9?5:6;if(j===jl&&s>=(G9?425:C9?240:W4?280:287)&&shot!==k){shot=k;fire=true}b.visible=!(j===jl&&(shot===k&&u>.3));place(S,b,G9?COL9G:C9?COL9:COL,s)});
+  const CHx=cur==="v9g"?CHUTE9G:cur==="v7"||cur==="v8"||cur==="v9"?CHUTE7:CHUTE;S.drop.visible=u>.62&&u<.98;if(S.drop.visible)place(S,S.drop,CHx,CHx.len*ease((u-.62)/.33));
   st=u<.42?2:u<.6?3:u<.75?0:1;
  }else{
   S.plate.o.rotation.z=(90*n)*Math.PI/180;
@@ -422,7 +448,7 @@ function step(dt){const S=VS[cur],sdt=dt/SLOW[P.S];clock+=sdt;const Tc=60/P.C,n=
  if(fire)launch(S);
  updLoops(S,cur,panCur,Math.round(tiltCur));
  $("cap").innerHTML=CAP[cur][st];
- for(const f of flyers){f.t+=sdt;f.v.z-=9810*sdt;f.p.addScaledVector(f.v,sdt);if(f.p.z<20&&f.v.z<0&&f.p.y>CFG[f.ver].rear+20&&Math.abs(f.p.x)<762){f.p.z=20;f.v.z*=-.85}f.m.position.copy(f.p);f.m.visible=mode==="F"&&f.ver===cur&&f.t<3&&f.p.z>-600}
+ for(const f of flyers){f.t+=sdt;f.v.z-=9810*sdt;f.p.addScaledVector(f.v,sdt);const zt=(CFG[f.ver].tz||0)+20;if(f.p.z<zt&&f.v.z<0&&f.p.y>CFG[f.ver].rear+20&&Math.abs(f.p.x)<762){f.p.z=zt;f.v.z*=-.85}f.m.position.copy(f.p);f.m.visible=mode==="F"&&f.ver===cur&&f.t<3&&f.p.z>-600}
 }
 renderer.setAnimationLoop(()=>{const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;
  if(loaded&&mode==="F"&&playing)step(dt);

@@ -96,7 +96,8 @@ def grid(h, y0):
             ok.append(row)
         out[name] = ok
     return out
-traj = {'v8': grid(0.282, 0.436), 'v9': grid(0.242, 0.436), 'v5': grid(0.272, 0.50), 'v6': grid(0.20, 0.44), 'v7': grid(0.282, 0.436)}
+traj = {'v8': grid(0.282, 0.436), 'v9': grid(0.242, 0.436), 'v5': grid(0.272, 0.50), 'v6': grid(0.20, 0.44), 'v7': grid(0.282, 0.436),
+        'v9g': grid(0.242, 0.085)}   # variante gouttière : même tête à 242 mm au-dessus du plateau, sortie à 85 mm du bout de la table (y 212 / bord 127)
 def summary(G):
     s = {}
     for k, rows in G.items():
@@ -107,6 +108,6 @@ def summary(G):
             if idx: rng.append([4 + i, idx[0] - 15, idx[-1] - 15])
         s[k] = rng
     return s
-for v in traj: res[v]['zones_valides'] = summary(traj[v])
+for v in traj: res.setdefault(v, {})['zones_valides'] = summary(traj[v])
 json.dump(dict(res=res, traj=traj), open('site/sim.json', 'w'))
 print(json.dumps(res, ensure_ascii=False, indent=1))
