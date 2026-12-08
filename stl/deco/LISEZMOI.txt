@@ -5,8 +5,11 @@ Pour l'enlever : la pousser vers le haut. Avec une déco, on ne monte pas l'embo
 
 Impression : PLA ou PETG, 0,2 mm, 3 parois, 15 %, sans support, telle quelle (rainures sur le plateau).
 2 couleurs sans AMS : pause / changement de filament à 3,6 mm (le relief de 0,8 mm sort dans la 2e couleur). ≈ 1 h 15.
-PUCE NFC : coller une pastille NTAG215 Ø25 autocollante dans le creux rond au dos (centre, en haut du trou).
-Le lecteur NFC de la tête la lit quand la déco est en place : chaque déco lance son propre programme d'entraînement.
+PUCE NFC (noyée dans la déco) : 2e pause à 1,4 mm, AVANT celle de la couleur.
+À la pause, poser une pastille NTAG215 Ø25 autocollante (fine, ≈ 0,5 mm ; pas les jetons PVC épais) au fond du logement rond,
+face collante vers le bas, bien à plat, puis reprendre : l'impression la recouvre. Elle est invisible des deux côtés.
+Le lecteur NFC de la tête la lit à travers la plaque : chaque déco lance son propre programme d'entraînement.
+Elle se réécrit au téléphone (app NFC Tools) autant de fois qu'on veut : ne jamais la verrouiller.
 Si la déco force trop sur les rails : poncer légèrement le cran (petit bossage en bas de chaque rail).
 
  01 TRISPIN       graphite + orange        07 SAKURA       rose pâle + framboise

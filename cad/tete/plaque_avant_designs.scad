@@ -25,7 +25,8 @@ module face_deco() difference() {             // la pièce déco (sans le relief
         rail_queue(s * rail_x, 0.25, -100, rail_z1 + 0.3);                                  // rainure ouverte en bas, butée en haut
         translate([s * rail_x, yp + rail_h + 0.25, rail_z0 + 7]) sphere(r = 1.05, $fn = 16);  // logement du cran
     }
-    translate([nfc_tag[0], yp - 0.01, nfc_tag[1]]) rotate([-90,0,0]) cylinder(d = 26, h = 1.21, $fn = 64);  // pastille NFC NTAG215 Ø25 (autocollante) en face de l'antenne
+    translate([nfc_tag[0], yp + 0.6, nfc_tag[1]]) rotate([-90,0,0]) cylinder(d = 26, h = 0.8, $fn = 64);   // logement FERMÉ de la pastille NFC NTAG215 Ø25 :
+    // fond de 0,6 mm côté plaque ; pause à 1,4 mm, on pose la pastille, l'impression la recouvre (invisible des 2 côtés, pas de pont)
 }
 module zone() { difference() {               // où l'on a le droit de décorer
     offset(r = -5) outline();
