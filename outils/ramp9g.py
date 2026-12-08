@@ -7,9 +7,9 @@ Balle libre sur l'axe des conduits ; jeu = distance de sa surface aux pièces (n
 Usage : python3 ramp9g.py   (depuis outils/, après python3 export.py 9g)"""
 import glob, os, json, math, numpy as np, trimesh
 # = ex9g.scad
-Y_E = 90; G_Y = Y_E - 31; G_Z0 = -40; PENTE = 0.04; X0, X1 = 64, 762
+Y_E = 127; G_Y = Y_E - 31; G_Z0 = -40; PENTE = 0.04; X0, X1 = 64, 762
 J_R, J_F, RJ = 60, -65, 39
-J_Y = G_Y - 38; J_D = 101; J_X = -math.sqrt(J_D**2 - J_Y**2)
+J_Y = G_Y; J_X = 0              # jonction sur l'axe de la gouttière et de la table
 TH = math.degrees(math.atan2(J_Y, J_X)); AH = TH - 180; R_P = TH - 270; Z_P = -185
 COL_TOP = 182                                         # début de l'arc du coude (ballpath9 prend le relais)
 def pied(p):                                          # repère du pied -> monde
@@ -18,11 +18,11 @@ def pied(p):                                          # repère du pied -> monde
 M = {os.path.basename(f)[:-4]: trimesh.load(f) for f in glob.glob('parts9g/*.stl') if 'star' not in f and 'crank' not in f}   # l'étoile tourne (contrôlée à part) ; la roue à 4 bras pousse la balle
 gz = lambda x: G_Z0 + PENTE * (abs(x - J_X) - X0)
 zb = J_F + 21                                          # centre de la balle dans la poche
-a_in = math.asin((G_Y - J_Y) / RJ)                     # entrée dans la poche (côté +X de la jonction)
+a_in = math.asin((G_Y - J_Y) / RJ)                     # entrée dans la poche (la gouttière arrive sur le moyeu, côté +X)
 P = [[x, G_Y, gz(x)] for x in np.linspace(J_X + X1 - 25, J_X + X0, 200)]
 P += list(np.linspace([J_X + X0, G_Y, G_Z0], [J_X + RJ * math.cos(a_in), G_Y, zb], 15))
 P += [[J_X + RJ * math.cos(t), J_Y + RJ * math.sin(t), zb] for t in np.linspace(a_in, math.radians(AH), 40)]
-CH = [pied([0, -62, zb - Z_P]), pied([0, -62, 90]), pied([0, -50, 87.4])]   # chute verticale, puis tronçon v0.9 jusqu'à 50 mm de l'axe (au-delà : entrée du pied v0.9)
+CH = [pied([0, -57, zb - Z_P]), pied([0, -57, 90]), pied([0, -50, 90 - 10 * 7 / 41])]   # chute verticale, puis tronçon v0.9 jusqu'à 50 mm de l'axe (au-delà : entrée du pied v0.9)
 for a, b in zip(CH[:-1], CH[1:]): P += list(np.linspace(a, b, 40)[1:])
 NJ = len(P)
 P += [[0, 0, z] for z in np.arange(Z_P + 77.5, COL_TOP, 4)]   # pile dans la colonne (pied + rehausse + coude)
