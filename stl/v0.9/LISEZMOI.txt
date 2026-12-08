@@ -5,26 +5,36 @@ Toutes les pièces sont déjà posées dans le bon sens. PETG, couche 0,20 mm. D
  pied_colonne        1   4 parois, 30 % gyroïde                         non (ponts courts)  ≈ 4 h 25
  coude_support       1   4 parois, 30 %                                  OUI, arborescents   ≈ 3 h 05
                          (jupe en bas ; supports seulement sous le coude et la plaque, pas dans le canal de la balle)
- etrier              1   4 parois, 40 %                                  quelques-uns        ≈ 2 h
+ etrier              1   4 parois, 40 %                                  quelques-uns        ≈ 1 h 40
  roue_4bras          1   4 parois, 60 %  (axe JGA25 Ø4 à méplat)         non                 ≈ 25 min
  equerre_moteur      1   4 parois, 40 %                                  non                 ≈ 40 min
  levier              1   100 %                                           non                 ≈ 5 min
  capot_roue          1   3 parois, 20 %                                  non                 ≈ 10 min
- capot_esc           1   3 parois, 15 %  (dessus sur le plateau)         non                 ≈ 1 h 30
+ boitier_esc         1   3 parois, 25 %  (debout sur sa face avant)      non                 ≈ 50 min
+ couvercle_esc       1   3 parois, 15 %  (dessus sur le plateau)         non                 ≈ 40 min
  capot_servo_pan     1   3 parois, 15 %  (dessus sur le plateau)         non                 ≈ 30 min
  goulotte            1   3 parois, 20 %                                  OUI, arborescents   ≈ 2 h 40
  tiroir_batterie     1   3 parois, 20 %                                  peu                 ≈ 2 h 40
- Total ≈ 18 h.
+ Total ≈ 17 h 40.
 
 À PRÉVOIR (en plus de la liste v0.7)
  - 2e servo DS3218 (orientation) ; le 1er sert à l'inclinaison
  - 2 rotules M3 + tige filetée M3 de 22 mm (biellette)
  - 1 vis sans tête M3 (bloque le pivot droit dans l'oreille du manchon)
- - vis M3 : 2 (coude sur colonne), 4 (palonnier sur étrier), 4 (servo d'inclinaison), 4 (servo d'orientation), 1 (serrage du levier), 1 (capot de l'ESC, autotaraudeuse), 2 (capot du servo d'orientation)
+ - vis M3 : 2 (coude sur colonne), 4 (palonnier sur étrier), 4 (servo d'inclinaison), 4 (servo d'orientation), 1 (serrage du levier), 2 (capot du servo d'orientation)
+ - boîtier de l'ESC : 4 vis M3×18 autotaraudeuses (couvercle + ESC sur ses silentblocs + berceau) ; 2 vis M3×12
+   à la place des 2 vis HAUTES de la bride du manchon (M3×8) : les pattes du berceau se serrent entre la tête de vis et la bride
  - 3 vis à bois 4×20 tête fraisée (pattes du pied-colonne dans le fond de la caisse)
  - 2 vis à bois 3×12 (capot de la roue sur la planche)
  - 2 tiges Ø8 (ou vis épaulées M8) pour les pivots de la tête, graissées dans les paliers de l'étrier
  - PLUS BESOIN : roulement 61810, NEMA17, TMC2209, courroie, capteur Hall, tube PVC, couronne
+
+ESC DERRIÈRE LA TÊTE (8/12) : plus de capot ni de tablette d'ESC sur l'étrier
+ - L'ESC est posé à plat sur le boîtier_esc, au-dessus du manchon, et bascule avec la tête. Les 9 phases vont directement
+   aux 3 trous de la plaque arrière (10 à 20 cm) ; seuls 15 V + masse + 3 DShot (+ TCRT5000 et NFC) passent les boucles.
+ - Ordre : serrer d'abord la vis sans tête du pivot droit (le trou Ø5 du berceau laisse passer la clé), puis visser le
+   berceau par les 2 vis hautes de la bride, souder/brancher l'ESC, poser le couvercle (4 vis).
+ - Le servo d'inclinaison reste nu sur l'étrier (boîtier fermé, pas besoin de capot).
 
 MONTAGE EN 3 ÉTAPES (rien n'est jeté entre deux)
  1. Étrier vissé fixe sur le coude, sans servo : la tête tire droit -> test des roues (v0 « tête au bout du tuyau »).

@@ -177,15 +177,22 @@ R9 = [34, 52, 190]        # clip tournant : sous la traverse de l'étrier, à c�
 P19 = [44, 63, 207]       # clip sur le bras droit de l'étrier, sous l'axe
 sh40 = lambda p: [p[0], p[1], p[2] - 40]
 P29 = sh40(P2)            # même clip sur le manchon qu'en v0.5, tête 40 mm plus bas
+# v0.9 du 8/12 : l'ESC est sur la tête (boîtier au-dessus du manchon, il bascule avec elle). Les 9 phases ne passent plus
+# aucune boucle ; le faisceau (15 V + masse + 3 DShot, avec les fils du TCRT5000 et du lecteur NFC) passe les deux boucles.
 MOD9_PAN = [
-    dict(id="esc_in", n="Faisceau → ESC (15 V + masse + 3 DShot)", c="h", r=3.0, P=[R9, [35, 42, 196], [40, 28, 199], [52, 18, 200], [62, 18, 199]], fix="Longe la traverse entre le coude et le bras droit, 1 collier."),
-    dict(id="esc_ph", n="ESC → moteurs (9 phases)", c="m", r=2.6, P=[[50, 22, 199], [40, 27, 200], [36, 42, 201], [33, 58, 203], [38, 65, 206], P19], fix="Gaine thermo par moteur, collier sur la traverse puis sur le bras droit."),
+    dict(id="esc_in", n="Faisceau → bras droit de l'étrier (15 V + masse + 3 DShot, TCRT5000, NFC)", c="h", r=3.0, P=[R9, [33, 56, 200], [38, 64, 205], P19], fix="Longe la traverse puis le bras droit jusqu'au clip sous l'axe, 1 collier."),
     dict(id="srvt", n="Câble du servo d'inclinaison", c="s", r=1.4, P=[[84, 28, 222], [78, 22, 206], [56, 20, 203], [42, 25, 200], [36, 44, 195], R9], fix="Rejoint le faisceau au clip sous la traverse, 1 collier sur le berceau du servo."),
 ]
-MOD9_TILT = [dict(c, P=[sh40(p) for p in c["P"]]) for c in MOD_TILT]
+MOD9_TILT = [dict(c, P=[P29, [46, 77.5, 238], [44, 77.5, 258], [33, 77.5, 268], [22, 74, 271], sh40(c["P"][-1])], fix="Câble Dupont 3 fils : monte le long de la bride avec le faisceau, passe devant la patte du boîtier de l'ESC. Alimenter en 3,3 V.") for c in MOD_TILT if c["id"] == "prox"]
+MOD9_TILT += [
+    dict(id="esc_in2", n="Faisceau → ESC (15 V + masse + 3 DShot)", c="h", r=3.0, P=[P29, [47, 77, 236], [46, 77, 258], [43.5, 77, 277], [36, 76.8, 287], [24, 73, 292], [18, 66, 292.5]], fix="Du clip du manchon, monte le long de la bride (côté droit) et entre dans le boîtier par l'avant, 1 collier."),
+    dict(id="mot0", n="ESC → moteur du haut (3 phases)", c="m", r=1.6, P=[[-18, 66, 292.5], [-24, 73, 288], [-30, 79, 284], [-30, 86, 284], [-30, 92, 284], [-30, 102, 284]], fix="10 cm : sort du boîtier par l'avant et entre directement dans le trou du haut de la plaque arrière."),
+    dict(id="mot1", n="ESC → moteur bas gauche (3 phases)", c="m", r=1.6, P=[[-20, 67, 292.5], [-29, 77, 284], [-41, 77.5, 268], [-44.5, 77.5, 245], [-45, 77.5, 212], [-40, 77.5, 196], [-30.1, 77, 180], [-30.1, 86, 180], [-30.1, 92, 180], [-30.1, 102, 180]], fix="Descend le long du bord gauche de la bride du manchon (1 collier), puis entre par le trou bas gauche."),
+    dict(id="mot2", n="ESC → moteur bas droit (3 phases)", c="m", r=1.6, P=[[20, 67, 292.5], [29, 77, 284], [41, 78, 268], [52, 78, 248], [60, 77.5, 236], [60, 86, 232], [60, 92, 232], [60, 102, 232]], fix="Descend le long du bord droit de la bride avec le faisceau (1 collier), puis entre par le trou bas droit."),
+]
 MOD9_TILT.append(dict(id="nfc", n="Lecteur NFC PN532 (I2C : 3,3 V, masse, SDA G16, SCL G17)", c="s", r=1.3,
-    P=[P29, [46, 76, 252], [22, 76, 283], [-30, 77, 272], [-30, 86, 272], [-30, 100, 272], [-27, 112, 261.5], [-24, 140, 261], [-20, 152, 261], [-6, 156.5, 261.5]],
-    fix="4 fils soudés sur la carte (sans connecteur). Par le trou du haut de la plaque arrière, sous le support Hall, puis sous le moteur du haut jusqu'au bas de la carte. Interrupteurs de la carte : I2C (SW1 ON, SW2 OFF)."))
+    P=[P29, [47, 77.5, 238], [45, 77.5, 262], [33, 77.5, 272], [0, 77.5, 274.5], [-30, 78, 275], [-30, 86, 273], [-30, 100, 272], [-27, 112, 261.5], [-24, 140, 261], [-20, 152, 261], [-6, 156.5, 261.5]],
+    fix="4 fils soudés sur la carte (sans connecteur). Passe sous le boîtier de l'ESC, entre dans le trou du haut de la plaque arrière, sous le support Hall, puis sous le moteur du haut jusqu'au bas de la carte. Interrupteurs de la carte : I2C (SW1 ON, SW2 OFF)."))
 def st9():
     b = B8; G = G9
     out = [c for c in st8() if c["id"] not in ("harn", "srvpan", "irp2", "swau", "auw")]

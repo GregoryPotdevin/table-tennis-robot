@@ -51,11 +51,8 @@ module etrier9_plein() {
         translate([71, 29.6, out_z - 10.4]) cube([5, 20.8, 40.8]);                         // passage du corps
         for (y = [35, 45], z = [out_z - 15, out_z + 35]) translate([71, y, z]) rotate([0,90,0]) cylinder(d = 2.6, h = 5, $fn = 16);
     }
-    translate([47, -8, yb]) cube([42, 42, 4]);                                             // tablette de l'ESC
-    difference() { translate([70, 34, out_z + 40]) cube([10, 12, 6]);                      // bossage : vis du capot (M3 autotaraudeuse)
-        translate([75, 40, out_z + 41]) cylinder(d = 2.6, h = 6, $fn = 16); }
+    // (v0.9 du 8/12 : plus de tablette ni de capot de l'ESC sur l'étrier : l'ESC est passé derrière la tête, voir boitier9_esc)
 }
-module esc9() { translate([49, -6, yb + 4]) cube([38, 38, 10]); }
 module servo_tilt9() {
     translate([50, 30, out_z - 10]) cube([38, 20, 40]);                                     // corps (axe x, à y 40 z 272... voir palonnier)
     translate([75, 30, out_z - 17]) cube([2.5, 20, 54]);   // pattes, vissées sur le berceau (x 72-75)
@@ -121,20 +118,61 @@ col_top = 162;
 module dessus9() { dessus8(); translate([-100, 60, ch]) cylinder(d = 23.2, h = top_t); }
 
 // ---------- capots (v0.9) : propres, et les câbles ne pendent plus ----------
-// capot de l'ESC et du servo d'inclinaison : tourne avec l'orientation ; accroché sous l'avant de la tablette + 1 vis M3 en haut.
-// Ouvert côté intérieur (x < 45) : la biellette et le palonnier bougent librement. Fentes d'aération au-dessus de l'ESC.
-module capot9_esc() { difference() {
+// ---------- ESC derrière la tête (v0.9 du 8/12) ----------
+// L'ESC 4-en-1 (MicoAir AM32 55A : 44 × 43,5 × 5,2 mm, 14 g, trous 30,5 × 30,5 avec silentblocs M3) bascule avec la tête :
+// il est posé à plat AU-DESSUS du manchon et déborde vers l'arrière, au-dessus du coude (contrepoids derrière l'axe d'inclinaison).
+// Les 9 phases vont directement aux 3 trous de la plaque arrière du cadre ; seuls 15 V + masse + 3 DShot passent la boucle d'inclinaison.
+// Berceau : plancher + 2 pattes vissées par les 2 vis HAUTES de la bride du manchon (M3×12 au lieu de M3×8 : la patte de 4 mm
+// se serre entre la tête de vis et la bride). Rien ne change sur la tête. Trou Ø5 au-dessus de la vis sans tête du pivot droit.
+// Couvercle : dessus ajouré + côtés + arrière ajouré, ouvert à l'avant (sortie des fils vers les trous du cadre).
+// 4 vis M3×18 autotaraudeuses traversent couvercle, silentblocs de l'ESC et entretoises du berceau : une seule visserie pour tout.
+esc_w = 44; esc_l = 43.5; esc_t = 5.2;          // carte (x, y, épaisseur avec composants)
+eb_y0 = 21; eb_y1 = 75;                         // berceau : de l'arrière (au-dessus du coude) jusqu'au plan de la bride du manchon (y 75) ; couvercle jusqu'à y 79
+eb_z0 = 279;                                    // dessous du plancher (au-dessus du capteur TCRT5000, haut à z 275)
+eb_x = 26;                                      // demi-largeur
+esc_c = [0, eb_y0 + 4.2 + esc_l/2];             // centre de l'ESC (x, y) : y 46,95 -> 15 mm derrière l'axe
+esc_z0 = eb_z0 + 2 + 5;                         // dessous de la carte (entretoises de 5 mm)
+eb_ztop = esc_z0 + esc_t + 0.2 + 5.6;           // dessous du dessus du couvercle
+esc_holes = [for (sx = [-1, 1], sy = [-1, 1]) [esc_c[0] + sx*15.25, esc_c[1] + sy*15.25]];
+module esc9() { translate([esc_c[0] - esc_w/2, esc_c[1] - esc_l/2, esc_z0]) difference() {
+    cube([esc_w, esc_l, esc_t]);
+    for (h = esc_holes) translate([h[0] - esc_c[0] + esc_w/2, h[1] - esc_c[1] + esc_l/2, -1]) cylinder(d = 4, h = esc_t + 2, $fn = 20); } }
+module boitier9_esc() { difference() {
     union() {
-        translate([45, -11, out_z + 46]) cube([48, 68, 2]);                                // dessus
-        translate([45, -11, yb - 2]) cube([48, 2, out_z + 48 - yb + 2]);                  // avant
-        translate([91, -11, yb - 2]) cube([2, 68, out_z + 48 - yb + 2]);                  // côté extérieur
-        translate([56, 55, yb + 20]) cube([37, 2, out_z + 48 - yb - 20]);                 // arrière (laisse passer la biellette)
-        translate([50, -11, yb - 2]) cube([36, 6, 2]);                                     // crochet sous la tablette
+        translate([-eb_x, eb_y0, eb_z0]) cube([2*eb_x, eb_y1 - eb_y0, 2]);                               // plancher
+        for (h = esc_holes) translate([h[0], h[1], eb_z0 + 1]) cylinder(d = 8, h = 6, $fn = 32);          // entretoises (5 mm au-dessus du plancher)
+        for (s = [-1, 1]) {
+            translate([s > 0 ? 29.5 : -37.3, 71, eb_z0 - 32]) cube([7.8, 4, 34]);                         // patte serrée sous la vis haute de la bride
+            translate([s > 0 ? eb_x - 1 : -37.3, 40, eb_z0]) cube([37.3 - eb_x + 1, 35, 2]);              // bras de la patte
+            hull() { translate([s > 0 ? 28.6 : -31, 71, eb_z0 - 23]) cube([2.4, 4, 1]);                   // voile de raidissement (au-dessus de la tête de vis)
+                     translate([s > 0 ? 28.6 : -31, 44, eb_z0]) cube([2.4, 4, 2]); }
+            translate([s*eb_x - (s > 0 ? 1.6 : 0), eb_y0, eb_z0 + 2]) cube([1.6, 46, 2]);                // rebord : guide le couvercle
+        }
+        translate([-eb_x, eb_y0, eb_z0 + 2]) cube([2*eb_x, 1.6, 2]);
     }
-    for (i = [0:4]) translate([52 + 7*i, -2, out_z + 45]) cube([3, 30, 4]);                // aération
-    translate([75, 40, out_z + 45]) cylinder(d = 3.4, h = 4, $fn = 16);                    // vis M3
-    translate([75, 40, out_z + 47]) cylinder(d = 6.2, h = 2, $fn = 24);
+    for (h = esc_holes) translate([h[0], h[1], eb_z0 + 0.6]) cylinder(d = 2.6, h = 8, $fn = 16);       // M3 autotaraudeuses (borgnes)
+    for (s = [-1, 1]) translate([s*34, 70, 252]) rotate([-90, 0, 0]) cylinder(d = 3.4, h = 6, $fn = 20);   // vis haute de la bride (M3×12)
+    translate([34, 62, eb_z0 - 1]) cylinder(d = 5, h = 4, $fn = 20);                                  // accès à la vis sans tête du pivot droit
+    for (i = [-1:1]) translate([i*8 - 2, eb_y0 + 6, eb_z0 - 1]) cube([4, 10, 4]);                     // aération par le dessous (arrière)
 } }
+module couvercle9_esc() { difference() {
+    union() {
+        translate([-eb_x, eb_y0, eb_ztop]) cube([2*eb_x, 79 - eb_y0, 2]);                                 // dessus (1 mm devant la plaque arrière du cadre)
+        for (s = [-1, 1]) translate([s > 0 ? eb_x - 1.6 - 1.8 : -eb_x + 1.8, eb_y0 + 1.8, eb_z0 + 2.2]) cube([1.6, 66 - eb_y0 - 1.8, eb_ztop - eb_z0 - 2.2]);   // côtés (dans le rebord)
+        translate([-eb_x + 1.8, eb_y0 + 1.8, eb_z0 + 2.2]) cube([2*eb_x - 3.6, 1.6, eb_ztop - eb_z0 - 2.2]);   // arrière
+        for (h = esc_holes) translate([h[0], h[1], esc_z0 + esc_t + 0.2]) cylinder(d = 7, h = eb_ztop - esc_z0 - esc_t, $fn = 28);   // appuis sur les silentblocs
+    }
+    for (h = esc_holes) { translate([h[0], h[1], esc_z0]) cylinder(d = 3.4, h = 20, $fn = 16);
+        translate([h[0], h[1], eb_ztop + 0.8]) cylinder(d = 6.4, h = 2, $fn = 24); }                    // vis M3×18, tête noyée de 1,2 mm
+    for (i = [-2:2]) translate([i*8 - 1.5, esc_c[1] - 10, eb_ztop - 1]) cube([3, 20, 4]);             // fentes d'aération au-dessus des MOSFET
+    for (k = [0:1]) translate([-14, eb_y0 + 1, eb_z0 + 5 + k*4]) cube([28, 4, 2]);                     // fentes arrière : l'air entre derrière, sort devant
+} }
+// vis du boîtier (pièce factice pour le contrôle d'interférences) : 2 × M3×12 dans les inserts de la plaque arrière, 4 × M3×18 autotaraudeuses
+// (noyau Ø2,5 dans les avant-trous Ø2,6 des entretoises)
+module vis9_esc() {
+    for (s = [-1, 1]) translate([s*34, 0, 252]) rotate([-90, 0, 0]) { translate([0, 0, 68]) cylinder(d = 5.5, h = 3, $fn = 20); translate([0, 0, 71]) cylinder(d = 3, h = 12, $fn = 16); }
+    for (h = esc_holes) translate([h[0], h[1], 0]) { translate([0, 0, eb_ztop + 0.8]) cylinder(d = 5.5, h = 1.2, $fn = 20); translate([0, 0, eb_ztop + 2 - 18]) cylinder(d = 2.5, h = 18, $fn = 16); }
+}
 // capot du servo d'orientation : fixe, posé sur la plaque du coude, 2 vis M3 dans les piliers ; le palonnier alu reste au-dessus.
 // Ouvert côté colonne (la jupe du coude ferme l'avant).
 module capot9_pan() { translate([0, pan_y, 0]) difference() {
