@@ -199,7 +199,7 @@ details.etape .corps{padding:6px 16px 16px}
 
 /* ---------- console */
 .journal{background:#03060d;border:1px solid var(--trait);color:#bff5cf;border-radius:var(--r);padding:12px;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;
-  height:calc(100vh - 360px - env(safe-area-inset-bottom));min-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-word;margin:10px 0}
+  height:calc(100dvh - 410px - env(safe-area-inset-bottom) - env(safe-area-inset-top));min-height:200px;overflow:auto;white-space:pre-wrap;word-break:break-word;margin:10px 0}
 .journal .env{color:var(--balle-2);font-weight:700}
 .f-cmd{display:flex;gap:8px}
 .f-cmd input{flex:1;min-height:52px;font:600 16px ui-monospace,Menlo,monospace;padding:10px 12px;border-radius:12px;border:2px solid var(--trait);background:var(--nuit);color:var(--ink)}
