@@ -3,7 +3,7 @@ import os, trimesh, numpy as np, glob, math, json, itertools, sys
 from trimesh.transformations import rotation_matrix as R
 PAN={'fork','axle','servo','horn','clippan'}
 TILT={'esc','escsup','escvis','lever','frame','front','sleeve','gate','ringn','prox','hub','tyre','clamp','mplate','motor','cliptilt','nfc','nfcclip'}
-OKP={frozenset(p) for p in [('axle','sleeve'),('panring','column'),('elbow','column'),('panring','support'),('panring','belt'),('elbow','droptube'),('panring','droptube'),('clippan','fork'),('cliptilt','sleeve'),('axle','fork'),('servo','fork'),('servo','axle'),('clipfix','support'),('panring','clipfix'),('panring','hall'),('lever','axle'),('lever','fork'),('lever','servo'),('panmotor','fork')]}
+OKP={frozenset(p) for p in [('axle','sleeve'),('panring','column'),('elbow','column'),('panring','support'),('panring','belt'),('elbow','droptube'),('panring','droptube'),('clippan','fork'),('cliptilt','sleeve'),('axle','fork'),('servo','fork'),('servo','axle'),('clipfix','support'),('panring','clipfix'),('panring','hall'),('lever','axle'),('lever','fork'),('lever','servo'),('panmotor','fork'),('ptfe','fork')]}   # bande PTFE du patin : 0,5 mm sous l'arc d'appui de l'étrier, voulu (patin anti-basculement)
 out={}
 for ver,d,oz in (('v9','parts9',232),):
     M={f.split('/')[-1][:-4]:trimesh.load(f) for f in glob.glob(os.environ.get('PARTS',d)+'/*.stl') if not f.endswith('link_0.stl')}

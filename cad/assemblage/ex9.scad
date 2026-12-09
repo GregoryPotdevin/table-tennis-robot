@@ -2,7 +2,7 @@ include <../tete/systeme_v9.scad>
 which="x"; ai=0; a=angles[ai];
 if (which=="chute") goulotte9();
 if (which=="ir") ir5();
-if (which=="plate") translate([0,bowl_y,floor_z]) plateau();
+if (which=="plate") translate([0,bowl_y,plat9_z]) plateau();   // posé sur le palonnier du servo treuil
 if (which=="frame") en_tete() frame();
 if (which=="front") en_tete() front_plate();
 if (which=="sleeve") en_tete() manchon_v4();
@@ -15,11 +15,10 @@ if (which=="gate") en_tete() embout_vitesse();
 if (which=="ringn") en_tete() bague_neutre();
 if (which=="prox") en_tete() capteur_sortie();
 if (which=="base") caisse();
-if (which=="riser") cales7();
 if (which=="bowl") seau();
-if (which=="feedmotor") moteur_alim7();
+if (which=="feedmotor") moteur_alim9();   // vissé sous la planche
 if (which=="battery") batterie7();
-if (which=="cradle") tiroir7();
+if (which=="cradle") tiroir9();
 if (which=="tclamp") pinces7();
 if (which=="level") niveau7();
 // v0.9 : pas d'arrêt d'urgence (l'interrupteur coupe tout)
@@ -27,14 +26,13 @@ if (which=="level") niveau7();
 if (which=="crank") roue8(0);
 if (which=="liftmotor") translate([24, wh_c[0], wh_c[1]]) rotate([0,90,0]) cylinder(d = 25, h = 50);
 if (which=="top") dessus9();
-if (which=="cover") carter8();
 if (which=="fork") etrier9();
 if (which=="panmotor") servo_pan9();
 if (which=="servo") servo_tilt9();
 if (which=="horn") palonnier9();
 if (which=="escsup") support9_esc();     // ESC plaqué contre l'arrière de la tête (bascule avec elle)
 if (which=="escvis") vis9_esc();
-if (which=="covpan") capot9_pan();
+if (which=="ptfe") ptfe9();               // bande PTFE du patin anti-basculement (achat)
 if (which=="nfc") en_tete() lecteur_nfc();
 if (which=="nfcclip") en_tete() clips_nfc();
 if (which=="axle") axe9();

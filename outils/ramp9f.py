@@ -4,7 +4,7 @@ Balle libre sur l'axe des conduits ; jeu = distance de sa surface à toutes les 
 Usage : python3 ramp9f.py   (depuis outils/, après python3 export.py 9f)"""
 import glob, os, json, numpy as np, trimesh
 G_Y, G_Z0, PENTE, X0, X1 = -214, 128, 0.04, 54, 762     # = ex9f.scad (g_y = cy0 - cw - 62)
-CHF = [[0, G_Y + 40, 124], [0, -106, 106], [0, -55, 88]]   # au-delà : tronçon -55 -> pied identique à la v0.9 (couvert par interf9/ballpath9)
+CHF = [[0, G_Y + 40, 124], [0, -140, 117], [0, -48, 58]]   # au-delà : tronçon -48 -> pied identique à la v0.9 (couvert par interf9/ballpath9)
 M = {os.path.basename(f)[:-4]: trimesh.load(f) for f in glob.glob('parts9f/*.stl') if 'star' not in f}   # l'étoile tourne : contrôlée à part
 gz = lambda x: G_Z0 + PENTE * (abs(x) - X0)
 P = [[x, G_Y, gz(x)] for x in np.linspace(X1 - 25, X0, 200)]

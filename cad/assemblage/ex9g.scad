@@ -2,9 +2,9 @@
 //  VARIANTE d'étude « gouttière » (v0.9g, 3e version, centrée) : comme sur la photo d'un autre robot,
 //  la gouttière est plaquée contre le bout de la table, juste sous le plateau ; au centre, la jonction (agitateur) ;
 //  la balle tombe par un trou à l'ARRIÈRE de la poche dans la chambre du pied, placé juste derrière, sur l'axe de la table,
-//  sous le niveau de la table ; une REHAUSSE (tube imprimé, 185 mm de plus) remonte jusqu'au coude.
+//  sous le niveau de la table ; une REHAUSSE (tube imprimé, 153 mm de plus depuis le 9/12) remonte jusqu'au coude.
 //  - Tête, étrier, servos, capots, coude : ceux de la v0.9, inclus tels quels, AU MÊME ENDROIT (axe à z = 232, 24 cm au-dessus de la table).
-//  - Pied-colonne, roue à 4 bras, moteur, équerre : ceux de la v0.9, déplacés en bloc : 185 mm plus bas et tournés de 180°
+//  - Pied-colonne, roue à 4 bras, moteur, équerre : ceux de la v0.9, déplacés en bloc : 153 mm plus bas et tournés de 180°
 //    (une translation ne suffit pas : l'entrée de la chambre est côté -Y, la jonction est devant, côté +Y).
 //    La rehausse a une rainure à chaque bout (languette du pied d'un côté, du coude de l'autre).
 //  - Colonne et tête sur l'axe de la table (x = 0), colonne à 127 mm derrière le bord ; jonction à cheval sur le bord (3 cm sous le plateau).
@@ -31,7 +31,7 @@ if (which=="servo") servo_tilt9();
 if (which=="horn") palonnier9();
 if (which=="escsup") support9_esc();     // ESC plaqué contre l'arrière de la tête (bascule avec elle)
 if (which=="escvis") vis9_esc();
-if (which=="covpan") capot9_pan();
+if (which=="ptfe") ptfe9();
 if (which=="nfc") en_tete() lecteur_nfc();
 if (which=="nfcclip") en_tete() clips_nfc();
 if (which=="axle") axe9();
@@ -69,7 +69,7 @@ j_x = 0;                             // centre de la table : jonction, colonne e
 th = atan2(j_y, j_x);                // direction colonne -> jonction (90° : droit devant)
 ah = th - 180;                       // direction jonction -> colonne (-90°) : trou de chute à l'arrière de la poche
 r_p = th - 270;                      // rotation du pied (-180°) : son entrée (côté -Y) regarde la jonction, devant
-z_p = -185;                          // le pied descend de 185 mm (= longueur ajoutée par la rehausse)
+z_p = -153;                          // le pied descend de 153 mm (= longueur ajoutée par la rehausse ; 185 avant le 9/12 : la chambre du pied v0.9 est descendue de 32 mm)
 s_x0 = -135; s_x1 = 205; s_y0 = -110; s_y1 = y_e - 6;   // semelle
 bat9g_p = [48, -77, z_p + 3];
 elec9g_p = [48, -69, z_p + 33];
@@ -137,11 +137,11 @@ module etoile9g() { translate([j_x, j_y, j_f + 1]) difference() {               
     translate([0, 0, -1]) cylinder(d = 3.2, h = 20, $fn = 16);
 } }
 // goulotte : chute verticale sous le trou de la jonction, puis le tronçon d'entrée de la v0.9 (repère du pied)
-CHG = [[0, -57, j_f - 2 - z_p], [0, -57, 90], [0, -16, 80]];
+CHG = [[0, -57, j_f - 2 - z_p], [0, -57, 58], [0, -16, 48]];   // repère du pied (chambre à z 45) : même trajet dans le monde qu'avant le 9/12
 module goulotte9g() { difference() { en_pied() tube3(CHG, 50, 44);
     en_pied() { translate([0, 0, col_bot - 1]) cylinder(d = col_id, h = 100);
         translate([0, 0, -1]) cylinder(d = 58.6, h = 160);
-        translate([0, -57, 95]) cylinder(d = 44, h = 40); }
+        translate([0, -57, 63]) cylinder(d = 44, h = 40); }
     translate([j_x, j_y, j_f - 4.5]) cylinder(r = j_R + 3.5, h = 40);                       // bout à bout sous la jonction (collé)
 } }
 // coffret (PETG ou contreplaqué) sur la semelle, derrière la jonction : batterie à plat, plaque électronique au-dessus ;

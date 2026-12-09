@@ -171,8 +171,8 @@ def st8():
     out.append(dict(id="srvpan", n="Servo d'orientation : 6 V + signal ESP32 (G15)", c="s", r=1.4, P=[top(b["buck6"], .5), [-70, -60, 30], [-55, 20, 60], [-47, 38, 82], G, [-62, 30, 120], [-78, 12, 150]], fix="Rallonge servo dans le faisceau, puis collier sur le support."))
     return out
 # ---------------- v0.9 : coude fixe, étrier tournant autour de (0, 40), tête à z 232 ----------------
-G9 = [-45, 40, 95]
-A9 = [38, 58, 170]        # clip fixe : sur l'arrière du capot du servo d'orientation, côté droit
+G9 = [45, 40, 95]         # passe-fil de la planche : à droite depuis le 9/12 (il était en x -45)
+A9 = [38, 58, 170]        # clip fixe : derrière la paroi droite du coude (ex-capot du servo d'orientation)
 R9 = [34, 52, 190]        # clip tournant : sous la traverse de l'étrier, à côté du bras droit
 P19 = [44, 63, 207]       # clip sur le bras droit de l'étrier, sous l'axe
 sh40 = lambda p: [p[0], p[1], p[2] - 40]
@@ -192,21 +192,47 @@ MOD9_TILT += [
 ]
 MOD9_TILT.append(dict(id="nfc", n="Lecteur NFC PN532 (I2C : 3,3 V, masse, SDA G16, SCL G17)", c="s", r=1.3,
     P=[P29, [47, 77.5, 238], [46, 77, 254], [42, 69, 268], [34, 64, 284], [10, 64, 300], [-12, 66, 300], [-21, 72, 292], [-28, 77, 280], [-30, 86, 274], [-30, 100, 272], [-27, 112, 261.5], [-24, 140, 261], [-20, 152, 261], [-6, 156.5, 261.5]],
-    fix="4 fils soudés sur la carte (sans connecteur). Monte avec le faisceau, passe derrière l'ESC (au-dessus de la fiche du TCRT5000), contourne son bord gauche, entre dans le trou du haut de la plaque arrière, sous le support Hall, puis sous le moteur du haut jusqu'au bas de la carte. Interrupteurs de la carte : I2C (SW1 ON, SW2 OFF)."))
+    fix="4 fils soudés sur la carte (sans connecteur). Monte avec le faisceau, passe derrière l'ESC (au-dessus de la fiche du TCRT5000), contourne son bord gauche, entre dans le trou du haut de la plaque arrière, sous le support Hall, puis sous le moteur du haut jusqu'au bas de la carte. ATTENTION : ce dernier tronçon passe à ≈ 7 mm de la roue du haut (8 000 tr/min) : glisse les 4 fils dans une gaine thermo et plaque-les par 2 points de colle chaude (ou un collier adhésif) sous le moteur, puis vérifie à la main, roue arrêtée, qu'aucun fil ne peut l'atteindre. Interrupteurs de la carte : I2C (SW1 ON, SW2 OFF)."))
+# v0.9 du 9/12 : platine à DROITE, contre le tiroir (batterie, moteur de la roue, servo d'orientation et clip A9 sont à droite),
+# 60 mm de large (x 26..86 : entre la goulotte et le berceau), y -205..-60 ; cartes retournées bout pour bout : module PD, fusible
+# et Wago devant (près du port de la batterie et de l'interrupteur), pilotes et 6 V derrière (près du servo treuil).
+# Passe-fil de la planche à droite (x 45, y 40) ; interrupteur sur la paroi droite, devant l'ouverture du tiroir.
+def boards9(x0=26, y1=-60, z0=3, L=145, W=60):
+    out = {}
+    for k, (u0, u1, v0, v1, h) in LAY.items():
+        if k == "tmc": continue
+        out[k] = ((x0 + v0, y1 - u1, z0 + 3), (x0 + v1, y1 - u0, z0 + 3 + h))
+    out["eplate"] = ((x0, y1 - L, z0), (x0 + W, y1, z0 + 3))
+    out["switch"] = ((112, -50, 44), (120, -30, 56))
+    return out
+B9 = boards9()
 def st9():
-    b = B8; G = G9
-    out = [c for c in st8() if c["id"] not in ("harn", "srvpan", "irp2", "swau", "auw")]
-    # v0.9 : pas d'arrêt d'urgence, l'interrupteur coupe tout (fusible -> interrupteur -> Wago)
-    out.append(dict(id="sww", n="Interrupteur → Wago +15 V", c="p", r=1.8, P=[[-112, -160, 50], [-104, -168, 36], [-100, -175, 28], top(b["wago1"])], fix="2 embases sur la paroi gauche."))
-    out.append(dict(id="irp2", n="IR passage, côté droit (plus tard)", c="s", r=1.1, P=[[-44, -6, 110], [-40, 50, 116], [-14, 80, 116], [14, 80, 116], [40, 50, 116], [39, -4, 117]], fix="Contourne le pied par l'avant, sous la platine du servo, 2 colliers."))
-    out.append(dict(id="srvpan", n="Servo d'orientation : 6 V + signal ESP32 (G15)", c="s", r=1.4, P=[top(b["buck6"], .5), [-70, -60, 30], [-55, 20, 60], [-47, 38, 82], G, [-46, 60, 118], [-16, 64, 134], [12, 60, 140], [20, 53, 141]], fix="Rallonge servo dans le faisceau jusqu'au passe-fil, puis colliers sur la jupe du coude."))
-    out.append(dict(id="harn", n="Faisceau vers la tête (gaine tressée)", c="h", r=3.6, P=[top(b["esp"], .8, .5, 3), [-90, -60, 40], [-60, 20, 70], G, [-46, 63, 120], [-16, 68, 140], [18, 60, 150], A9], fix="15 V + masse, 6 V servo, 3 DShot, signal servo d'inclinaison, TCRT5000, lecteur NFC (SDA G16, SCL G17 ; 3,3 V partagé avec le TCRT5000). Passe-fil de la planche, 2 colliers sur la jupe du coude, clip sur l'arrière du capot du servo d'orientation."))
+    b = B9; G = G9; SW = [116, -40, 50]
+    H = [[45, -80, 30], [46, -20, 36], [46, 5, 60], [45, 25, 76], G]          # tronc commun : platine -> passe-fil, au-dessus du moteur de la roue
+    out = [
+     dict(id="usb", n="USB-C batterie → module PD (à débrancher pour sortir la batterie)", c="u", r=2.4, P=[[104, -62, 40], [97, -55, 34], [86, -57, 24], top(b["pd"], 1, .5, 0)], fix="Court : du port avant de la batterie au module PD, juste devant le tiroir. 1 embase au fond."),
+     dict(id="pdf", n="Module PD → fusible (15 V)", c="p", r=1.8, P=[top(b["pd"], 0, .5, 0), [76, -96, 22], top(b["fuse"], 1, .5, 0)], fix="Court, soudé."),
+     dict(id="fsw", n="Fusible → interrupteur", c="p", r=1.8, P=[top(b["fuse"], .9, .7), [84, -64, 30], [98, -54, 40], SW], fix="Embase sur la paroi droite."),
+     dict(id="sww", n="Interrupteur → Wago +15 V", c="p", r=1.8, P=[SW, [96, -48, 38], [62, -56, 30], top(b["wago1"], .8, .5, 4)], fix="Passe devant le module PD, 1 embase au fond."),
+     dict(id="gnd", n="Masse PD → Wago masse", c="n", r=1.8, P=[top(b["pd"], .2, .2, 0), [58, -92, 26], top(b["wago2"], .5, .5, 4)], fix="Sur la platine."),
+     dict(id="wdrv", n="Wago → DRV8871 de la roue + convertisseur 6 V (15 V)", c="p", r=1.4, P=[top(b["wago1"], .2, .5, 4), [44, -112, 28], [60, -146, 26], top(b["drv1"], .8, .5, 3), [86, -172, 22], top(b["buck6"], .8, .5, 3)], fix="Sur la platine."),
+     dict(id="wbk", n="Wago → convertisseur 5 V", c="p", r=1.4, P=[top(b["wago2"], .5, .8, 4), top(b["buck"], .5, .2)], fix="Sur la platine."),
+     dict(id="b5v", n="Convertisseur → ESP32 (5 V)", c="p", r=1.2, P=[top(b["buck"], .1, .5), top(b["esp"], .95, .5)], fix="Sur la platine."),
+     dict(id="edrv", n="ESP32 → DRV8871 de la roue (G8, G9)", c="s", r=1.2, P=[top(b["esp"], .3, .95, 2), top(b["drv1"], .5, .2, 3)], fix="Nappe Dupont."),
+     dict(id="mplt", n="Servo treuil du plateau : 6 V + signal ESP32 (G1)", c="s", r=1.4, P=[top(b["buck6"], .3, .2), [44, -190, 30], [20, -181, 58], [11.5, -178, 72]], fix="Rallonge servo courte : le servo est vissé sous la planche, juste à côté de la platine."),
+     dict(id="mpsh", n="DRV8871 → moteur de la roue à 4 bras", c="m", r=1.6, P=[top(b["drv1"], .8, .8), [84, -120, 28], [84, -60, 28], [80, 0, 36], [76, 32, 45]], fix="Longe le bord droit de la platine (2 embases au fond) jusqu'aux bornes du moteur."),
+     dict(id="irp", n="ESP32 → IR passage (×2, plus tard)", c="s", r=1.3, P=[top(b["esp"], .6, .3)] + H + [[44, 12, 112], [44, -6, 112], [39, -4, 117]], fix="Dans le faisceau jusqu'au passe-fil, puis collier sur le pied de colonne."),
+     dict(id="irp2", n="IR passage, côté gauche (plus tard)", c="s", r=1.1, P=[[44, -6, 112], [40, 50, 116], [14, 66, 116], [-14, 66, 116], [-40, 50, 116], [-44, -6, 112], [-39, -4, 117]], fix="Contourne le pied par l'avant, sous la plaque du servo, 2 colliers."),
+     dict(id="lvl", n="ESP32 → capteur de niveau (plus tard)", c="s", r=1.1, P=[top(b["esp"], .3, .5, 3)] + H + [[62, 30, 104], [110, 0, 104], [122, -90, 104], [122, -140, 110], [121, -150, 140]], fix="Par le passe-fil, puis colliers adhésifs sur la planche (côté droit) et le seau."),
+     dict(id="srvpan", n="Servo d'orientation : 6 V + signal ESP32 (G15)", c="s", r=1.4, P=[top(b["buck6"], .5), [55, -150, 30]] + H + [[46, 52, 125], [32, 57, 137], [20, 53, 141]], fix="Rallonge servo dans le faisceau jusqu'au passe-fil, puis 1 collier sur la plaque du coude."),
+     dict(id="harn", n="Faisceau vers la tête (gaine tressée)", c="h", r=3.6, P=[top(b["esp"], .85, .3, 3)] + H + [[45, 54, 135], [41, 60, 158], A9], fix="15 V + masse, 6 V servo, 3 DShot, signal servo d'inclinaison, TCRT5000, lecteur NFC (SDA G16, SCL G17 ; 3,3 V partagé avec le TCRT5000). Passe-fil de la planche (à droite), puis droit vers le clip derrière la paroi droite du coude."),
+    ]
     for c in out:                          # traversée verticale du passe-fil de la planche
         P = [list(p) for p in c["P"]]
         for i in range(len(P) - 1, -1, -1):
             if P[i] == G:
-                if i + 1 < len(P): P.insert(i + 1, [-45, 41, 110])
-                if i > 0: P.insert(i, [-45, 40, 80])
+                if i + 1 < len(P): P.insert(i + 1, [G[0], G[1] + 1, 110])
+                if i > 0: P.insert(i, [G[0], G[1], 80])
         c["P"] = P
     return out
 CABLES = {"v5": st5(), "v6": st6(), "v7": st7(), "v8": st8(), "v9": st9()}
@@ -233,7 +259,7 @@ def clips_for(cs, every):
     return out
 TYPES = ["eplate", "esp", "tmc", "drv1", "buck6", "buck", "wago1", "wago2", "pd", "fuse", "switch"]
 import os
-for ver, d, B in (("v5", "parts", B5), ("v6", "parts6", B6), ("v7", "parts7", B7), ("v8", "parts8", B8), ("v9", "parts9", B8)):
+for ver, d, B in (("v5", "parts", B5), ("v6", "parts6", B6), ("v7", "parts7", B7), ("v8", "parts8", B8), ("v9", "parts9", B9)):
     for f in glob.glob(d + "/elec_0.stl") + glob.glob(d + "/drv_1.stl"): os.remove(f)
     for k in TYPES:
         if k in B:

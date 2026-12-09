@@ -38,14 +38,13 @@ if (which=="tclamp") pinces7();
 if (which=="crank") roue8(0);
 if (which=="liftmotor") translate([24, wh_c[0], wh_c[1]]) rotate([0,90,0]) cylinder(d = 25, h = 50);
 if (which=="top") dessus9f();
-if (which=="cover") carter8();
 if (which=="fork") etrier9();
 if (which=="panmotor") servo_pan9();
 if (which=="servo") servo_tilt9();
 if (which=="horn") palonnier9();
 if (which=="escsup") support9_esc();     // ESC plaqué contre l'arrière de la tête (bascule avec elle)
 if (which=="escvis") vis9_esc();
-if (which=="covpan") capot9_pan();
+if (which=="ptfe") ptfe9();
 if (which=="nfc") en_tete() lecteur_nfc();
 if (which=="nfcclip") en_tete() clips_nfc();
 if (which=="axle") axe9();
@@ -61,7 +60,7 @@ if (which=="bracket") translate([20, 22, 0]) equerre9();
 cy0 = -140;                          // caisse raccourcie : intérieur 233 au lieu de 305 (arrière = bord de la table, y -152)
 g_y = cy0 - cw - 62; g_z0 = 128; g_pente = 0.04; g_x0 = 54; g_x1 = 762;   // axe de la gouttière (z à l'entrée de la jonction)
 j_r = 50; j_f = 103;                 // poche de la jonction : rayon intérieur, dessus du fond
-CHF = [[0, g_y + 40, 124], [0, -106, 106], [0, -55, 88], [0, -16, 80]];      // goulotte : de la jonction à l'entrée du pied (fin identique)
+CHF = [[0, g_y + 40, 124], [0, -140, 117], [0, -48, 58], [0, -16, 48]];      // goulotte : de la jonction à l'entrée du pied (fin identique à la v0.9 : chambre à z 45 depuis le 9/12)
 function gz(x) = g_z0 + g_pente * (abs(x) - g_x0);
 module goulotte9f() { difference() { tube3(CHF, 50, 44);
     translate([0, 0, col_bot - 1]) cylinder(d = col_id, h = 100);
@@ -102,8 +101,7 @@ module dessus9f() { translate([0, 0, ch]) difference() {
     translate([0, 0, -1]) cylinder(d = 62, h = top_t + 2);
     hull() { translate([0, -30, -1]) cylinder(d = 54, h = top_t + 2); translate([0, cy0 - cw - 30, -1]) cylinder(d = 54, h = top_t + 2); }
     translate([-45, 40, -1]) cylinder(d = 16, h = top_t + 2);
-    translate([-5.5, 26, -1]) cube([11, 44, top_t + 2]);
-} }
+} }                                                       // (9/12 : plus de fente pour la roue, elle passe sous la planche)
 // caisse : comme la v0.7 mais plus courte ; tiroir batterie (à plat, 139 selon x) par la paroi +X
 bat9_p = [cx - 3 - 139, cy0 + 7, 3];
 module caisse9f() { difference() {

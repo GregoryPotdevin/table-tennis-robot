@@ -2,31 +2,32 @@ ROBOT PING-PONG v0.9 « CARDAN » – pièces à imprimer EN PLUS de la tête (t
 Toutes les pièces sont déjà posées dans le bon sens. PETG, couche 0,20 mm. Durées estimées (Bambu Studio donnera le chiffre exact).
 
  pièce              qté  réglages                                       supports            durée
- pied_colonne        1   4 parois, 30 % gyroïde                         non (ponts courts)  ≈ 4 h 25
- coude_support       1   4 parois, 30 %                                  OUI, arborescents   ≈ 3 h 05
-                         (jupe en bas ; supports seulement sous le coude et la plaque, pas dans le canal de la balle)
- etrier              1   4 parois, 40 %                                  quelques-uns        ≈ 1 h 40
+ pied_colonne        1   4 parois, 30 % gyroïde                         non (ponts courts)  ≈ 4 h 05
+ coude_support       1   4 parois, 30 %                                  OUI, arborescents   ≈ 3 h 20
+                         (jupe en bas ; supports seulement sous le coude et la plaque, pas dans le canal de la balle ;
+                          les parois du servo d'orientation et le patin n'en demandent pas)
+ etrier              1   4 parois, 40 %                                  quelques-uns        ≈ 2 h 05
  roue_4bras          1   4 parois, 60 %  (axe JGA25 Ø4 à méplat)         non                 ≈ 25 min
- equerre_moteur      1   4 parois, 40 %                                  non                 ≈ 40 min
+ equerre_moteur      1   4 parois, 40 %  (tenon emboîté sous le pied)    non                 ≈ 35 min
  levier              1   100 %                                           non                 ≈ 5 min
- capot_roue          1   3 parois, 20 %                                  non                 ≈ 10 min
  support_esc         1   4 parois, 40 %  (à plat sur sa face avant)      sous les 2 pattes   ≈ 20 min
- capot_servo_pan     1   3 parois, 15 %  (dessus sur le plateau)         non                 ≈ 30 min
- goulotte            1   3 parois, 20 %                                  OUI, arborescents   ≈ 2 h 40
- tiroir_batterie     1   3 parois, 20 %                                  peu                 ≈ 2 h 40
- Total ≈ 16 h 30.
+ goulotte            1   3 parois, 20 %                                  OUI, arborescents   ≈ 2 h 00
+ tiroir_batterie     1   3 parois, 20 %  (façade 3 mm + rebord)          peu                 ≈ 2 h 15
+ Total ≈ 15 h (9 pièces).
 
 À PRÉVOIR (en plus de la liste v0.7)
  - 2e servo DS3218 (orientation) ; le 1er sert à l'inclinaison
  - 2 rotules M3 + tige filetée M3 de 22 mm (biellette)
  - 1 vis sans tête M3 (bloque le pivot droit dans l'oreille du manchon)
- - vis M3 : 2 (coude sur colonne), 4 (palonnier sur étrier), 4 (servo d'inclinaison), 4 (servo d'orientation), 1 (serrage du levier), 2 (capot du servo d'orientation)
+ - vis M3 : 2 (coude sur colonne), 4 (palonnier sur étrier), 4 (servo d'inclinaison), 4 (servo d'orientation), 1 (serrage du levier)
  - support de l'ESC : 4 vis M3×16 tête fraisée + 4 écrous M3 nylstop (ESC sur ses silentblocs) ; 2 vis M3×12
    à la place des 2 vis HAUTES de la bride du manchon (M3×8) : les pattes du support se serrent entre la tête de vis et la bride
  - 3 vis à bois 4×20 tête fraisée (pattes du pied-colonne dans le fond de la caisse)
- - 2 vis à bois 3×12 (capot de la roue sur la planche)
+ - 4 vis à bois 3×10 (servo treuil vissé SOUS la planche)
+ - 1 patin glisseur PTFE autocollant (2 mm) : y découper une bande de 5 × 16 mm (patin anti-basculement du coude)
  - 2 tiges Ø8 (ou vis épaulées M8) pour les pivots de la tête, graissées dans les paliers de l'étrier
- - PLUS BESOIN : roulement 61810, NEMA17, TMC2209, courroie, capteur Hall, tube PVC, couronne
+ - PLUS BESOIN : roulement 61810, NEMA17, TMC2209, courroie, capteur Hall, tube PVC, couronne,
+   capot de la roue, capot du servo d'orientation, cales sous le seau, servo à support en U
 
 ESC PLAQUÉ CONTRE L'ARRIÈRE DE LA TÊTE (8/12) : plus de capot ni de tablette d'ESC sur l'étrier, plus de boîtier sur pied
  - L'ESC est DEBOUT contre la plaque arrière du cadre (3 mm d'air), dans le lobe du haut, juste au-dessus de la bride du
@@ -54,3 +55,16 @@ CORRECTIONS DU 7/12 (vérification de toutes les pièces deux à deux dans l'ass
  - capot : 2 oreilles vissées
  - manchon (tete_impression.zip) : 3 mm plus court qu'avant (touchait le coude en v0.9) et capteur TCRT décalé de 4 mm
  - caisse : la découpe du tiroir descend jusqu'au fond
+
+SOCLE ALLÉGÉ DU 9/12 (2 pièces en moins, ≈ 165 cm³ et ≈ 1 h 55 d'impression en moins) :
+ - chambre du pied + roue à 4 bras descendues de 32 mm : la roue tourne SOUS la planche -> plus de fente ni de capot de roue
+ - seau posé directement sur la planche (plus de cales), avancé de 25 mm : planche 264 × 380 (dépasse de 5 cm à l'arrière)
+ - goulotte plus courte (≈ 22°), entièrement dans la caisse ; servo treuil vissé SOUS la planche (pattes contre le dessous)
+ - équerre du moteur : 57 mm de haut, tenon emboîté dans le logement sous le pied (plus de vis à bois, roue toujours en face de la fente)
+ - capot du servo d'orientation intégré au coude : 3 parois montent de la plaque (dessus ouvert, clip du faisceau conservé)
+ - patin anti-basculement : petit arc du coude juste derrière le palonnier, garni d'une bande PTFE de 2 mm, 0,5 mm sous un arc d'appui
+   ajouté à l'étrier (aucun contact sur ±20° ; il ne porte que si la tête bascule). Pas de pastille Ø16 : devant l'axe,
+   la bande libre entre le palonnier et le bas de la tête (inclinaison -15°) ne fait que 6 mm
+ - tiroir batterie : façade de 3 mm + rebord de centrage (au lieu d'un bouchon plein de 15 mm)
+ - platine électronique à droite contre le tiroir, passe-fil à droite, interrupteur sur la paroi droite : ≈ 54 cm de câble en moins
+ - câble du lecteur NFC : à ≈ 7 mm de la roue du haut -> gaine + 2 points de colle sous le moteur, vérifier à la main
