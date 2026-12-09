@@ -10,7 +10,7 @@ try:   # libigl (pip install libigl) : distance signée exacte par arbre AABB en
     import igl
     def sdist(m,q):   # jeu signé point -> pièce (négatif = pénétration), même convention que -trimesh signed_distance
         # signe par pseudo-normales (exact sur un maillage fermé, O(log n)) ; nombre d'enroulement si le maillage est ouvert
-        st=igl.SIGNED_DISTANCE_TYPE_PSEUDONORMAL if m.is_watertight else igl.SIGNED_DISTANCE_TYPE_WINDING_NUMBER
+        st=igl.SIGNED_DISTANCE_TYPE_FAST_WINDING_NUMBER   # robuste (les pseudo-normales se trompaient de signe sur des maillages CGAL 2021 : fausse collision de -7,8 mm en CI)
         return igl.signed_distance(q,m.vertices.astype(np.float64),m.faces.astype(np.int64),sign_type=st)[0]
 except ImportError:
     def sdist(m,q):   # par paquets de 2000 points : trimesh alloue beaucoup de mémoire par point
