@@ -37,13 +37,14 @@ yb = bear_z + 35;                 // dessous de l'étrier = 223
 // ---------- inclinaison (9/12) : servo embarqué sur la tête, en prise directe ----------
 // Avant le 9/12 : servo sur un berceau de 3 mm en porte-à-faux à droite de l'étrier (x 50..88, 22 mm derrière l'axe)
 // + parallélogramme palonnier/biellette/levier. Maintenant le servo (DS3218, 20 kg) est coaxial à l'axe (y 62, z 232) :
-// corps x 44..82, y 52..72, z 222..262 (sortie à 10 mm du bas), collé contre le dos de la tête ; il bascule avec elle.
+// corps x 44..82, y 52..72, z 202..242 (sortie à 10 mm du HAUT, corps vers le bas : retourné le 9/12 au soir), collé contre le dos de la tête ; il bascule avec elle.
 // Il est tenu par le berceau du manchon (même pièce que l'oreille gauche : coaxialité garantie), pattes vissées sur 2 bossages.
 // Sa sortie EST le pivot droit : le palonnier alu disque Ø20 (25 dents) est vissé par 4 vis M3 sur le disque du bras droit
 // de l'étrier. Couple nécessaire ≈ 4 kg·cm (tête ≈ 0,55 kg, centre de gravité 56 mm devant l'axe) : marge ×5.
 srv_x0 = 44; srv_x1 = 82;        // corps du servo (face du palonnier côté -x)
 srv_tab = 69;                    // pattes (2,5 mm), à 25 mm de la face du palonnier
-srv_vz = [out_z - 13.5, out_z + 33.5];   // vis des pattes (une par patte, dans les bossages du berceau)
+// 9/12 (soir) : servo RETOURNÉ, sortie en haut, corps vers le bas (z 202..242) : il se cache derrière le bas de la tête
+srv_vz = [out_z + 13.5, out_z - 33.5];   // vis des pattes (une par patte, dans les bossages du berceau)
 srv_tete = true;                 // voir systeme_v4 (manchon_v4)
 module etrier9() { difference() { etrier9_plein();
     translate([-43, out_y, out_z]) rotate([0,90,0]) cylinder(d = 8.3, h = 20, center = true, $fn = 40);   // palier gauche : l'axe Ø8 y tourne (jeu 0,3)
@@ -60,8 +61,8 @@ module etrier9_plein() {
     hull() { translate([34, pan_y - 2, yb]) cube([6, 10, 6]); translate([34, out_y, out_z]) rotate([0,90,0]) cylinder(d = 20, h = 6); }   // bras droit : x 34..40, disque Ø20 sous le palonnier
 }
 module servo_tilt9() difference() {   // repère monde, tête à 0° (il bascule avec la tête)
-    union() { translate([srv_x0, out_y - 10, out_z - 10]) cube([srv_x1 - srv_x0, 20, 40]);   // corps
-              translate([srv_tab, out_y - 10, out_z - 17]) cube([2.5, 20, 54]); }          // pattes
+    union() { translate([srv_x0, out_y - 10, out_z - 30]) cube([srv_x1 - srv_x0, 20, 40]);   // corps
+              translate([srv_tab, out_y - 10, out_z - 37]) cube([2.5, 20, 54]); }          // pattes
     for (z = srv_vz) translate([srv_tab - 1, out_y, z]) rotate([0,90,0]) cylinder(d = 3.5, h = 5, $fn = 16);
 }
 module palonnier9() difference() {    // palonnier alu disque Ø20, 25 dents (achat) : vissé sur le bras droit de l'étrier
@@ -71,16 +72,16 @@ module palonnier9() difference() {    // palonnier alu disque Ø20, 25 dents (ac
 }
 module axe9() translate([-40, out_y, out_z]) rotate([0,90,0]) cylinder(d = 8, h = 18, center = true);   // pivot gauche seul
 // berceau du servo, partie du manchon (repère tête : y_tête = y - 124, z_tête = z - 232). Plaque plaquée contre la
-// plaque arrière, qui prolonge la bride vers la droite (x 41..82, z -18..38 ; 5 mm d'épaisseur, 6,5 derrière le servo), + 2 bossages au-dessus et au-dessous du corps.
+// plaque arrière, qui prolonge la bride vers la droite (x 41..82, z -38..18 ; 5 mm d'épaisseur, 6,5 derrière le servo), + 2 bossages au-dessus et au-dessous du corps.
 // Une goulotte (16 × 5,5) dans la plaque laisse monter les 3 phases du moteur bas droit depuis leur trou Ø16 (x 55,3, z 2,7).
 module berceau9() {
-    translate([41, -49, -18]) cube([srv_x1 - 41, 5, 56]);                                    // prolonge la bride (même épaisseur)
-    translate([srv_x0, -50.5, -18]) cube([srv_x1 - srv_x0, 6.5, 56]);                        // 1,5 mm de plus derrière le servo (le palonnier passe à 2 mm)
-    for (z = [-18, 30]) translate([srv_tab + 2.5, -72, z]) cube([7, 28, 8]);
+    translate([41, -49, -38]) cube([srv_x1 - 41, 5, 56]);                                    // prolonge la bride (même épaisseur)
+    translate([srv_x0, -50.5, -38]) cube([srv_x1 - srv_x0, 6.5, 56]);                        // 1,5 mm de plus derrière le servo (le palonnier passe à 2 mm)
+    for (z = [-38, 10]) translate([srv_tab + 2.5, -72, z]) cube([7, 28, 8]);
 }
 module berceau9_vide() {
-    translate([srv_x0 - 0.3, out_y - 10.3 - head_y, -10.3]) cube([srv_x1 - srv_x0 + 0.6, 20.6, 40.6]);
-    translate([srv_tab - 0.2, out_y - 10.3 - head_y, -17.3]) cube([2.9, 20.6, 54.6]);
+    translate([srv_x0 - 0.3, out_y - 10.3 - head_y, -30.3]) cube([srv_x1 - srv_x0 + 0.6, 20.6, 40.6]);
+    translate([srv_tab - 0.2, out_y - 10.3 - head_y, -37.3]) cube([2.9, 20.6, 54.6]);
     for (z = srv_vz) translate([srv_tab + 2, out_y - head_y, z - out_z]) rotate([0,90,0]) cylinder(d = 2.6, h = 10, $fn = 16);   // M3 autotaraudeuses
     translate([55.27 - 8, -49.5, 2.73 - 8]) cube([16, 5.6, 50]);                                 // goulotte des phases du moteur bas droit
 }
