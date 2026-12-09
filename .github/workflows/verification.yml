@@ -30,7 +30,12 @@ jobs:
       - name: Outils
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q openscad
-          openscad --version
+          # OpenSCAD récent (moteur Manifold, exports ~20x plus rapides) : utilisé par outils/oscad.py s'il est présent
+          (cd /tmp && curl -sfL -o osc.AppImage "https://files.openscad.org/snapshots/OpenSCAD-2026.12.08-x86_64.AppImage" \
+            && chmod +x osc.AppImage && ./osc.AppImage --appimage-extract >/dev/null \
+            && sudo mv squashfs-root /opt/openscad-nightly \
+            && sudo ln -sf /opt/openscad-nightly/AppRun /usr/local/bin/openscad-nightly) || echo "OpenSCAD récent indisponible : 2021.01"
+          openscad --version; openscad-nightly --version || true
           pip install -q trimesh manifold3d numpy scipy rtree shapely networkx libigl
           cd outils && npm install --no-save --silent playwright && npx playwright install --with-deps chromium
       - name: Contrôles
