@@ -30,6 +30,10 @@ La même tête, le même étrier et le même coude, au même endroit, mais le ro
 |---|---|---|
 | ![tête](docs/img/tete.jpg) | ![roue](docs/img/roue.jpg) | ![étrier](docs/img/v9-etrier.jpg) |
 
+## Programme (firmware)
+
+Le programme de l'ESP32-S3 est dans [`firmware/`](firmware/) (PlatformIO, Arduino) : DShot vers l'ESC, visée, alimentation en balles, exercices de `programmes/exercices.json` lancés par les pastilles NFC des faces déco, console série. Câblage, flashage et réglages du premier essai : [`firmware/README.md`](firmware/README.md).
+
 ## Contenu du dépôt
 
 | Dossier | Contenu |
@@ -40,6 +44,7 @@ La même tête, le même étrier et le même coude, au même endroit, mais le ro
 | `cad/` | sources OpenSCAD paramétriques : `tete/` (tête et assemblages v0.4 à v0.9), `roues/`, `assemblage/` (exports par pièce) |
 | `outils/` | scripts Python d'export et de **vérification** (voir plus bas) et le générateur de la page 3D |
 | `site/` | la page 3D publiée sur GitHub Pages |
+| `firmware/` | programme de l'ESP32-S3 (voir `firmware/README.md`) |
 | `notice/` | la notice de montage, identique à l'artefact claude.ai ; `outils/notice_statique.py` en fait la version GitHub Pages (`site/notice/`, STL servis depuis `stl/`, progression gardée dans le navigateur) |
 | `docs/img/` | captures et rendus |
 
