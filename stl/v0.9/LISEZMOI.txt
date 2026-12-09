@@ -10,7 +10,7 @@ Toutes les pièces sont déjà posées dans le bon sens. PETG, couche 0,20 mm. D
  roue_4bras          1   4 parois, 60 %  (axe JGA25 Ø4 à méplat)         non                 ≈ 25 min
  equerre_moteur      1   4 parois, 40 %  (tenon emboîté sous le pied)    non                 ≈ 35 min
  support_esc         1   4 parois, 40 %  (à plat sur sa face avant)      sous les 2 pattes   ≈ 20 min
- goulotte            1   3 parois, 20 %                                  OUI, arborescents   ≈ 2 h 00
+ goulotte            1   3 parois, 20 %  (coudes remontés le 10/12)      OUI, arborescents   ≈ 2 h 00
  tiroir_batterie     1   3 parois, 20 %  (façade 3 mm + rebord)          peu                 ≈ 2 h 15
  Total ≈ 15 h (8 pièces). + le manchon de la tête (tete_impression.zip), qui porte depuis le 9/12 le servo d'inclinaison.
 
@@ -24,9 +24,24 @@ Toutes les pièces sont déjà posées dans le bon sens. PETG, couche 0,20 mm. D
  - 3 vis à bois 4×20 tête fraisée (pattes du pied-colonne dans le fond de la caisse)
  - 4 vis à bois 3×10 (servo treuil vissé SOUS la planche)
  - 1 patin glisseur PTFE autocollant (2 mm) : y découper une bande de 5 × 16 mm (patin anti-basculement du coude)
- - 1 tige Ø8 × 18 (ou vis épaulée M8) pour le pivot gauche de la tête, graissée dans le palier de l'étrier
+ - 1 tige Ø8 × 18 (ou vis épaulée M8) pour le pivot gauche de la tête, graissée, bloquée dans le palier de l'étrier
+   par 1 vis sans tête M3×5 bout plat (trou Ø2,5 par le dessus du palier, à tarauder M3)
  - PLUS BESOIN : roulement 61810, NEMA17, TMC2209, courroie, capteur Hall, tube PVC, couronne,
    capot de la roue, capot du servo d'orientation, cales sous le seau, servo à support en U
+
+CORRECTIONS DU 10/12
+ - goulotte : coudes remontés (haut z 77 -> 96, bas 58 -> 66 ; pentes 42° et 29°), arasée sous le fond du seau.
+   File pleine au repos, la balle du trou avait son centre à z 110-112, SOUS le haut de la paroi des alvéoles (117,5) :
+   le plateau la poussait vers le bas et la coinçait. Maintenant 120,2 (balle Ø40) / 122,0 (Ø40,5) dans le pire cas
+   (file posée au plus bas, outils/file_balles.py) : la paroi la prend 2,7 à 4,5 mm sous son équateur, la soulève
+   et la renvoie dans le seau. + chanfrein de 2 mm × 45° sur le bord du trou Ø44 du seau, côté dessus.
+   Planche : fente du départ de la goulotte prolongée (centres des 2 arcs Ø54 à 81 et 62 mm derrière l'axe du pied).
+   Sur le flanc droit de la goulotte : patin + fenêtre + trou Ø2,6 pour un TCRT5000 « goulotte pleine » (OPTION, G10).
+ - etrier : 1 trou Ø2,5 par le dessus du palier gauche (vis sans tête M3×5 qui bloque le pivot). Rien d'autre ne change
+   (bras droit et fixation du servo d'inclinaison : en attente de tes mesures). Étrier déjà imprimé : percer Ø2,5, tarauder M3.
+ - tête (tete_impression.zip) : plaque_avant (1 trou fraisé M3 + 1 trou borgne Ø3,4 au dos pour le support du capteur
+   de tir) et nouveau support_capteur_tir (2e TCRT5000, dans la tête juste devant les roues, créneau haut gauche).
+ -> à réimprimer : goulotte, plaque_avant ; à imprimer : support_capteur_tir ; étrier : percer à la main ou réimprimer.
 
 ESC PLAQUÉ CONTRE L'ARRIÈRE DE LA TÊTE (8/12) : plus de capot ni de tablette d'ESC sur l'étrier, plus de boîtier sur pied
  - L'ESC est DEBOUT contre la plaque arrière du cadre (3 mm d'air), CENTRÉ dans le lobe du haut, posé juste au-dessus de la

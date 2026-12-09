@@ -1,6 +1,7 @@
 include <../tete/systeme_v9.scad>
 which="x"; ai=0; a=angles[ai];
 if (which=="chute") goulotte9();
+if (which=="feedprox") capteur_goulotte9();   // OPTION : capteur « goulotte pleine »
 if (which=="ir") ir5();
 if (which=="plate") translate([0,bowl_y,plat9_z]) plateau();   // posé sur le palonnier du servo treuil
 if (which=="frame") en_tete() frame();
@@ -14,8 +15,10 @@ if (which=="motor") en_tete() wheel_frame(a) translate([adj,0,0]) { translate([0
 if (which=="gate") en_tete() embout_vitesse();
 if (which=="ringn") en_tete() bague_neutre();
 if (which=="prox") en_tete() capteur_sortie();
+if (which=="proxtir") en_tete() tcrt_tir();       // capteur de tir (10/12) : créneau haut gauche, juste devant les roues
+if (which=="suptir") en_tete() support_tir();
 if (which=="base") caisse();
-if (which=="bowl") seau();
+if (which=="bowl") seau9();
 if (which=="feedmotor") moteur_alim9();   // vissé sous la planche
 if (which=="battery") batterie7();
 if (which=="cradle") tiroir9();
@@ -38,6 +41,7 @@ if (which=="ptfe") ptfe9();               // bande PTFE du patin anti-basculemen
 if (which=="nfc") en_tete() lecteur_nfc();
 if (which=="nfcclip") en_tete() clips_nfc();
 if (which=="axle") axe9();
+if (which=="axlevis") vis9_pivot();   // vis sans tête M3×5 du pivot gauche (10/12)
 if (which=="esc") esc9();
 
 if (which=="foot") pied9();

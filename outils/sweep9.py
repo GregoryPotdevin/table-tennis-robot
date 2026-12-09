@@ -1,8 +1,8 @@
 """Balayage fin orientation × inclinaison : collisions + jeu minimal entre groupes, v0.5 et v0.6."""
 import os, trimesh, numpy as np, glob, math, json, itertools, sys, multiprocessing as mp
 from trimesh.transformations import rotation_matrix as R
-PAN={'fork','axle','horn','hornvis','clippan'}   # 9/12 : le servo d'inclinaison bascule avec la tête
-TILT={'servo','srvvis','esc','escsup','escvis','frame','front','sleeve','gate','ringn','prox','hub','tyre','clamp','mplate','motor','cliptilt','nfc','nfcclip'}
+PAN={'fork','axle','axlevis','horn','hornvis','clippan'}   # 9/12 : le servo d'inclinaison bascule avec la tête
+TILT={'servo','srvvis','esc','escsup','escvis','frame','front','sleeve','gate','ringn','prox','hub','tyre','clamp','mplate','motor','cliptilt','nfc','nfcclip','proxtir','suptir'}   # 10/12 : capteur de tir et son support
 OKP={frozenset(p) for p in [('axle','sleeve'),('panring','column'),('elbow','column'),('panring','support'),('panring','belt'),('elbow','droptube'),('panring','droptube'),('clippan','fork'),('cliptilt','sleeve'),('axle','fork'),('servo','horn'),('clipfix','support'),('panring','clipfix'),('panring','hall'),('panmotor','fork'),('ptfe','fork')]}   # bande PTFE du patin : 0,5 mm sous l'arc d'appui de l'étrier, voulu (patin anti-basculement)
 out={}
 _F={}

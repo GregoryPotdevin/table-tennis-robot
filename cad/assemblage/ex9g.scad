@@ -25,6 +25,8 @@ if (which=="motor") en_tete() wheel_frame(a) translate([adj,0,0]) { translate([0
 if (which=="gate") en_tete() embout_vitesse();
 if (which=="ringn") en_tete() bague_neutre();
 if (which=="prox") en_tete() capteur_sortie();
+if (which=="proxtir") en_tete() tcrt_tir();       // capteur de tir (10/12)
+if (which=="suptir") en_tete() support_tir();
 if (which=="fork") etrier9();
 if (which=="panmotor") servo_pan9();
 if (which=="servo") servo_tilt9();
@@ -37,6 +39,7 @@ if (which=="ptfe") ptfe9();
 if (which=="nfc") en_tete() lecteur_nfc();
 if (which=="nfcclip") en_tete() clips_nfc();
 if (which=="axle") axe9();
+if (which=="axlevis") vis9_pivot();
 if (which=="esc") esc9();
 // ---- pied v0.9, déplacé en bloc (plus bas et tourné) ----
 if (which=="foot") en_pied() pied9();

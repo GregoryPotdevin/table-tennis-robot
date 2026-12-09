@@ -1,7 +1,7 @@
 TÊTE – fichiers à imprimer (mis à jour pour ton adaptateur : face crantée à 12,5 mm du moteur)
 Pièces déjà orientées à plat.
  - cadre x1          : PETG ou ASA, 4 parois, 30 %, 0,2 mm (≈ 5h30)
- - plaque_avant x1   : PETG, à plat
+ - plaque_avant x1   : PETG, à plat (10/12 : + 1 trou fraisé M3 et 1 trou borgne Ø3,4 au dos pour le support du capteur de tir)
  - manchon x1        : PETG, 4 parois, bride à plat sur le plateau, sans supports (oreille gauche du pivot Ø8, poche de la bague,
                        fenêtre + patin pour ton TCRT5000, au bout du manchon depuis le 9/12 (il passe derrière l'ESC) :
                        trou Ø2,6 à tarauder M3 ou vis autotaraudeuse ; dessus du tube arasé derrière la bride (bas de l'ESC) ;
@@ -13,4 +13,7 @@ Pièces déjà orientées à plat.
  - bague_neutre x1   : PETG, à plat (va dans la poche du manchon)
  - clip_nfc x2       : PETG, tel quel (dos sur le plateau). Tiennent le lecteur NFC PN532 derrière la plaque avant,
                       4 vis M3x8 tête fraisée par l'avant (à fleur, cachées sous la déco)
+ - support_capteur_tir x1 : PETG, 4 parois, 40 %, à plat sur le dos de la semelle, sans supports (10/12). Tient le 2e TCRT5000
+                      (capteur de tir) derrière la plaque avant : carte vissée dessous (M3×8 autotaraudeuse), 1 vis M3×12 fraisée
+                      par l'avant + 1 pion Ø3 dans le trou borgne. Câble 3 fils par le trou Ø16 des phases du moteur du haut.
 Test rapide d'assemblage possible en PLA brouillon (0,28 mm, 2 parois, 10 %).

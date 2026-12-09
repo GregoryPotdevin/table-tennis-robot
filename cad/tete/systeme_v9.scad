@@ -1,7 +1,7 @@
 // =====================================================================
 //  v0.9 « cardan » = v0.8 (caisse, seau, plateau, roue à 4 bras) mais la colonne et le coude sont FIXES.
 //  Seule la tête bouge, sur un petit étrier :
-//   - orientation : l'étrier pivote autour d'un axe vertical qui passe par la SORTIE DU COUDE (y = 46),
+//   - orientation : l'étrier pivote autour d'un axe vertical qui passe juste devant la sortie du coude (y = 40),
 //     porté directement par le servo d'orientation (vissé en dessous, sur le support de colonne) ;
 //   - inclinaison (9/12) : le servo est EMBARQUÉ sur la tête, coaxial à l'axe d'inclinaison, dans un berceau qui prolonge
 //     la bride du manchon ; sa sortie est le pivot droit (palonnier alu disque vissé sur le bras droit de l'étrier).
@@ -9,7 +9,7 @@
 //  Plus de couronne, de roulement, de pignon, de fourche tournante. Course ±20° (±16° suffisent pour la largeur de table).
 // =====================================================================
 include <systeme_v8.scad>
-pan_y = 40;                       // axe d'orientation (vertical) : x = 0, y = 46
+pan_y = 40;                       // axe d'orientation (vertical) : x = 0, y = 40
 module coude9() { difference() {
     union() {
         intersection() { coude_brut(); translate([-100, -100, col_top - 8]) cube([200, pan_y - 2 + 100, 200]); }
@@ -33,7 +33,7 @@ module servo_pan9() { translate([0, pan_y, 0]) {
     translate([0,0,bear_z + 26]) cylinder(d = 6, h = 8);
     translate([0,0,bear_z + 32]) cylinder(d = 24, h = 3);                                  // palonnier alu
 } }
-yb = bear_z + 35;                 // dessous de l'étrier = 223
+yb = bear_z + 35;                 // dessous de l'étrier = 183 (bear_z vaut 148)
 // ---------- inclinaison (9/12) : servo embarqué sur la tête, en prise directe ----------
 // Avant le 9/12 : servo sur un berceau de 3 mm en porte-à-faux à droite de l'étrier (x 50..88, 22 mm derrière l'axe)
 // + parallélogramme palonnier/biellette/levier. Maintenant le servo (DS3218, 20 kg) est coaxial à l'axe (y 62, z 232) :
@@ -50,6 +50,7 @@ module etrier9() { difference() { etrier9_plein();
     translate([-43, out_y, out_z]) rotate([0,90,0]) cylinder(d = 8.3, h = 20, center = true, $fn = 40);   // palier gauche : l'axe Ø8 y tourne (jeu 0,3)
     for (a = [45:90:315]) translate([30, out_y + 7*cos(a), out_z + 7*sin(a)]) rotate([0,90,0]) cylinder(d = 3.2, h = 20, $fn = 16);   // 4 vis du palonnier alu
     translate([30, out_y, out_z]) rotate([0,90,0]) cylinder(d = 6, h = 20, $fn = 24);                       // accès à la vis centrale du palonnier
+    translate([-43, out_y, out_z + 3]) cylinder(d = 2.5, h = 10, $fn = 16);                                 // 10/12 : vis sans tête M3×5 qui retient le pivot gauche (tarauder M3)
 } }
 module etrier9_plein() {
     difference() { translate([-48, pan_y - 8, yb]) cube([90, 16, 6]);                    // traverse basse (sur le palonnier du servo d'orientation)
@@ -128,7 +129,32 @@ module coude9b() { difference() {
 } }
 
 // pièces d'impression supplémentaires
-module goulotte9() { difference() { goulotte5(); translate([0, 0, -1]) cylinder(d = 58.6, h = 160); } }
+// Goulotte (10/12) : coude haut remonté (z 77 -> 96) et coude bas (58 -> 66), arasée sous le fond du seau (z 99,5).
+// But : file pleine au repos, la balle du trou dépasse assez dans le seau pour que la paroi d'une alvéole (z 109,5..117,5)
+// la prenne SOUS son équateur : elle est soulevée et repart dans le seau au lieu d'être coincée.
+// Calcul (outils/file_balles.py, file posée au plus bas, sans frottement = pire cas) : centre de la balle du trou
+// à z 120,2 (balle Ø40) / 122,0 (Ø40,5), soit 2,7 / 4,5 mm au-dessus du haut de la paroi (avant : 110,3 / 111,7 : coincée).
+// Pentes : 42° (haut) et 29° (bas, 21° avant).
+// OPTION capteur « goulotte pleine » (TCRT5000) : patin + fenêtre + trou de vis toujours imprimés sur le flanc +x,
+// face à la 3e balle de la file (celle qui est juste sous la balle du trou) ; le capteur lui-même est facultatif.
+fp_c = [0, -66.6, 80.4]; fp_a = -42;           // point visé (4 mm sous le centre de la 3e balle, le long de la goulotte : la carte reste sous la planche) ; pente du tronçon
+module fp_frame() translate(fp_c) rotate([fp_a, 0, 0]) children();   // repère : x = visée (vers -x), y le long de la goulotte (vers le bas, côté colonne), z normal
+module goulotte9() { difference() { union() { goulotte5();
+        fp_frame() translate([19, -5.5, -9]) cube([11, 25.5, 18]); }                 // patin du capteur (option)
+    translate([0, 0, -1]) cylinder(d = 58.6, h = 160);
+    translate([-50, -130, 99.5]) cube([100, 120, 40]);                         // arasée sous le fond du seau
+    translate([25.5, -90, 89.5]) cube([20, 40, 20]);                           // le patin s'arrête sous la planche
+    for (i = [0:len(CH)-2]) hull() { translate(CH[i]) sphere(d = 44, $fn = 24); translate(CH[i+1]) sphere(d = 44, $fn = 24); }   // le patin ne mord pas dans l'alésage
+    fp_frame() { translate([20, -4, -5.5]) cube([10.5, 8, 11]);               // fenêtre du TCRT5000 (sa face affleure l'alésage : 2 mm de la balle)
+                 translate([21, 14, 0]) rotate([0, 90, 0]) cylinder(d = 2.6, h = 12, $fn = 16); }   // vis M3 du module (autotaraudeuse)
+    translate([0, 0, col_bot - 1]) cylinder(d = col_id, h = 100);
+} }
+module capteur_goulotte9() fp_frame() {                                          // module TCRT5000 (carte 14 x 32, TCRT à un bout) : OPTION
+    translate([30, -6, -7]) cube([1.6, 32, 14]);                                 // carte, le long de la goulotte vers le bas (côté colonne)
+    translate([22.5, -3.5, -5]) cube([7.5, 7, 10]);                              // TCRT
+    translate([31.6, 20, -4]) cube([8, 6, 8]);                                   // connecteur
+    translate([22, 14, 0]) rotate([0, 90, 0]) cylinder(d = 2.5, h = 11.5, $fn = 16);   // vis M3 x 10 (pièce factice)
+}
 // équerre du moteur (9/12) : plus de vis à bois ; son tenon (4 mm) se glisse dans le logement sous le pied (fermé côté -x),
 // le pied vissé au fond le serre, la roue engagée dans la fente du pied l'empêche de ressortir côté +x.
 // Repère de la pièce : posée en (20, 22, 0) dans l'assemblage.
@@ -152,14 +178,17 @@ col_top = 162;
 cham_z = 45; floor8 = 25; wh_c = [32, 45];
 riser = 0; bowl_y = -153; floor_z = 103; top_y0 = -275;
 plat9_z = 109.5;                                  // dessous du plateau = haut du palonnier du servo treuil
-CH = [[0, -81, 77], [0, -48, 58], [0, -16, 48]];  // goulotte : sous le trou du seau (y = bowl_y + 72) -> entrée de la chambre
+CH = [[0, -81, 96], [0, -48, 66], [0, -16, 48]];  // goulotte (10/12, coudes remontés) : sous le trou du seau (y = bowl_y + 72) -> entrée de la chambre
+// seau (le tien) : comme en v0.7, + chanfrein de 2 mm × 45° sur le bord du trou Ø44, côté dessus (fraise conique ou cutter) :
+// la balle soulevée par la paroi d'une alvéole remonte sans accrocher l'arête.
+module seau9() { difference() { seau(); translate([0, bowl_y + pocket_r, ch + top_t + riser + 1]) cylinder(d1 = 44, d2 = 48.02, h = 2.01, $fn = 64); } }
 module moteur_alim9() servo_treuil([0, bowl_y, ch + 7.5]);   // pattes (2,5 mm) contre le dessous de la planche
 // planche du dessus : 264 × 380 ; trous : pied Ø62, goulotte, servo treuil 21 × 41, passe-fil Ø16 À DROITE (côté platine)
 pf9 = [45, 40];                                   // passe-fil du faisceau
 module dessus9() { translate([0,0,ch]) difference() {
     translate([-cx-cw, top_y0, 0]) cube([2*(cx+cw), cy1+cw-top_y0, top_t]);
     translate([0,0,-1]) cylinder(d = 62, h = top_t+2);                                   // pied-colonne
-    hull() { translate([0, bowl_y + 72, -1]) cylinder(d = 54, h = top_t+2); translate([0, -77, -1]) cylinder(d = 54, h = top_t+2); }   // départ de la goulotte
+    hull() { translate([0, bowl_y + 72, -1]) cylinder(d = 54, h = top_t+2); translate([0, -62, -1]) cylinder(d = 54, h = top_t+2); }   // départ de la goulotte
     translate([-10.5, bowl_y-30.5, -1]) cube([21, 41, top_t+2]);                          // servo treuil (vissé dessous)
     translate([pf9[0], pf9[1], -1]) cylinder(d = 16, h = top_t+2);                        // passe-fil du faisceau
 } }
@@ -272,6 +301,13 @@ module front_plate() {
             cylinder(d=m3, h=front_t+2, $fn=24);
             translate([0,0,front_t+1-1.8]) cylinder(d1=m3, d2=6.6, h=1.81, $fn=24);
         }
+        rotate([0, tir_a, 0]) {                                                       // capteur de tir (10/12) : vis fraisée du support (à fleur sous la déco)
+            translate([0, inner_y - 1, tir_r + 13]) rotate([-90,0,0]) {
+                cylinder(d=m3, h=front_t+2, $fn=24);
+                translate([0,0,front_t+1-1.8]) cylinder(d1=m3, d2=6.6, h=1.81, $fn=24);
+            }
+            translate([tir_pin[0], inner_y - 0.01, tir_pin[1]]) rotate([-90,0,0]) cylinder(d = 3.4, h = 2, $fn = 20);   // trou borgne (dos) du pion anti-rotation
+        }
         for (p = nfc_vis) translate([p[0], inner_y - 1, p[1]]) rotate([-90,0,0]) {   // 4 vis fraisées des clips NFC (à fleur sous la déco)
             cylinder(d=m3, h=front_t+2, $fn=24);
             translate([0,0,front_t+1-1.8]) cylinder(d1=m3, d2=6.6, h=1.81, $fn=24);
@@ -309,3 +345,33 @@ module clip_nfc(s = 1) scale([s, 1, 1]) intersection() {
 }
 module clips_nfc() for (s = [-1, 1]) clip_nfc(s);
 module clip_nfc_imp() rotate([90,0,0]) translate([0, -(inner_y - 5.6), 0]) clip_nfc();      // dos (y = 30,4) sur le plateau
+
+// ---------- capteur de tir (10/12) : 2e TCRT5000 caché dans la tête, juste devant les roues ----------
+// Il voit la balle SORTIR (le TCRT du manchon voit la balle prête) : comptage des tirs, détection d'un raté ou d'une balle coincée.
+// Repère tête. Module TCRT5000 (carte 14 x 32, TCRT à un bout) dessiné « en haut » (regarde vers -z, la balle),
+// puis tourné autour de l'axe de la balle de tir_a = -60° : créneau haut gauche du robot (150°, entre la roue du haut et la roue bas gauche).
+// Face du TCRT à r = 25 (5 mm de la balle), à y 27..33 : les bandes ne vont pas au-delà de y 26 à cet endroit,
+// la plaque avant commence à y 36. Support imprimé (PETG) vissé par 1 vis M3×12 fraisée à travers la plaque avant
+// (cachée par la déco) + 1 pion Ø3 dans un trou borgne du dos de la plaque (il ne tourne pas autour de la vis).
+// Câble : 3 fils Dupont, vers l'arrière le long du carter, sortie par le trou Ø16 des phases du moteur du haut.
+tir_r = 25; tir_y0 = 27.1; tir_a = -60;
+tir_pin = [5, tir_r + 11];                     // pion anti-rotation (x, z) dans le repère local, face contre la plaque
+module tcrt_tir_local() {
+    translate([-5.1, tir_y0, tir_r]) cube([10.2, 5.8, 7]);                    // TCRT5000 (10,2 x 5,8 x 7)
+    translate([-7, 2.5, tir_r + 7]) cube([14, 32, 1.6]);                       // carte
+    translate([-4, 2.5, tir_r + 8.6]) cube([8, 6, 9]);                         // connecteur 3 broches (vers l'extérieur)
+    translate([0, 18, tir_r + 7]) cylinder(d = 2.5, h = 8, $fn = 16);         // vis M3 x 8 de la carte (factice)
+    translate([0, 28, tir_r + 13]) rotate([-90, 0, 0]) cylinder(d = 2.5, h = 12, $fn = 16);   // vis M3 x 12 fraisée à travers la plaque avant (factice)
+}
+module support_tir_local() difference() {
+    union() { translate([-7, 12, tir_r + 8.6]) cube([14, 24, 7.4]);            // semelle posée sur la carte, jusqu'à la plaque avant
+              translate([-7, 34.6, tir_r + 0.5]) cube([14, 1.4, 8.2]);         // visière devant le TCRT (côté sortie)
+              translate([tir_pin[0], 35.9, tir_pin[1]]) rotate([-90, 0, 0]) cylinder(d = 3, h = 1.6, $fn = 20); }   // pion anti-rotation
+    translate([0, 18, tir_r + 1]) cylinder(d = 2.6, h = 20, $fn = 16);          // vis de la carte (M3 autotaraudeuse)
+    translate([0, 25, tir_r + 13]) rotate([-90, 0, 0]) cylinder(d = 2.6, h = 12, $fn = 16);   // vis de la plaque avant
+}
+module tcrt_tir() rotate([0, tir_a, 0]) tcrt_tir_local();
+module support_tir() rotate([0, tir_a, 0]) support_tir_local();
+module support_tir_imp() translate([0, 0, tir_r + 16]) rotate([180, 0, 0]) support_tir_local();   // à plat sur le dos de la semelle, visière vers le haut, sans supports
+// pivot gauche (10/12) : retenu par 1 vis sans tête M3×5 (bout plat) radiale, par le dessus du palier de l'étrier (trou Ø2,5 taraudé M3)
+module vis9_pivot() translate([-43, out_y, out_z + 4.1]) cylinder(d = 2.4, h = 4.9, $fn = 16);

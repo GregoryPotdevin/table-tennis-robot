@@ -16,9 +16,9 @@ Un lanceur de balles à 3 roues, fait maison. Il donne de l'effet (lift, coupé,
 
 Le coude et la colonne sont fixes. Seule la tête bouge, sur un petit étrier :
 - **orientation** : l'étrier tourne de ±20° sur le palonnier d'un servo 20 kg, vissé sous lui ;
-- **inclinaison** : un 2e servo 20 kg est embarqué sur la tête, coaxial à l'axe, dans un berceau du manchon collé au dos de la tête ; sa sortie est le pivot droit (palonnier alu vissé sur l'étrier), un pivot Ø8 fait le côté gauche. Prise directe, sans tringlerie ;
-- **alimentation en balles** : un seau et un plateau à 3 alvéoles tourné par un servo treuil, puis une goulotte jusqu'au pied-colonne. Une roue à 4 bras (JGA25, 30 tr/min) monte les balles une par une jusqu'à la tête ;
-- **tête** : 3 moteurs A2212 1000 KV à 120°, des moyeux imprimés et une bande TPU (ou une chambre à air). Un ESC 4-en-1 les commande en DShot, et un capteur TCRT5000 détecte le passage de la balle.
+- **inclinaison** : un 2e servo 20 kg est embarqué sur la tête, coaxial à l'axe, dans un berceau du manchon collé au dos de la tête ; sa sortie est le pivot droit (palonnier alu vissé sur l'étrier), un pivot Ø8 (bloqué dans l'étrier par une vis sans tête M3) fait le côté gauche. Prise directe, sans tringlerie ;
+- **alimentation en balles** : un seau et un plateau à 3 alvéoles tourné par un servo treuil, puis une goulotte jusqu'au pied-colonne (coudes remontés pour que la balle du trou, file pleine, soit soulevée par le plateau au lieu d'être coincée ; capteur « goulotte pleine » en option). Une roue à 4 bras (JGA25, 30 tr/min) monte les balles une par une jusqu'à la tête ;
+- **tête** : 3 moteurs A2212 1000 KV à 120°, des moyeux imprimés et une bande TPU (ou une chambre à air). Un ESC 4-en-1 les commande en DShot, Un capteur TCRT5000 sur le manchon voit la balle prête, un 2e, caché devant les roues, la voit sortir (comptage, ratés, bourrage).
 
 ### Variante gouttière (v0.9g)
 
