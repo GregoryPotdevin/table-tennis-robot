@@ -1,3 +1,4 @@
+from oscad import OPENSCAD
 import subprocess, trimesh, os, numpy as np, sys
 from concurrent.futures import ThreadPoolExecutor
 D = '/home/claude/notice/dl/'
@@ -13,7 +14,7 @@ jobs = {
 def run(k):
     f = f'/tmp/cmp_{k}.scad'; open(f, 'w').write(jobs[k] + '\n')
     o = f'/tmp/cmp_{k}'
-    subprocess.run(['openscad', '-o', o, f], capture_output=True)
+    subprocess.run([*OPENSCAD(), '-o', o, f], capture_output=True)
     return k
 with ThreadPoolExecutor(6) as ex: list(ex.map(run, jobs))
 for k in jobs:

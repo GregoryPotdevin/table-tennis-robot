@@ -1,6 +1,7 @@
 """Regénère chaque STL de stl/ depuis le modèle et compare les volumes (règle n°1, étape 6).
 Usage : python3 stl_check.py   (depuis outils/). Code de sortie 1 si un fichier est périmé.
 Les volumes ne dépendent pas de l'orientation : on compare le volume et les dimensions triées."""
+from oscad import OPENSCAD
 import subprocess, os, sys, tempfile, json
 import numpy as np, trimesh
 from concurrent.futures import ThreadPoolExecutor
@@ -44,11 +45,11 @@ tmp = tempfile.mkdtemp(prefix='stlchk_')
 def render(key):
     out = os.path.join(tmp, key.replace('/', '__'))
     if key.startswith('v0.9/'):
-        cmd = ['openscad', '-o', out, '-D', f'which="{key[5:-4]}"', V9]
+        cmd = [*OPENSCAD(), '-o', out, '-D', f'which="{key[5:-4]}"', V9]
     elif key.startswith('deco/'):
-        cmd = ['openscad', '-o', out, '-D', f'style={int(key[5:7])}', '-D', 'quoi="impression"', DECO]
+        cmd = [*OPENSCAD(), '-o', out, '-D', f'style={int(key[5:7])}', '-D', 'quoi="impression"', DECO]
     else:
-        src = out[:-4] + '.scad'; open(src, 'w').write(JOBS[key] + '\n'); cmd = ['openscad', '-o', out, src]
+        src = out[:-4] + '.scad'; open(src, 'w').write(JOBS[key] + '\n'); cmd = [*OPENSCAD(), '-o', out, src]
     r = subprocess.run(cmd, capture_output=True, text=True)
     return key, out if r.returncode == 0 and os.path.exists(out) else None, r.stderr[-300:]
 

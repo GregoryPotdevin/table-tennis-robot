@@ -1,3 +1,4 @@
+from oscad import OPENSCAD
 import subprocess, sys, re, os
 from concurrent.futures import ThreadPoolExecutor
 ver=sys.argv[1]; only=sys.argv[2:] 
@@ -8,7 +9,7 @@ multi={'hub','tyre','clamp','mplate','motor'}
 jobs=[(n,i) for n in names for i in (range(3) if n in multi else [0]) if not only or n in only]
 def run(j):
   n,i=j; f=f'{out}/{n}_{i}.stl'
-  r=subprocess.run(['openscad','-o',f,'-D',f'which="{n}"','-D',f'ai={i}',src],capture_output=True,text=True)
+  r=subprocess.run([*OPENSCAD(),'-o',f,'-D',f'which="{n}"','-D',f'ai={i}',src],capture_output=True,text=True)
   return n,i,r.returncode, (r.stderr.splitlines()[-1] if r.returncode else '')
 with ThreadPoolExecutor(8) as ex:
   for n,i,rc,e in ex.map(run,jobs):

@@ -18,12 +18,29 @@ def note(nom, ok, detail=''):
 # 1. export des pièces (toutes les versions : cables.py et la vue 3D en ont besoin)
 if '--sans-export' not in sys.argv:
     import shutil   # dossiers vidés : les attaches de câbles (cables.py) ne doivent pas fausser sweep9
-    for d in ('parts', 'parts6', 'parts7', 'parts8', 'parts9', 'parts9g'): shutil.rmtree(d, ignore_errors=True)
-    errs = []
-    for v in ['5', '6', '7', '8', '9', '9g']:   # 9g : variante gouttière, affichée dans la vue 3D
+    import hashlib
+    def empreinte(src):   # hash du fichier d'assemblage et de tout ce qu'il inclut (include/use, récursif)
+        h, vus, pile = hashlib.sha1(), set(), [os.path.abspath(src)]
+        while pile:
+            f = pile.pop()
+            if f in vus or not os.path.exists(f): continue
+            vus.add(f); t = open(f, 'rb').read(); h.update(f.encode() + t)
+            for m in re.findall(rb'(?:include|use)\s*<([^>]+)>', t):
+                pile.append(os.path.normpath(os.path.join(os.path.dirname(f), m.decode())))
+        return h.hexdigest()
+    SRC = {'5': ('parts', 'ex.scad'), '6': ('parts6', 'ex6.scad'), '7': ('parts7', 'ex7.scad'), '8': ('parts8', 'ex8.scad'),
+           '9': ('parts9', 'ex9.scad'), '9g': ('parts9g', 'ex9g.scad')}   # 9g : variante gouttière, affichée dans la vue 3D
+    errs, faits = [], []
+    for v, (d, ex) in SRC.items():
+        e = empreinte(f'../cad/assemblage/{ex}'); stamp = os.path.join(d, '.empreinte')
+        # v5 à v8 (anciens modèles) : ré-exportés seulement si leurs sources (fichiers inclus compris) ont changé ; v9 et v9g toujours
+        if v in ('5', '6', '7', '8') and os.path.exists(stamp) and open(stamp).read() == e: continue
+        shutil.rmtree(d, ignore_errors=True)
         p = run(f'python3 export.py {v}')
-        errs += [l for l in p.stdout.splitlines() if l.startswith('ERR')] + ([p.stderr.strip()[-200:]] if p.returncode else [])
-    note('Export OpenSCAD (v5 à v9, v9g)', not errs, '; '.join(errs[:3]))
+        err = [l for l in p.stdout.splitlines() if l.startswith('ERR')] + ([p.stderr.strip()[-200:]] if p.returncode else [])
+        errs += err; faits.append('v' + v)
+        if not err: open(stamp, 'w').write(e)
+    note('Export OpenSCAD (v5 à v9, v9g)', not errs, '; '.join(errs[:3]) or 'exportés : ' + ', '.join(faits))
 
 # 2. interférences statiques : aucune ligne
 p = run('python3 interf9.py')
