@@ -31,7 +31,7 @@ arriere:{cam:"rear",show:[...BASE,...ALLW,...MP,...SH,"front_0"],wiresStatic:1,m
 "p-ringn":{cam:"rear",show:[...BASE,...ALLW,...MP,"front_0"],mv:[[["ringn_0"],[0,-45,0],0]]},
 essai:{cam:"side",show:[...BASE,...ALLW,...MP,...SH,"front_0","ringn_0","sleeve_0","axleR_0","axleL_0"],wiresStatic:1,spin:1}};
 // ---- v0.9 : modèle complet du robot, chargé seulement à la demande ----
-const P9={pied_colonne:["foot_0",[-140,0,0],[0,0,80],[1,1.2,.8],520],coude_support:["elbow_0",[0,0,90],[5,10,195],[1,1.2,.8],400],etrier:["fork_0",[0,0,80],[20,35,225],[1,1.2,.8],400],levier:["lever_0",[70,0,0],[50,62,240],[1.2,.6,.5],260],roue_4bras:["crank_0",[0,0,100],[10,32,90],[1,1.2,.7],380],capot_roue:["cover_0",[0,0,70],[0,50,112],[1,1.2,.9],320],goulotte:["chute_0",[0,-90,0],[0,-70,90],[1,-1.2,.9],500],equerre_moteur:["bracket_0",[0,-70,0],[30,37,45],[1,-.8,.6],330],tiroir_batterie:["cradle_0",[110,0,0],[112,-136,42],[1,-1.1,.9],560]};
+const P9={pied_colonne:["foot_0",[-140,0,0],[0,0,80],[1,1.2,.8],520],coude_support:["elbow_0",[0,0,90],[5,10,195],[1,1.2,.8],400],etrier:["fork_0",[0,0,80],[20,35,225],[1,1.2,.8],400],roue_4bras:["crank_0",[0,0,100],[10,32,90],[1,1.2,.7],380],goulotte:["chute_0",[0,-90,0],[0,-70,90],[1,-1.2,.9],500],equerre_moteur:["bracket_0",[0,-70,0],[30,37,45],[1,-.8,.6],330],tiroir_batterie:["cradle_0",[110,0,0],[112,-136,42],[1,-1.1,.9],560]};
 const GHOST=/^(base|top|bowl|riser)_/;
 const C9=t=>/^(base|top|riser)$/.test(t)?0xcfb48a:/^(bowl)$/.test(t)?0xdfe6ee:/^(servo|panmotor|feedmotor)$/.test(t)?0x2b5fb3:/^(motor|liftmotor|esc|esp|drv|buck|pd|wago|battery|fuse|estop|level|ir|prox)$/.test(t)?0x55585e:/^(tyre)$/.test(t)?0x2b2b2b:0xd9dde5;
 let ready9=null,root9=null;

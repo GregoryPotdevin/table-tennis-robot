@@ -3,8 +3,9 @@
 //  Seule la tête bouge, sur un petit étrier :
 //   - orientation : l'étrier pivote autour d'un axe vertical qui passe par la SORTIE DU COUDE (y = 46),
 //     porté directement par le servo d'orientation (vissé en dessous, sur le support de colonne) ;
-//   - inclinaison : la tête pivote dans l'étrier sur ses 2 pivots Ø8 habituels ; le servo est fixé sur l'étrier
-//     et entraîne la tête par un petit parallélogramme (palonnier + biellette + levier sur le pivot droit).
+//   - inclinaison (9/12) : le servo est EMBARQUÉ sur la tête, coaxial à l'axe d'inclinaison, dans un berceau qui prolonge
+//     la bride du manchon ; sa sortie est le pivot droit (palonnier alu disque vissé sur le bras droit de l'étrier).
+//     À gauche, le pivot Ø8 habituel. Plus de palonnier imprimé, biellette, levier, pivot droit ni berceau sur l'étrier.
 //  Plus de couronne, de roulement, de pignon, de fourche tournante. Course ±20° (±16° suffisent pour la largeur de table).
 // =====================================================================
 include <systeme_v8.scad>
@@ -33,41 +34,59 @@ module servo_pan9() { translate([0, pan_y, 0]) {
     translate([0,0,bear_z + 32]) cylinder(d = 24, h = 3);                                  // palonnier alu
 } }
 yb = bear_z + 35;                 // dessous de l'étrier = 223
-module etrier9() { difference() { etrier9_plein();                                     // alésages des paliers : l'axe Ø8 y tourne (jeu 0,3)
-    for (s = [-1, 1]) translate([s*43, out_y, out_z]) rotate([0,90,0]) cylinder(d = 8.3, h = 20, center = true, $fn = 40); } }
+// ---------- inclinaison (9/12) : servo embarqué sur la tête, en prise directe ----------
+// Avant le 9/12 : servo sur un berceau de 3 mm en porte-à-faux à droite de l'étrier (x 50..88, 22 mm derrière l'axe)
+// + parallélogramme palonnier/biellette/levier. Maintenant le servo (DS3218, 20 kg) est coaxial à l'axe (y 62, z 232) :
+// corps x 44..82, y 52..72, z 222..262 (sortie à 10 mm du bas), collé contre le dos de la tête ; il bascule avec elle.
+// Il est tenu par le berceau du manchon (même pièce que l'oreille gauche : coaxialité garantie), pattes vissées sur 2 bossages.
+// Sa sortie EST le pivot droit : le palonnier alu disque Ø20 (25 dents) est vissé par 4 vis M3 sur le disque du bras droit
+// de l'étrier. Couple nécessaire ≈ 4 kg·cm (tête ≈ 0,55 kg, centre de gravité 56 mm devant l'axe) : marge ×5.
+srv_x0 = 44; srv_x1 = 82;        // corps du servo (face du palonnier côté -x)
+srv_tab = 69;                    // pattes (2,5 mm), à 25 mm de la face du palonnier
+srv_vz = [out_z - 13.5, out_z + 33.5];   // vis des pattes (une par patte, dans les bossages du berceau)
+srv_tete = true;                 // voir systeme_v4 (manchon_v4)
+module etrier9() { difference() { etrier9_plein();
+    translate([-43, out_y, out_z]) rotate([0,90,0]) cylinder(d = 8.3, h = 20, center = true, $fn = 40);   // palier gauche : l'axe Ø8 y tourne (jeu 0,3)
+    for (a = [45:90:315]) translate([30, out_y + 7*cos(a), out_z + 7*sin(a)]) rotate([0,90,0]) cylinder(d = 3.2, h = 20, $fn = 16);   // 4 vis du palonnier alu
+    translate([30, out_y, out_z]) rotate([0,90,0]) cylinder(d = 6, h = 20, $fn = 24);                       // accès à la vis centrale du palonnier
+} }
 module etrier9_plein() {
-    difference() { translate([-48, pan_y - 8, yb]) cube([96, 16, 6]);                    // traverse basse (sur le palonnier)
+    difference() { translate([-48, pan_y - 8, yb]) cube([90, 16, 6]);                    // traverse basse (sur le palonnier du servo d'orientation)
         translate([0, pan_y, yb - 1]) cylinder(d = 7, h = 8);
         for (a = [0:90:270]) translate([0, pan_y, yb - 1]) rotate(a) translate([8, 0, 0]) cylinder(d = 3.2, h = 8, $fn = 16); }
     translate([0, pan_y, yb]) arc9(11, pt_r1 + 0.5, pt_a + 22, 4);                               // languette d'appui (9/12) : arc qui passe 0,5 mm au-dessus du patin PTFE du coude
-    for (s = [-1, 1]) {
-        hull() { translate([s*43 - 4, pan_y - 2, yb]) cube([8, 10, 6]); translate([s*43 - 4, out_y - 8, out_z - 12]) cube([8, 8, 4]); }
-        translate([s*43, out_y, out_z]) rotate([0,90,0]) cylinder(d = 18, h = 8, center = true);   // palier du pivot
-    }
-    difference() {                                                                         // berceau du servo d'inclinaison (ses pattes s'y vissent)
-        union() {
-            translate([72, 26, out_z - 20]) cube([3, 28, 60]);
-            hull() { translate([39, pan_y + 1, yb]) cube([8, 7, 6]); translate([72, 26, out_z - 20]) cube([3, 28, 4]); }
-        }
-        translate([71, 29.6, out_z - 10.4]) cube([5, 20.8, 40.8]);                         // passage du corps
-        for (y = [35, 45], z = [out_z - 15, out_z + 35]) translate([71, y, z]) rotate([0,90,0]) cylinder(d = 2.6, h = 5, $fn = 16);
-    }
-    // (v0.9 du 8/12 : plus de tablette ni de capot de l'ESC sur l'étrier : l'ESC est plaqué contre l'arrière de la tête, voir support9_esc)
+    hull() { translate([-47, pan_y - 2, yb]) cube([8, 10, 6]); translate([-47, out_y - 8, out_z - 12]) cube([8, 8, 4]); }   // bras gauche
+    translate([-43, out_y, out_z]) rotate([0,90,0]) cylinder(d = 18, h = 8, center = true);     // palier du pivot gauche
+    hull() { translate([34, pan_y - 2, yb]) cube([6, 10, 6]); translate([34, out_y, out_z]) rotate([0,90,0]) cylinder(d = 20, h = 6); }   // bras droit : x 34..40, disque Ø20 sous le palonnier
 }
-module servo_tilt9() {
-    translate([50, 30, out_z - 10]) cube([38, 20, 40]);                                     // corps (axe x, à y 40 z 272... voir palonnier)
-    translate([75, 30, out_z - 17]) cube([2.5, 20, 54]);   // pattes, vissées sur le berceau (x 72-75)
+module servo_tilt9() difference() {   // repère monde, tête à 0° (il bascule avec la tête)
+    union() { translate([srv_x0, out_y - 10, out_z - 10]) cube([srv_x1 - srv_x0, 20, 40]);   // corps
+              translate([srv_tab, out_y - 10, out_z - 17]) cube([2.5, 20, 54]); }          // pattes
+    for (z = srv_vz) translate([srv_tab - 1, out_y, z]) rotate([0,90,0]) cylinder(d = 3.5, h = 5, $fn = 16);
 }
-// palonnier du servo d'inclinaison (pièce à part : il tourne autour de l'axe du servo, y 40, z out_z, du même angle que la tête)
-module palonnier9() {
-    translate([48.5, 40, out_z]) rotate([0,90,0]) cylinder(d = 6, h = 1.5);                   // cannelures
-    hull() { translate([48, 40, out_z]) rotate([0,90,0]) cylinder(d = 8, h = 2); translate([48, 40, out_z + 18]) rotate([0,90,0]) cylinder(d = 5, h = 2); }   // bras de 18 mm
+module palonnier9() difference() {    // palonnier alu disque Ø20, 25 dents (achat) : vissé sur le bras droit de l'étrier
+    union() { translate([40, out_y, out_z]) rotate([0,90,0]) cylinder(d = 20, h = 2.5, $fn = 48);
+              translate([42.5, out_y, out_z]) rotate([0,90,0]) cylinder(d = 6, h = 1.5, $fn = 24); }   // moyeu cannelé
+    for (a = [45:90:315]) translate([39, out_y + 7*cos(a), out_z + 7*sin(a)]) rotate([0,90,0]) cylinder(d = 3, h = 5, $fn = 16);
 }
-module biellette9() { translate([45, 40, out_z + 18]) rotate([0,0,0]) hull() { rotate([0,90,0]) cylinder(d = 4, h = 1.5); translate([0, out_y - 40, 0]) rotate([0,90,0]) cylinder(d = 4, h = 1.5); } }
-module levier9() { difference() { hull() { translate([47.5, out_y, out_z]) rotate([0,90,0]) cylinder(d = 14, h = 4); translate([47.5, out_y, out_z + 18]) rotate([0,90,0]) cylinder(d = 7, h = 4); }
-    translate([47, out_y, out_z]) rotate([0,90,0]) cylinder(d = 8.2, h = 5, $fn = 32); translate([47, out_y, out_z + 18]) rotate([0,90,0]) cylinder(d = 3.2, h = 5, $fn = 16);
-    translate([47, out_y - 0.5, out_z]) cube([5, 1, 10]); translate([49.5, out_y - 6, out_z + 6]) rotate([-90,0,0]) cylinder(d = 2.6, h = 12, $fn = 16); } }   // tourne avec la tête : serrage par fente + vis M3
-module axe9() { translate([-40, out_y, out_z]) rotate([0,90,0]) cylinder(d = 8, h = 18, center = true); translate([42, out_y, out_z]) rotate([0,90,0]) cylinder(d = 8, h = 22, center = true); }
+module axe9() translate([-40, out_y, out_z]) rotate([0,90,0]) cylinder(d = 8, h = 18, center = true);   // pivot gauche seul
+// berceau du servo, partie du manchon (repère tête : y_tête = y - 124, z_tête = z - 232). Plaque plaquée contre la
+// plaque arrière, qui prolonge la bride vers la droite (x 41..82, z -18..38 ; 5 mm d'épaisseur, 6,5 derrière le servo), + 2 bossages au-dessus et au-dessous du corps.
+// Une goulotte (16 × 5,5) dans la plaque laisse monter les 3 phases du moteur bas droit depuis leur trou Ø16 (x 55,3, z 2,7).
+module berceau9() {
+    translate([41, -49, -18]) cube([srv_x1 - 41, 5, 56]);                                    // prolonge la bride (même épaisseur)
+    translate([srv_x0, -50.5, -18]) cube([srv_x1 - srv_x0, 6.5, 56]);                        // 1,5 mm de plus derrière le servo (le palonnier passe à 2 mm)
+    for (z = [-18, 30]) translate([srv_tab + 2.5, -72, z]) cube([7, 28, 8]);
+}
+module berceau9_vide() {
+    translate([srv_x0 - 0.3, out_y - 10.3 - head_y, -10.3]) cube([srv_x1 - srv_x0 + 0.6, 20.6, 40.6]);
+    translate([srv_tab - 0.2, out_y - 10.3 - head_y, -17.3]) cube([2.9, 20.6, 54.6]);
+    for (z = srv_vz) translate([srv_tab + 2, out_y - head_y, z - out_z]) rotate([0,90,0]) cylinder(d = 2.6, h = 10, $fn = 16);   // M3 autotaraudeuses
+    translate([55.27 - 8, -49.5, 2.73 - 8]) cube([16, 5.6, 50]);                                 // goulotte des phases du moteur bas droit
+}
+// vis (pièces factices) : 4 × M3×8 du palonnier (à travers le bras droit, dans le palonnier alu) ; 2 × M3×10 des pattes du servo
+module vis9_palonnier() for (a = [45:90:315]) translate([34, out_y + 7*cos(a), out_z + 7*sin(a)]) rotate([0,90,0]) cylinder(d = 2.9, h = 8.4, $fn = 16);
+module vis9_servo() for (z = srv_vz) translate([srv_tab - 0.5, out_y, z]) rotate([0,90,0]) cylinder(d = 2.5, h = 10, $fn = 16);
 // ---------- v0.9 simplifiée : 2 pièces seulement pour toute la partie fixe ----------
 // 1) pied-colonne imprimé d'un bloc (plus de tube PVC) ; 2) coude + support du servo d'orientation d'un bloc.
 colp_top = col_top - 6;          // haut de la colonne imprimée = début du canal du coude (196)

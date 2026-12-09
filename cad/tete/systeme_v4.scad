@@ -117,13 +117,15 @@ module servo_ds3218() { translate([fork_x+6, out_y-20, out_z-10]) cube([20, 40.5
 // manchon arrière v0.4 : reçoit la sortie du coude, oreilles de l'axe, entonnoir vers le tube de la tête
 prox_dy = 0;                    // recul du capteur TCRT5000 le long du manchon (v0.9 : -6, voir systeme_v9)
 meplat_l = 0;                   // méplat à z 28 sur le dessus du manchon, derrière la bride, sur cette longueur (v0.9 : ESC, voir systeme_v9)
+srv_tete = false;               // v0.9 (9/12) : servo d'inclinaison embarqué sur la tête, porté par le manchon (berceau9 / berceau9_vide, voir systeme_v9) ; plus d'oreille droite
 module manchon_v4() {
     y0 = -inner_y - plate_t; yf = y0 - 5;
     difference() {
         union() {
             slab(yf, y0) offset(r=6) square([84-12, 56-12], center=true);
             slab(-72, yf) circle(d=60);
-            for (s=[-1,1]) translate([s*34 - 3, -72, -14]) cube([6, 26, 28]);
+            for (s = srv_tete ? [-1] : [-1,1]) translate([s*34 - 3, -72, -14]) cube([6, 26, 28]);
+            if (srv_tete) berceau9();
             translate([0, prox_dy, 0]) rotate([0,-60,0]) translate([24, -64, -9]) cube([9, 14, 18]);   // patin du capteur de passage TCRT5000
         }
         slab(-73, -54) circle(d=52);
@@ -135,8 +137,9 @@ module manchon_v4() {
         slab(y0-1, y0+1) circle(d=tube_id);
         slab(y0-3, y0+0.01) circle(d=50);   // poche de la bague (neutre en v1, à lèvre TPU plus tard)
         for (p = rear_screws) if (abs(p[0]) < 40) translate([p[0], y0 + 1, p[1]]) rotate([90,0,0]) cylinder(d=m3, h=8, $fn=24);
-        for (s=[-1,1]) translate([s*34, -62, 0]) rotate([0,90,0]) cylinder(d=8.2, h=10, center=true, $fn=32);   // trous des pivots, dans les oreilles seulement
-        translate([34, -62, 2]) cylinder(d=2.6, h=14, $fn=16);   // vis sans tête M3 (oreille droite) : bloque le pivot droit (v0.9 : il entraîne la tête)
+        for (s = srv_tete ? [-1] : [-1,1]) translate([s*34, -62, 0]) rotate([0,90,0]) cylinder(d=8.2, h=10, center=true, $fn=32);   // trous des pivots, dans les oreilles seulement
+        if (!srv_tete) translate([34, -62, 2]) cylinder(d=2.6, h=14, $fn=16);   // vis sans tête M3 (oreille droite) : bloque le pivot droit
+        if (srv_tete) berceau9_vide();
     }
 }
 module head_parts() { frame(); front_plate(); manchon_v4(); }

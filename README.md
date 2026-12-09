@@ -14,7 +14,7 @@ Un lanceur de balles à 3 roues, fait maison. Il donne de l'effet (lift, coupé,
 
 Le coude et la colonne sont fixes. Seule la tête bouge, sur un petit étrier :
 - **orientation** : l'étrier tourne de ±20° sur le palonnier d'un servo 20 kg, vissé sous lui ;
-- **inclinaison** : la tête pivote dans l'étrier sur 2 tiges Ø8. Un 2e servo, monté sur l'étrier, l'entraîne par un parallélogramme (palonnier, biellette, levier) ;
+- **inclinaison** : un 2e servo 20 kg est embarqué sur la tête, coaxial à l'axe, dans un berceau du manchon collé au dos de la tête ; sa sortie est le pivot droit (palonnier alu vissé sur l'étrier), un pivot Ø8 fait le côté gauche. Prise directe, sans tringlerie ;
 - **alimentation en balles** : un seau et un plateau à 3 alvéoles tourné par un servo treuil, puis une goulotte jusqu'au pied-colonne. Une roue à 4 bras (JGA25, 30 tr/min) monte les balles une par une jusqu'à la tête ;
 - **tête** : 3 moteurs A2212 1000 KV à 120°, des moyeux imprimés et une bande TPU (ou une chambre à air). Un ESC 4-en-1 les commande en DShot, et un capteur TCRT5000 détecte le passage de la balle.
 
@@ -34,9 +34,9 @@ La même tête, le même étrier et le même coude, au même endroit, mais le ro
 
 | Dossier | Contenu |
 |---|---|
-| `stl/tete/` | pièces de la tête (cadre, plaque avant, manchon, plaques moteur, cales, bague neutre) |
+| `stl/tete/` | pièces de la tête (cadre, plaque avant, manchon avec le berceau du servo d'inclinaison, plaques moteur, cales, bague neutre) |
 | `stl/roues/` | moyeux, bandes TPU, bagues de serrage, variante chambre à air, guide de coupe |
-| `stl/v0.9/` | pièces de la v0.9 (pied-colonne, coude, étrier, levier, roue à 4 bras, capot, goulotte, équerre, tiroir batterie) |
+| `stl/v0.9/` | pièces de la v0.9 (pied-colonne, coude, étrier, roue à 4 bras, support de l'ESC, goulotte, équerre, tiroir batterie) |
 | `cad/` | sources OpenSCAD paramétriques : `tete/` (tête et assemblages v0.4 à v0.9), `roues/`, `assemblage/` (exports par pièce) |
 | `outils/` | scripts Python d'export et de **vérification** (voir plus bas) et le générateur de la page 3D |
 | `site/` | la page 3D publiée sur GitHub Pages |

@@ -9,23 +9,22 @@ Toutes les pièces sont déjà posées dans le bon sens. PETG, couche 0,20 mm. D
  etrier              1   4 parois, 40 %                                  quelques-uns        ≈ 2 h 05
  roue_4bras          1   4 parois, 60 %  (axe JGA25 Ø4 à méplat)         non                 ≈ 25 min
  equerre_moteur      1   4 parois, 40 %  (tenon emboîté sous le pied)    non                 ≈ 35 min
- levier              1   100 %                                           non                 ≈ 5 min
  support_esc         1   4 parois, 40 %  (à plat sur sa face avant)      sous les 2 pattes   ≈ 20 min
  goulotte            1   3 parois, 20 %                                  OUI, arborescents   ≈ 2 h 00
  tiroir_batterie     1   3 parois, 20 %  (façade 3 mm + rebord)          peu                 ≈ 2 h 15
- Total ≈ 15 h (9 pièces).
+ Total ≈ 15 h (8 pièces). + le manchon de la tête (tete_impression.zip), qui porte depuis le 9/12 le servo d'inclinaison.
 
 À PRÉVOIR (en plus de la liste v0.7)
  - 2e servo DS3218 (orientation) ; le 1er sert à l'inclinaison
- - 2 rotules M3 + tige filetée M3 de 22 mm (biellette)
- - 1 vis sans tête M3 (bloque le pivot droit dans l'oreille du manchon)
- - vis M3 : 2 (coude sur colonne), 4 (palonnier sur étrier), 4 (servo d'inclinaison), 4 (servo d'orientation), 1 (serrage du levier)
+ - 1 palonnier alu DISQUE Ø20, 25 dents (servo d'inclinaison, vissé sur le bras droit de l'étrier)
+ - vis M3 : 2 (coude sur colonne), 4 (étrier sur palonnier d'orientation), 4 × M3×8 (palonnier alu sur l'étrier),
+   2 × M3×10 autotaraudeuses (pattes du servo d'inclinaison dans le berceau du manchon), 4 (servo d'orientation)
  - support de l'ESC : 4 vis M3×14 tête fraisée + 4 écrous M3 nylstop (ESC sur ses silentblocs) ; 2 vis M3×12
    à la place des 2 vis HAUTES de la bride du manchon (M3×8) : les pattes du support se serrent entre la tête de vis et la bride
  - 3 vis à bois 4×20 tête fraisée (pattes du pied-colonne dans le fond de la caisse)
  - 4 vis à bois 3×10 (servo treuil vissé SOUS la planche)
  - 1 patin glisseur PTFE autocollant (2 mm) : y découper une bande de 5 × 16 mm (patin anti-basculement du coude)
- - 2 tiges Ø8 (ou vis épaulées M8) pour les pivots de la tête, graissées dans les paliers de l'étrier
+ - 1 tige Ø8 × 18 (ou vis épaulée M8) pour le pivot gauche de la tête, graissée dans le palier de l'étrier
  - PLUS BESOIN : roulement 61810, NEMA17, TMC2209, courroie, capteur Hall, tube PVC, couronne,
    capot de la roue, capot du servo d'orientation, cales sous le seau, servo à support en U
 
@@ -39,7 +38,7 @@ ESC PLAQUÉ CONTRE L'ARRIÈRE DE LA TÊTE (8/12) : plus de capot ni de tablette 
    serrer les 4 écrous nylstop sans écraser les silentblocs ; souder les phases ; poser le support sur la bride et remplacer
    les 2 vis hautes de la bride par les M3×12. Brancher le TCRT5000 avant (sa fiche monte derrière le bas droit de l'ESC, vu de derrière).
  - Pas de couvercle : rien ne vient de l'arrière (les balles partent devant), et la fiche du TCRT5000 passe juste derrière le bas de l'ESC.
- - Le servo d'inclinaison reste nu sur l'étrier (boîtier fermé, pas besoin de capot).
+ - Le servo d'inclinaison est embarqué sur la tête (voir plus bas) : il n'y a plus rien sur l'étrier.
 
 ESC RECENTRÉ DU 9/12 (il dépassait du contour de la tête) :
  - Avant : ESC en x -16..28, z 37,5..81 (repère tête) ; ses 2 coins hauts sortaient du contour (jusqu'à 10 mm) et la vis
@@ -49,9 +48,23 @@ ESC RECENTRÉ DU 9/12 (il dépassait du contour de la tête) :
    les écrous et le bout des vis de l'ESC) et le dessus du tube du manchon est arasé au niveau de la bride sur 4 mm.
    -> réimprimer manchon (tete_impression.zip) et support_esc ; vis de l'ESC : M3×14 au lieu de M3×16.
 
+SERVO D'INCLINAISON EMBARQUÉ SUR LA TÊTE (9/12) : plus de berceau en porte-à-faux sur l'étrier ni de tringlerie
+ - Avant : servo sur une plaque de 3 mm qui dépassait à droite de l'étrier (jusqu'à x 88, 54 mm derrière la tête),
+   + parallélogramme palonnier / biellette / levier. Maintenant le servo est COAXIAL à l'axe d'inclinaison, collé contre
+   le dos de la tête (28 mm de débord au lieu de 54, x 82 au lieu de 88 ; débord vu de côté -90 %), dans un berceau qui
+   prolonge la bride du manchon (même pièce que l'oreille gauche : la sortie du servo est dans l'axe du pivot gauche).
+ - Sa sortie EST le pivot droit : palonnier alu disque Ø20 (25 dents) serré sur le servo, vissé par 4 vis M3×8 sur le
+   disque du bras droit de l'étrier. Prise directe : plus de jeu de rotules ni de levier ; couple ≈ 4 kg·cm pour 20 dispo.
+ - Supprimés : levier.stl, palonnier plastique à bras, biellette (2 rotules + tige M3), pivot droit, vis sans tête,
+   oreille droite du manchon, palier droit et berceau de l'étrier.
+ - Câbles : les 3 phases du moteur bas droit montent dans la goulotte du berceau (entre le servo et la plaque arrière) ;
+   le faisceau passe désormais à GAUCHE (clip sous le bras gauche de l'étrier -> clip au bord gauche de la bride),
+   le câble du servo passe sous la bride et le rejoint au clip gauche.
+ - À réimprimer : etrier (v0.9) et manchon (tete_impression.zip).
+
 MONTAGE EN 3 ÉTAPES (rien n'est jeté entre deux)
  1. Étrier vissé fixe sur le coude, sans servo : la tête tire droit -> test des roues (v0 « tête au bout du tuyau »).
- 2. Ajouter le servo d'inclinaison + biellette + levier.
+ 2. Ajouter le servo d'inclinaison (dans le berceau du manchon) + son palonnier alu vissé sur l'étrier.
  3. Ajouter le servo d'orientation sous l'étrier.
 La languette du pied-colonne n'autorise qu'un seul sens de montage du coude.
 

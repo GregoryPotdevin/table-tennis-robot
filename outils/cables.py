@@ -174,25 +174,27 @@ def st8():
 G9 = [45, 40, 95]         # passe-fil de la planche : à droite depuis le 9/12 (il était en x -45)
 A9 = [38, 58, 170]        # clip fixe : derrière la paroi droite du coude (ex-capot du servo d'orientation)
 R9 = [34, 52, 190]        # clip tournant : sous la traverse de l'étrier, à côté du bras droit
-P19 = [44, 63, 207]       # clip sur le bras droit de l'étrier, sous l'axe
-sh40 = lambda p: [p[0], p[1], p[2] - 40]
-P29 = sh40(P2)            # même clip sur le manchon qu'en v0.5, tête 40 mm plus bas
+# 9/12 : le servo d'inclinaison est embarqué sur la tête (côté droit) ; la boucle d'inclinaison passe donc À GAUCHE
+# (le côté droit du dos de la tête est pris par le servo et son berceau) : le faisceau longe la traverse vers le bras gauche.
+P19 = [-44, 63, 207]      # clip sur le bras gauche de l'étrier, sous l'axe
+P29 = [-45, 76, 214]      # clip sur le bord gauche de la bride du manchon
 # v0.9 du 8/12 (2e version) : l'ESC est plaqué debout contre l'arrière de la tête (il bascule avec elle). Les 9 phases ne passent
-# aucune boucle ; le faisceau (15 V + masse + 3 DShot, avec les fils du TCRT5000 et du lecteur NFC) passe les deux boucles.
+# aucune boucle ; le faisceau (15 V + masse + 3 DShot, avec les fils du TCRT5000, du lecteur NFC et, depuis le 9/12, du servo
+# d'inclinaison) passe les deux boucles.
 MOD9_PAN = [
-    dict(id="esc_in", n="Faisceau → bras droit de l'étrier (15 V + masse + 3 DShot, TCRT5000, NFC)", c="h", r=3.0, P=[R9, [33, 56, 200], [38, 64, 205], P19], fix="Longe la traverse puis le bras droit jusqu'au clip sous l'axe, 1 collier."),
-    dict(id="srvt", n="Câble du servo d'inclinaison", c="s", r=1.4, P=[[84, 28, 222], [78, 22, 206], [56, 20, 203], [42, 25, 200], [36, 44, 195], R9], fix="Rejoint le faisceau au clip sous la traverse, 1 collier sur le berceau du servo."),
+    dict(id="esc_in", n="Faisceau → bras gauche de l'étrier (15 V + masse + 3 DShot, 6 V + signal du servo d'inclinaison, TCRT5000, NFC)", c="h", r=3.0, P=[R9, [20, 53, 193], [-20, 53, 193], [-33, 56, 200], [-38, 64, 205], P19], fix="Du clip sous la traverse, longe la traverse vers la gauche (au-dessus de l'arc d'appui) puis le bras gauche jusqu'au clip sous l'axe, 2 colliers."),
 ]
-MOD9_TILT = [dict(c, P=[P29, [46, 77.5, 238], [46, 77, 252], [42, 68, 266], [32, 60, 278], [21, 59, 285]], fix="Câble Dupont 3 fils : de la fiche (qui monte à 60° derrière le bas droit de l'ESC, 4 mm derrière le bout des vis), passe à droite de l'ESC puis descend le long de la bride avec le faisceau. Alimenter en 3,3 V.") for c in MOD_TILT if c["id"] == "prox"]
+MOD9_TILT = [dict(c, P=[P29, [-47, 77.5, 238], [-46, 77, 252], [-42, 68, 266], [-32, 60, 276], [-10, 58, 280], [12, 58, 284], [21, 59, 285]], fix="Câble Dupont 3 fils : du clip de la bride (côté gauche), monte le long du bord gauche de la bride, passe derrière l'ESC (au-dessus de ses écrous) jusqu'à la fiche (qui monte à 60° derrière le bas droit de l'ESC). Alimenter en 3,3 V.") for c in MOD_TILT if c["id"] == "prox"]
 MOD9_TILT += [
-    dict(id="esc_in2", n="Faisceau → ESC (15 V + masse + 3 DShot)", c="h", r=3.0, P=[P29, [47, 77, 236], [46.5, 76, 254], [42, 69, 262], [32, 68.5, 262], [20, 68.5, 262]], fix="Du clip du manchon, monte le long du bord droit de la bride (1 collier), passe derrière la patte droite du support et arrive sur les pastilles d'alimentation (bas de l'ESC)."),
+    dict(id="esc_in2", n="Faisceau → ESC (15 V + masse + 3 DShot)", c="h", r=3.0, P=[P29, [-47, 77, 236], [-46.5, 76, 254], [-42, 69, 266], [-26, 64, 265.5], [-4, 64.5, 265.5]], fix="Du clip de la bride (côté gauche), monte le long du bord gauche de la bride (1 collier), passe derrière la patte gauche du support et arrive par la gauche sur les pastilles d'alimentation (bas de l'ESC), sous ses écrous."),
+    dict(id="srvt", n="Câble du servo d'inclinaison (6 V + signal G7)", c="s", r=1.4, P=[[80.5, 62, 221], [80.5, 66, 212], [70, 76, 204], [40, 78, 197], [0, 78, 196], [-30, 78, 197], [-44, 77.5, 205], P29], fix="Sort sous le corps du servo (côté opposé au palonnier), passe sous le berceau puis sous la bride du manchon (2 colliers) jusqu'au clip de gauche, où il rejoint le faisceau. Le servo bascule avec la tête : seul le faisceau passe la boucle d'inclinaison."),
     dict(id="mot0", n="ESC → moteur du haut (3 phases)", c="m", r=1.6, P=[[-14, 68, 288], [-21, 68.5, 287], [-26, 73, 285], [-30, 82, 284], [-30, 92, 284], [-30, 102, 284]], fix="5 cm : du bord gauche de l'ESC directement dans le trou du haut de la plaque arrière, juste à côté (le trou Ø16 est un passe-fil, pas un trou de vis)."),
-    dict(id="mot1", n="ESC → moteur bas gauche (3 phases)", c="m", r=1.6, P=[[-12, 68, 272], [-22, 68, 266], [-34, 68, 264], [-43, 72, 262], [-45, 77.5, 245], [-45, 77.5, 212], [-40, 77.5, 196], [-30.1, 77, 180], [-30.1, 86, 180], [-30.1, 92, 180], [-30.1, 102, 180]], fix="Passe derrière la patte gauche du support, descend le long du bord gauche de la bride du manchon (1 collier), puis entre par le trou bas gauche."),
-    dict(id="mot2", n="ESC → moteur bas droit (3 phases)", c="m", r=1.6, P=[[12, 68, 290], [24, 68, 288], [33, 70, 284], [40, 74, 274], [46, 78, 262], [54, 78, 248], [60, 77.5, 236], [60, 86, 232], [60, 92, 232], [60, 102, 232]], fix="Du bord droit de l'ESC, descend le long du bord droit de la bride avec le faisceau (1 collier), puis entre par le trou bas droit."),
+    dict(id="mot1", n="ESC → moteur bas gauche (3 phases)", c="m", r=1.6, P=[[-12, 68, 272], [-22, 68, 266], [-34, 68, 264], [-43, 72, 262], [-45, 77.5, 245], [-45, 77.5, 212], [-40, 77.5, 196], [-30.1, 77, 180], [-30.1, 86, 180], [-30.1, 92, 180], [-30.1, 102, 180]], fix="Passe derrière la patte gauche du support, descend le long du bord gauche de la bride du manchon avec le faisceau (1 collier), puis entre par le trou bas gauche."),
+    dict(id="mot2", n="ESC → moteur bas droit (3 phases)", c="m", r=1.6, P=[[12, 68, 290], [24, 68, 288], [33, 70, 284], [42, 75, 276], [52, 77.5, 270], [55.3, 77.5, 260], [55.3, 77.5, 242], [58, 80, 236], [60, 86, 232], [60, 92, 232], [60, 102, 232]], fix="Du bord droit de l'ESC, passe au-dessus de la patte droite du support, descend dans la goulotte du berceau du servo (entre le servo et la plaque arrière) et entre par le trou bas droit."),
 ]
 MOD9_TILT.append(dict(id="nfc", n="Lecteur NFC PN532 (I2C : 3,3 V, masse, SDA G16, SCL G17)", c="s", r=1.3,
-    P=[P29, [47, 77.5, 238], [46, 77, 254], [42, 69, 268], [34, 62, 284], [12, 62, 304], [-12, 62, 305], [-24, 68, 296], [-29, 76, 282], [-30, 86, 274], [-30, 100, 272], [-27, 112, 261.5], [-24, 140, 261], [-20, 152, 261], [-6, 156.5, 261.5]],
-    fix="4 fils soudés sur la carte (sans connecteur). Monte avec le faisceau, passe derrière l'ESC (au-dessus de la fiche du TCRT5000), contourne son bord gauche, entre dans le trou du haut de la plaque arrière, sous le support Hall, puis sous le moteur du haut jusqu'au bas de la carte. ATTENTION : ce dernier tronçon passe à ≈ 7 mm de la roue du haut (8 000 tr/min) : glisse les 4 fils dans une gaine thermo et plaque-les par 2 points de colle chaude (ou un collier adhésif) sous le moteur, puis vérifie à la main, roue arrêtée, qu'aucun fil ne peut l'atteindre. Interrupteurs de la carte : I2C (SW1 ON, SW2 OFF)."))
+    P=[P29, [-47, 77.5, 238], [-46, 77, 254], [-42, 70, 268], [-36, 72, 276], [-29, 76, 282], [-30, 86, 274], [-30, 100, 272], [-27, 112, 261.5], [-24, 140, 261], [-20, 152, 261], [-6, 156.5, 261.5]],
+    fix="4 fils soudés sur la carte (sans connecteur). Monte avec le faisceau le long du bord gauche de la bride, entre dans le trou du haut de la plaque arrière, sous le support Hall, puis sous le moteur du haut jusqu'au bas de la carte. ATTENTION : ce dernier tronçon passe à ≈ 7 mm de la roue du haut (8 000 tr/min) : glisse les 4 fils dans une gaine thermo et plaque-les par 2 points de colle chaude (ou un collier adhésif) sous le moteur, puis vérifie à la main, roue arrêtée, qu'aucun fil ne peut l'atteindre. Interrupteurs de la carte : I2C (SW1 ON, SW2 OFF)."))
 # v0.9 du 9/12 : platine à DROITE, contre le tiroir (batterie, moteur de la roue, servo d'orientation et clip A9 sont à droite),
 # 60 mm de large (x 26..86 : entre la goulotte et le berceau), y -205..-60 ; cartes retournées bout pour bout : module PD, fusible
 # et Wago devant (près du port de la batterie et de l'interrupteur), pilotes et 6 V derrière (près du servo treuil).
@@ -241,7 +243,7 @@ LOOPS = {
  "v6": dict(pan=dict(A=flip(A), R=flip(Rp)), tilt=dict(P1=flip(P1), P2=flip(P2), oz=200, sag=[-10, 0, 16])),
 }
 LOOPS["v7"] = LOOPS["v5"]; LOOPS["v8"] = LOOPS["v5"]
-LOOPS["v9"] = dict(pan=dict(A=A9, R=R9, C=[0, 40], rad=40), tilt=dict(P1=P19, P2=P29, oz=232, sag=[8, 0, -10], C=[0, 40]))
+LOOPS["v9"] = dict(pan=dict(A=A9, R=R9, C=[0, 40], rad=40), tilt=dict(P1=P19, P2=P29, oz=232, sag=[-8, 0, -10], C=[0, 40]))   # 9/12 : boucle à gauche
 
 # ---------------- maillages des cartes et fixations ----------------
 def box(a, b): m = trimesh.creation.box(extents=np.array(b) - np.array(a)); m.apply_translation((np.array(a) + np.array(b)) / 2); return m
