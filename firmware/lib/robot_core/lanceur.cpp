@@ -17,6 +17,7 @@ const char* nomEtat(EtatLanceur e) {
     case EtatLanceur::ALIMENTATION: return "alimentation";
     case EtatLanceur::APRES_TIR: return "tir";
     case EtatLanceur::DEFAUT: return "DEFAUT";
+    case EtatLanceur::PAUSE: return "pause";
   }
   return "?";
 }
@@ -33,7 +34,8 @@ bool Lanceur::choisirExercice(int n, uint32_t graine) {
   ex_ = ex;
   seq_.demarrer(ex, graine);
   // En séance : le prochain pas vient du nouvel exercice.
-  if (etat_ == EtatLanceur::DEMARRAGE || etat_ == EtatLanceur::PREPARATION) changerExercice_ = true;
+  if (etat_ == EtatLanceur::DEMARRAGE || etat_ == EtatLanceur::PREPARATION || etat_ == EtatLanceur::PAUSE)
+    changerExercice_ = true;
   return true;
 }
 
@@ -85,7 +87,18 @@ void Lanceur::preparer(const Pas& pas, uint32_t now, uint32_t attenteMin) {
 
 bool Lanceur::demarrer(uint32_t now, uint32_t graine) {
   if (!ex_ || !prog_ || etat_ == EtatLanceur::DEFAUT) return false;
+  if (etat_ == EtatLanceur::PAUSE) {
+    // reprise : les roues tournent encore, on revise et on repart
+    alim_.activer(true);
+    if (changerExercice_) pas_ = seq_.suivant();
+    preparer(pas_, now, 300);
+    tProchain_ = tPret_;
+    changerExercice_ = false;
+    etat_ = EtatLanceur::PREPARATION;
+    return true;
+  }
   if (etat_ != EtatLanceur::ARRET) return true;
+  tirs_ = 0;   // balles tirées pendant cette séance
   seq_.demarrer(ex_, graine);
   alim_.activer(true);
   pas_ = seq_.suivant();
@@ -103,6 +116,16 @@ bool Lanceur::demarrer(uint32_t now, uint32_t graine) {
   latence_ = (float)p_.avanceAlimMs;
   etat_ = EtatLanceur::DEMARRAGE;
   return true;
+}
+
+void Lanceur::pause(uint32_t now) {
+  if (etat_ == EtatLanceur::ARRET || etat_ == EtatLanceur::DEFAUT || etat_ == EtatLanceur::PAUSE) return;
+  // balle déjà partie : la reprise commence par le pas suivant
+  if (etat_ == EtatLanceur::APRES_TIR) pas_ = seq_.suivant();
+  if (changerExercice_) { pas_ = seq_.suivant(); changerExercice_ = false; }
+  alim_.activer(false);
+  tPause_ = now;
+  etat_ = EtatLanceur::PAUSE;
 }
 
 void Lanceur::arreter() {
@@ -137,6 +160,15 @@ SortiesLanceur Lanceur::maj(uint32_t now, const EntreesAlim& e) {
       for (float& v : s.consigne.v) v = 0.0f;
       s.alim.roue = Roue4::ARRET;
       if (etat_ == EtatLanceur::DEFAUT) s.alim.plateau = 0;
+      return s;
+
+    case EtatLanceur::PAUSE:
+      s.alim.roue = Roue4::ARRET;
+      if (!atteint(now, tPause_ + p_.pauseMaxMs)) break;
+      etat_ = EtatLanceur::ARRET;
+      s.moteurs = false;
+      s.consigne = cons_;
+      for (float& v : s.consigne.v) v = 0.0f;
       return s;
 
     case EtatLanceur::DEMARRAGE:

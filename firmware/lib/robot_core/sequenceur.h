@@ -15,11 +15,13 @@ class Sequenceur {
   // "tout" → un pas entier tiré au sort.
   Pas suivant();
   uint32_t numero() const { return compte_; }   // nombre de pas déjà donnés
+  uint8_t dernierIndex() const { return dernier_; }   // indice dans la séquence du dernier pas donné
 
  private:
   uint32_t aleatoire(uint32_t n);
   const Exercice* ex_ = nullptr;
   uint32_t index_ = 0, compte_ = 0, etat_ = 1;
+  uint8_t dernier_ = 0;
 };
 
 // Période entre deux balles (ms) pour une cadence en balles/min.

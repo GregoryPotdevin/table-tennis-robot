@@ -6,6 +6,7 @@
 
 #include "app.h"
 #include "config.h"
+#include "ble.h"
 #include "dshot.h"
 
 namespace app {
@@ -37,12 +38,28 @@ bool demarrer(Print& out) {
   if (!g.programmeOk) { out.println("exercices.json invalide : rien à lancer"); return false; }
   g.viseeManuelle = false;
   g.rouesManuel = false;
+  g.finRoue4Manuel = millis();
+  bool reprise = g.lanceur.etat() == EtatLanceur::PAUSE;
   if (!g.lanceur.demarrer(millis(), esp_random())) {
     out.println(g.lanceur.defaut() ? "en défaut : « reset » d'abord" : "aucun exercice choisi");
     return false;
   }
+  if (reprise) {
+    out.printf("reprise : exercice %d, %d balles/min\n", g.lanceur.exercice()->n, g.lanceur.cadence());
+    return true;
+  }
   out.printf("départ : exercice %d, %d balles/min (montée en vitesse)\n", g.lanceur.exercice()->n, g.lanceur.cadence());
   return true;
+}
+
+void pause(Print& out) {
+  if (!g.lanceur.enSeance() || g.lanceur.etat() == EtatLanceur::PAUSE) {
+    out.println("pas de séance en cours");
+    return;
+  }
+  g.lanceur.pause(millis());
+  out.printf("pause : plus de balle, les roues tournent encore (arrêt auto après %lu s) ; « start » pour reprendre\n",
+             (unsigned long)(g.reg.pauseMax / 1000));
 }
 
 void arreter(Print& out) {
@@ -68,12 +85,19 @@ void etat(Print& out) {
   out.printf("capteur de passage (%s) : %s, %lu fronts | NFC : %s\n",
              g.reg.modeCapteur >= 0.5f ? "sortie" : "avant les roues", g.alim.balle() ? "balle" : "vide",
              (unsigned long)g.alim.fronts(), g.nfc.present() ? "ok" : "absent");
+#if CAPTEUR_GOULOTTE_ACTIF || CAPTEUR_TIR_ACTIF
+  out.printf("goulotte : %s | sortie de la tête : %s, %lu passages\n",
+             g.alim.goulotte() < 0 ? "-" : g.alim.goulotte() ? "pleine" : "libre",
+             g.alim.sortie() < 0 ? "-" : g.alim.sortie() ? "balle" : "libre", (unsigned long)a.sorties());
+#endif
+  out.printf("firmware %s (%s) | Bluetooth : %s\n", cfg::FW_VERSION, FW_BUILD,
+             BLE_ACTIF ? (ble::connecte() ? "appli connectée" : "en attente") : "désactivé");
 }
 
 static void aide(Print& out) {
   out.println(
       "Commandes :\n"
-      "  start | stop | reset          marche, arrêt (en rampe), effacer un défaut\n"
+      "  start | pause | stop | reset  marche (ou reprise), pause, arrêt (en rampe), effacer un défaut\n"
       "  etat | liste | ex <n>         état, exercices, choisir l'exercice n\n"
       "  cadence <n>                   balles/min (0 = celle de l'exercice)\n"
       "  niveau <1-3> | lat <-1..1> | vitesse <0.3-2>\n"
@@ -135,6 +159,7 @@ void executer(const char* ligneBrute, Print& out) {
   if (!strcmp(c, "aide") || !strcmp(c, "?") || !strcmp(c, "help")) aide(out);
   else if (!strcmp(c, "start") || !strcmp(c, "go")) demarrer(out);
   else if (!strcmp(c, "stop")) arreter(out);
+  else if (!strcmp(c, "pause")) pause(out);
   else if (!strcmp(c, "reset")) {
     if (hw::arretUrgence()) { out.println("arrêt d'urgence toujours enclenché"); return; }
     g.urgence = false;

@@ -6,6 +6,7 @@ void Sequenceur::demarrer(const Exercice* ex, uint32_t graine) {
   ex_ = ex;
   index_ = 0;
   compte_ = 0;
+  dernier_ = 0;
   etat_ = graine ? graine : 0x9E3779B9u;
 }
 
@@ -21,8 +22,11 @@ Pas Sequenceur::suivant() {
   Pas p{};
   if (!ex_ || ex_->nbPas == 0) return p;
   p = ex_->pas[index_ % ex_->nbPas];
+  dernier_ = (uint8_t)(index_ % ex_->nbPas);
   if (ex_->alea != ALEA_AUCUN) {
-    const Pas& tire = ex_->pas[aleatoire(ex_->nbPas)];
+    uint32_t k = aleatoire(ex_->nbPas);
+    const Pas& tire = ex_->pas[k];
+    if (ex_->alea == ALEA_TOUT) dernier_ = (uint8_t)k;
     switch (ex_->alea) {
       case ALEA_POSITION:
         p.position = tire.position;

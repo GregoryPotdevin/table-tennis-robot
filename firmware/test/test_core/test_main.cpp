@@ -3,6 +3,8 @@
 //   g++ seul   : test/gxx/lancer.sh
 #include <unity.h>
 
+#include <ArduinoJson.h>
+
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -16,6 +18,7 @@
 #include "programme.h"
 #include "reglages.h"
 #include "sequenceur.h"
+#include "telemetrie.h"
 #include "visee.h"
 #include "vitesses.h"
 
@@ -337,29 +340,160 @@ void test_alim_inversion_plateau() {
   TEST_ASSERT_EQUAL(-sens[3], sens[4]);
 }
 
-void test_alim_plateau_jamais_continu() {
-  // capteur de goulotte toujours « vide » : des pas espacés, jamais en continu
+void test_alim_plateau_goulotte() {
+  // capteur de goulotte : le plateau tourne seulement si la goulotte est libre
+  // depuis 500 ms ET la roue à 4 bras arrêtée ; il s'arrête dès qu'une balle
+  // arrive, puis recule un peu.
   Alimentation a;
   ParamsAlim p = paramsTest();
   p.capteurGoulotte = true;
+  p.goulotteLibreMs = 500;
+  p.plateauMaxMs = 3000;
+  p.plateauReculMs = 40;
   a.configurer(p);
   EntreesAlim e;
   e.goulottePleine = 0;
-  for (uint32_t t = 0; t < 3000; t += 5) TEST_ASSERT_EQUAL(0, a.maj(t, e).plateau);   // hors séance : rien
+  for (uint32_t t = 0; t < 2000; t += 5) TEST_ASSERT_EQUAL(0, a.maj(t, e).plateau);   // hors séance : rien
   a.activer(true);
-  int actif = 0, total = 0;
-  for (uint32_t t = 3000; t < 13000; t += 5) {
-    total++;
-    if (a.maj(t, e).plateau) actif++;
-  }
-  // 300 ms de pas toutes les 1000 ms au plus
-  TEST_ASSERT_TRUE(actif * 1.0 / total <= 0.31);
-  TEST_ASSERT_TRUE(a.nbPasPlateau() >= 9 && a.nbPasPlateau() <= 11);
-  // goulotte pleine : plus de pas
+  // la goulotte se vide à 2005 ms : le plateau attend 500 ms
   e.goulottePleine = 1;
-  uint32_t avant = a.nbPasPlateau();
-  for (uint32_t t = 13000; t < 20000; t += 5) a.maj(t, e);
-  TEST_ASSERT_EQUAL(avant, a.nbPasPlateau());
+  a.maj(2000, e);
+  e.goulottePleine = 0;
+  uint32_t t = 2005;
+  for (; t < 2500; t += 5) TEST_ASSERT_EQUAL(0, a.maj(t, e).plateau);   // < 500 ms : attend
+  int8_t sens = 0;
+  for (; t < 2520; t += 5) sens = a.maj(t, e).plateau;
+  TEST_ASSERT_TRUE(sens != 0);                       // tourne
+  TEST_ASSERT_EQUAL(1u, a.nbPasPlateau());
+  // une balle arrive devant le capteur : arrêt et recul (sens opposé) pendant 40 ms
+  e.goulottePleine = 1;
+  int recul = 0;
+  for (uint32_t k = 0; k < 100; k += 5, t += 5) {
+    int8_t pl = a.maj(t, e).plateau;
+    if (pl == -sens) recul += 5;
+    else TEST_ASSERT_EQUAL(0, pl);
+  }
+  TEST_ASSERT_TRUE(recul >= 35 && recul <= 45);
+  // goulotte pleine : immobile
+  for (uint32_t k = 0; k < 3000; k += 5, t += 5) TEST_ASSERT_EQUAL(0, a.maj(t, e).plateau);
+  // la roue à 4 bras tourne (alimentation) : le plateau ne bouge pas même si la goulotte se vide
+  e.goulottePleine = 0;
+  e.balle = true;
+  a.maj(t, e);
+  TEST_ASSERT_TRUE(a.demanderTir(t));
+  for (uint32_t k = 0; k < 800; k += 5, t += 5) {
+    SortiesAlim s = a.maj(t, e);
+    TEST_ASSERT_TRUE(s.roue == Roue4::AVANT);
+    TEST_ASSERT_EQUAL(0, s.plateau);
+  }
+  // tir : la roue s'arrête, la goulotte est libre depuis > 500 ms → le plateau repart
+  e.balle = false; e.descendants = 1;
+  a.maj(t, e); t += 5;
+  e.descendants = 0;
+  bool tir = false;
+  for (uint32_t k = 0; k < 30; k += 5, t += 5) tir |= a.maj(t, e).tir;
+  TEST_ASSERT_TRUE(tir);
+  TEST_ASSERT_TRUE(a.maj(t, e).plateau != 0);
+  // jamais plus de plateauMaxMs d'affilée sans balle : pause, puis inversion
+  int continu = 0, maxContinu = 0, pauses = 0;
+  int8_t prec = 1;
+  for (uint32_t k = 0; k < 12000; k += 5, t += 5) {
+    int8_t pl = a.maj(t, e).plateau;
+    continu = pl ? continu + 5 : 0;
+    if (continu > maxContinu) maxContinu = continu;
+    if (!pl && prec) pauses++;
+    prec = pl;
+  }
+  TEST_ASSERT_TRUE(maxContinu <= 3005);
+  TEST_ASSERT_TRUE(pauses >= 2);
+}
+
+void test_alim_capteur_sortie() {
+  ParamsAlim p = paramsTest();
+  p.capteurTir = true;
+  p.delaiSortieMaxMs = 300;
+  p.sortieBloqueeMs = 400;
+  // 1) la balle quitte le manchon puis passe la sortie : tir confirmé et compté
+  {
+    Alimentation a;
+    a.configurer(p);
+    a.activer(true);
+    EntreesAlim e;
+    e.balle = true; e.sortie = 0;
+    a.maj(0, e);
+    a.demanderTir(0);
+    e.balle = false; e.descendants = 1;
+    TEST_ASSERT_FALSE(a.maj(100, e).tir);
+    e.descendants = 0;
+    SortiesAlim s = a.maj(110, e);
+    TEST_ASSERT_FALSE(s.tir);                        // pas encore vue à la sortie
+    TEST_ASSERT_TRUE(s.roue == Roue4::AVANT);
+    e.sortieMontants = 1;                            // passage bref vu par l'interruption
+    s = a.maj(120, e);
+    TEST_ASSERT_TRUE(s.tir);
+    TEST_ASSERT_EQUAL(1u, a.tirs());
+    TEST_ASSERT_EQUAL(1u, a.sorties());
+  }
+  // 2) passage à la sortie vu dans la même mise à jour que la disparition : tir aussi
+  {
+    Alimentation a;
+    a.configurer(p);
+    a.activer(true);
+    EntreesAlim e;
+    e.balle = true; e.sortie = 0;
+    a.maj(0, e);
+    a.demanderTir(0);
+    e.balle = false; e.descendants = 1; e.sortieMontants = 1;
+    a.maj(100, e);
+    e.descendants = 0; e.sortieMontants = 0;
+    TEST_ASSERT_TRUE(a.maj(110, e).tir);
+  }
+  // 3) la balle quitte le manchon mais ne sort pas : bourrage à la sortie, sans nouvel essai
+  {
+    Alimentation a;
+    a.configurer(p);
+    a.activer(true);
+    EntreesAlim e;
+    e.balle = true; e.sortie = 0;
+    a.maj(0, e);
+    a.demanderTir(0);
+    e.balle = false; e.descendants = 1;
+    a.maj(100, e);
+    e.descendants = 0;
+    SortiesAlim s;
+    for (uint32_t t = 110; t < 500; t += 5) s = a.maj(t, e);
+    TEST_ASSERT_TRUE(a.defaut() == DefautAlim::BOURRAGE_SORTIE);
+    TEST_ASSERT_TRUE(s.roue == Roue4::ARRET);
+    TEST_ASSERT_EQUAL(0u, a.tirs());
+    TEST_ASSERT_FALSE(a.demanderTir(600));
+    TEST_ASSERT_EQUAL_STRING("bourrage a la sortie", nomDefaut(a.defaut()));
+  }
+  // 4) capteur de sortie masqué en continu en séance : bourrage
+  {
+    Alimentation a;
+    a.configurer(p);
+    a.activer(true);
+    EntreesAlim e;
+    e.sortie = 1;
+    for (uint32_t t = 0; t < 300; t += 5) a.maj(t, e);
+    TEST_ASSERT_TRUE(a.defaut() == DefautAlim::AUCUN);
+    for (uint32_t t = 300; t < 500; t += 5) a.maj(t, e);
+    TEST_ASSERT_TRUE(a.defaut() == DefautAlim::BOURRAGE_SORTIE);
+  }
+  // 5) capteur absent (-1) : comportement d'origine
+  {
+    Alimentation a;
+    a.configurer(p);
+    a.activer(true);
+    EntreesAlim e;
+    e.balle = true;
+    a.maj(0, e);
+    a.demanderTir(0);
+    e.balle = false; e.descendants = 1;
+    a.maj(100, e);
+    e.descendants = 0;
+    TEST_ASSERT_TRUE(a.maj(110, e).tir);
+  }
 }
 
 void test_alim_pas_preventif_et_vide() {
@@ -567,6 +701,177 @@ void test_reglages() {
   }
 }
 
+void test_lanceur_pause() {
+  configurerLanceur();
+  lanceur.choisirExercice(5, 1);   // TIC-TAC
+  lanceur.demarrer(0, 1);
+  Simu sim;
+  SortiesLanceur s;
+  uint32_t t = 0;
+  int n = 0;
+  for (; t < 15000 && n < 3; t += 2) {
+    s = lanceur.maj(t, sim.entrees(t));
+    if (s.alim.tir) n++;
+    sim.appliquer(s.alim, t, 2);
+  }
+  TEST_ASSERT_EQUAL(3, n);
+  lanceur.pause(t);
+  TEST_ASSERT_TRUE(lanceur.etat() == EtatLanceur::PAUSE);
+  TEST_ASSERT_TRUE(lanceur.enSeance());
+  // en pause : roues à vitesse, plus aucune balle
+  for (uint32_t k = 0; k < 5000; k += 2, t += 2) {
+    s = lanceur.maj(t, sim.entrees(t));
+    TEST_ASSERT_TRUE(s.moteurs);
+    TEST_ASSERT_TRUE(s.consigne.v[0] > 0);
+    TEST_ASSERT_FALSE(s.alim.tir);
+    TEST_ASSERT_TRUE(s.alim.roue == Roue4::ARRET);
+    sim.appliquer(s.alim, t, 2);
+  }
+  // reprise : la balle suivante part vite (pas de nouvelle rampe de 2,5 s)
+  TEST_ASSERT_TRUE(lanceur.demarrer(t, 1));
+  uint32_t t0 = t;
+  bool tir = false;
+  for (; t < t0 + 2000 && !tir; t += 2) {
+    s = lanceur.maj(t, sim.entrees(t));
+    tir = s.alim.tir;
+    sim.appliquer(s.alim, t, 2);
+  }
+  TEST_ASSERT_TRUE(tir);
+  TEST_ASSERT_EQUAL(4u, lanceur.tirs());
+  // pause trop longue : arrêt complet
+  lanceur.pause(t);
+  for (uint32_t k = 0; k < 61000; k += 10, t += 10) s = lanceur.maj(t, sim.entrees(t));
+  TEST_ASSERT_TRUE(lanceur.etat() == EtatLanceur::ARRET);
+  TEST_ASSERT_FALSE(s.moteurs);
+  TEST_ASSERT_EQUAL_STRING("arret", nomEtat(lanceur.etat()));
+  TEST_ASSERT_EQUAL_STRING("pause", nomEtat(EtatLanceur::PAUSE));
+}
+
+// ---------------------------------------------------------------- télémétrie (Bluetooth)
+void test_etat_json() {
+  Instantane e;
+  e.etat = "alimentation";
+  e.ex = 8;
+  e.nomEx = "FALK \"ENB\" ÉRG";   // guillemets et accents
+  e.indexPas = 2; e.nbPas = 3;
+  e.pos = "CDL"; e.effet = "lift"; e.prof = "long";
+  e.tirs = 123; e.cadence = 45; e.niveau = 3; e.lat = -0.25f; e.vitesse = 1.0f;
+  e.defaut = "bourrage"; e.tentatives = 2;
+  e.pan = 16.04f; e.tilt = -0.04f;
+  e.v[0] = 12.34f; e.v[1] = 7.0f; e.v[2] = 6.96f;
+  e.armees = true; e.balle = 1; e.goulotte = -1; e.sortie = 0;
+  e.ms = 4000000000u;
+  char buf[512];
+  size_t n = formaterEtat(e, buf, sizeof buf);
+  TEST_ASSERT_TRUE(n > 0 && n < 400);            // tient dans quelques notifications
+  TEST_ASSERT_EQUAL(n, strlen(buf));
+  TEST_ASSERT_TRUE(buf[n - 1] == '\n');          // une ligne par état (réassemblage côté appli)
+  TEST_ASSERT_TRUE(strchr(buf, '\n') == buf + n - 1);
+  JsonDocument d;
+  TEST_ASSERT_TRUE(deserializeJson(d, buf) == DeserializationError::Ok);
+  TEST_ASSERT_EQUAL_STRING("alimentation", d["m"].as<const char*>());
+  TEST_ASSERT_EQUAL_STRING("FALK \"ENB\" ÉRG", d["nom"].as<const char*>());
+  TEST_ASSERT_EQUAL(8, d["ex"].as<int>());
+  TEST_ASSERT_EQUAL(2, d["pas"].as<int>());
+  TEST_ASSERT_EQUAL(123, d["t"].as<int>());
+  TEST_ASSERT_EQUAL(45, d["cad"].as<int>());
+  TEST_ASSERT_FLOAT_WITHIN(1e-6, -0.3f, d["lat"].as<float>());   // 1 décimale
+  TEST_ASSERT_FLOAT_WITHIN(1e-6, 16.0f, d["pan"].as<float>());
+  TEST_ASSERT_FLOAT_WITHIN(1e-6, 12.3f, d["v"][0].as<float>());
+  TEST_ASSERT_FLOAT_WITHIN(1e-6, 7.0f, d["v"][2].as<float>());
+  TEST_ASSERT_TRUE(d["V"].isNull());              // tension inconnue
+  TEST_ASSERT_EQUAL(1, d["cap"]["b"].as<int>());
+  TEST_ASSERT_EQUAL(-1, d["cap"]["g"].as<int>());
+  TEST_ASSERT_EQUAL_STRING("bourrage", d["def"].as<const char*>());
+  TEST_ASSERT_EQUAL(4000000000u, d["ms"].as<uint32_t>());
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"tilt\":0,"));   // pas de « -0 » pour -0,04°
+  // tension connue, NaN → null (JSON valide)
+  e.tension = 14.86f;
+  e.v[1] = NAN;
+  n = formaterEtat(e, buf, sizeof buf);
+  JsonDocument d2;
+  TEST_ASSERT_TRUE(deserializeJson(d2, buf) == DeserializationError::Ok);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6, 14.9f, d2["V"].as<float>());
+  TEST_ASSERT_TRUE(d2["v"][1].isNull());
+  // tampon trop petit : rien (jamais de JSON tronqué)
+  TEST_ASSERT_EQUAL(0u, formaterEtat(e, buf, 40));
+  TEST_ASSERT_EQUAL(0, buf[0]);
+}
+
+void test_decoupe_utf8() {
+  // « é » = 2 octets, « € » = 3 octets
+  const char* s = "aé€b";
+  size_t len = strlen(s);
+  TEST_ASSERT_EQUAL(7u, len);
+  TEST_ASSERT_EQUAL(1u, coupeUtf8(s, len, 1));
+  TEST_ASSERT_EQUAL(1u, coupeUtf8(s, len, 2));   // ne coupe pas « é »
+  TEST_ASSERT_EQUAL(3u, coupeUtf8(s, len, 3));
+  TEST_ASSERT_EQUAL(3u, coupeUtf8(s, len, 4));   // ni « € »
+  TEST_ASSERT_EQUAL(3u, coupeUtf8(s, len, 5));
+  TEST_ASSERT_EQUAL(6u, coupeUtf8(s, len, 6));
+  TEST_ASSERT_EQUAL(7u, coupeUtf8(s, len, 7));
+  TEST_ASSERT_EQUAL(7u, coupeUtf8(s, len, 100));
+  // découpage d'un vrai document : morceaux ≤ taille, recollés = original
+  Reglages r;
+  reglagesParDefaut(r);
+  InfoRobot inf;
+  std::string doc = infoJson(inf, r, EXERCICES_JSON);
+  for (size_t taille : {20u, 61u, 180u, 480u}) {
+    int nb = nbMorceaux(doc.data(), doc.size(), taille);
+    TEST_ASSERT_TRUE((size_t)nb >= doc.size() / taille);
+    std::string recolle;
+    for (int k = 0; k < nb; k++) {
+      std::string m = morceau(doc.data(), doc.size(), taille, k);
+      char tete[24];
+      snprintf(tete, sizeof tete, "%d/%d|", k, nb);
+      TEST_ASSERT_TRUE(m.compare(0, strlen(tete), tete) == 0);
+      std::string data = m.substr(strlen(tete));
+      TEST_ASSERT_TRUE(data.size() <= taille && data.size() > 0);
+      TEST_ASSERT_TRUE(((unsigned char)data[0] & 0xC0) != 0x80);   // commence sur un caractère
+      recolle += data;
+    }
+    TEST_ASSERT_TRUE(recolle == doc);
+    TEST_ASSERT_TRUE(morceau(doc.data(), doc.size(), taille, nb).empty());
+    TEST_ASSERT_TRUE(morceau(doc.data(), doc.size(), taille, -1).empty());
+  }
+  TEST_ASSERT_EQUAL(1, nbMorceaux("", 0, 10));   // document vide : 1 morceau vide
+  TEST_ASSERT_TRUE(morceau("", 0, 10, 0) == "0/1|");
+}
+
+void test_info_json() {
+  Reglages r;
+  reglagesParDefaut(r);
+  r.panCentreUs = 1523.5f;
+  InfoRobot inf;
+  inf.version = "0.3";
+  inf.build = "abc1234";
+  inf.nfc = true;
+  std::string doc = infoJson(inf, r, EXERCICES_JSON);
+  JsonDocument d;
+  DeserializationError err = deserializeJson(d, doc);
+  TEST_ASSERT_TRUE_MESSAGE(err == DeserializationError::Ok, err.c_str());
+  TEST_ASSERT_EQUAL_STRING("PingPongBot", d["nom"].as<const char*>());
+  TEST_ASSERT_EQUAL_STRING("abc1234", d["build"].as<const char*>());
+  TEST_ASSERT_EQUAL(1, d["opt"]["nfc"].as<int>());
+  TEST_ASSERT_EQUAL(0, d["opt"]["tir"].as<int>());
+  TEST_ASSERT_FLOAT_WITHIN(1e-6, -15.0f, d["butees"]["tilt"][0].as<float>());
+  size_t n;
+  tableReglages(n);
+  TEST_ASSERT_EQUAL(n, d["reglages"].size());
+  bool trouve = false;
+  for (JsonObject o : d["reglages"].as<JsonArray>()) {
+    if (!strcmp(o["n"], "pan_centre")) {
+      trouve = true;
+      TEST_ASSERT_FLOAT_WITHIN(1e-3, 1523.5f, o["v"].as<float>());
+      TEST_ASSERT_FLOAT_WITHIN(1e-3, 1000.0f, o["min"].as<float>());
+      TEST_ASSERT_TRUE(strlen(o["a"].as<const char*>()) > 5);
+    }
+  }
+  TEST_ASSERT_TRUE(trouve);
+  TEST_ASSERT_EQUAL(12, d["programme"]["exercices"].size());
+  TEST_ASSERT_EQUAL_STRING("FALKENBERG", d["programme"]["exercices"][7]["nom"].as<const char*>());
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_dshot_trame);
@@ -582,12 +887,17 @@ int main(int, char**) {
   RUN_TEST(test_alim_tir_sortie);
   RUN_TEST(test_alim_bourrage_et_plateau);
   RUN_TEST(test_alim_inversion_plateau);
-  RUN_TEST(test_alim_plateau_jamais_continu);
+  RUN_TEST(test_alim_plateau_goulotte);
+  RUN_TEST(test_alim_capteur_sortie);
   RUN_TEST(test_alim_pas_preventif_et_vide);
   RUN_TEST(test_lanceur_seance);
   RUN_TEST(test_lanceur_bourrage);
   RUN_TEST(test_lanceur_consignes);
+  RUN_TEST(test_lanceur_pause);
   RUN_TEST(test_ndef);
   RUN_TEST(test_reglages);
+  RUN_TEST(test_etat_json);
+  RUN_TEST(test_decoupe_utf8);
+  RUN_TEST(test_info_json);
   return UNITY_END();
 }

@@ -11,6 +11,9 @@
 // ---------------------------------------------------------------------------
 // Options (0 = désactivé). Peuvent être forcées par -D dans platformio.ini.
 // ---------------------------------------------------------------------------
+#ifndef BLE_ACTIF
+#define BLE_ACTIF 1             // Bluetooth LE (appli web, « PingPongBot ») : voir src/ble.cpp
+#endif
 #ifndef WIFI_ACTIF
 #define WIFI_ACTIF 0            // petite page web en point d'accès Wi-Fi
 #endif
@@ -18,7 +21,10 @@
 #define ARRET_URGENCE_ACTIF 0   // entrée NF d'arrêt d'urgence (v0.5-v0.8 ; en v0.9 l'interrupteur coupe tout)
 #endif
 #ifndef CAPTEUR_GOULOTTE_ACTIF
-#define CAPTEUR_GOULOTTE_ACTIF 0  // capteur « goulotte pleine » (étude) : pilote le plateau
+#define CAPTEUR_GOULOTTE_ACTIF 0  // TCRT5000 « goulotte pleine » (à venir) : pilote le plateau du seau
+#endif
+#ifndef CAPTEUR_TIR_ACTIF
+#define CAPTEUR_TIR_ACTIF 0     // TCRT5000 « tir » à la sortie de la tête (à venir) : confirmation, comptage, bourrage
 #endif
 #ifndef CAPTEUR_NIVEAU_ACTIF
 #define CAPTEUR_NIVEAU_ACTIF 0  // TCRT5000 « niveau bas » dans le seau (prévu « plus tard »)
@@ -33,7 +39,13 @@
 #define NFC_ACTIF 1
 #endif
 
+#ifndef FW_BUILD
+#define FW_BUILD "local"        // remplacé par le commit en CI (PLATFORMIO_BUILD_FLAGS)
+#endif
+
 namespace cfg {
+
+constexpr const char* FW_VERSION = "0.3";
 
 // ---------------------------------------------------------------------------
 // Broches ESP32-S3 (notice v0.9, onglet Câblage, « 2 · Signaux ESP32-S3 »).
@@ -47,8 +59,9 @@ constexpr int PIN_SERVO_TILT = 7;     // servo d'inclinaison DS3218, PWM 50 Hz
 constexpr int PIN_SERVO_PLATEAU = 1;  // servo treuil 360° du plateau du seau
 constexpr int PIN_DRV_IN1 = 8;   // DRV8871 IN1 : roue à 4 bras, marche avant
 constexpr int PIN_DRV_IN2 = 9;   // DRV8871 IN2 : marche arrière (bourrage)
-constexpr int PIN_IR_PASSAGE = 10;    // « IR passage (contrôle alimentation) », plus tard → capteur de goulotte
-constexpr int PIN_IR_VITESSE_A = 11;  // plus tard (non utilisé ici)
+// Capteurs TCRT5000 à venir (options CAPTEUR_GOULOTTE_ACTIF, CAPTEUR_TIR_ACTIF) :
+constexpr int PIN_TCRT_GOULOTTE = 10; // « goulotte pleine » (ex-« IR passage ») : D0, pull-up
+constexpr int PIN_TCRT_TIR = 11;      // « tir » à la sortie de la tête (ex-« IR vitesse A ») : D0, interruption
 constexpr int PIN_IR_VITESSE_B = 12;  // plus tard (non utilisé ici)
 constexpr int PIN_LIBRE_13 = 13;      // libre en v0.9 (ancien Hall d'origine)
 constexpr int PIN_NIVEAU_BAS = 14;    // TCRT5000 de niveau bas (plus tard)
@@ -147,7 +160,18 @@ constexpr uint8_t PLATEAU_PAS_AVANT_INVERSION = 2;
 constexpr uint16_t PLATEAU_TOUS_LES_N_TIRS = 0;   // pas préventif (0 = jamais)
 constexpr float PLATEAU_NEUTRE_US = 1500.0f;
 constexpr float PLATEAU_DELTA_US = 250.0f;    // vitesse du treuil pendant un pas
-constexpr bool CAPTEUR_GOULOTTE_PLEINE_NIVEAU_BAS = true;
+constexpr bool CAPTEUR_GOULOTTE_PLEINE_NIVEAU_BAS = true;  // D0 LOW = balle devant le capteur de goulotte
+// Plateau avec capteur de goulotte : il ne tourne que si la goulotte est libre
+// depuis GOULOTTE_LIBRE_MS et la roue à 4 bras arrêtée ; il s'arrête dès qu'une
+// balle arrive devant le capteur, puis recule de PLATEAU_RECUL_DEG.
+constexpr uint32_t GOULOTTE_LIBRE_MS = 500;
+constexpr uint32_t PLATEAU_MAX_MS = 4000;      // rotation sans balle → pause (PLATEAU_INTERVALLE_MIN_MS), inversion
+constexpr float PLATEAU_RECUL_DEG = 7.5f;      // 5 à 10°
+constexpr float PLATEAU_DEG_PAR_S = 180.0f;    // vitesse du treuil à ±PLATEAU_DELTA_US (à mesurer)
+// Capteur de tir à la sortie de la tête (en plus de celui du manchon, « balle prête »)
+constexpr bool TCRT_TIR_NIVEAU_BAS = true;     // D0 LOW = balle vue
+constexpr uint32_t SORTIE_DELAI_MAX_MS = 300;  // balle partie du manchon, pas vue à la sortie → bourrage sortie
+constexpr uint32_t SORTIE_BLOQUEE_MS = 400;    // sortie masquée en continu → bourrage sortie
 constexpr bool NIVEAU_BAS_NIVEAU_BAS = false; // TCRT du seau : HIGH = plus de balle devant (à vérifier)
 
 // ---------------------------------------------------------------------------
@@ -158,6 +182,7 @@ constexpr uint32_t AVANCE_ALIM_MS = 250;     // l'alimentation démarre avant le
 constexpr uint32_t DELAI_APRES_TIR_MS = 40;  // la balle sort avant que la tête bouge
 constexpr float MS_PAR_MS_VITESSE = 1000.0f / RAMPE_MONTEE_MS_PAR_S + 20.0f;  // attente par m/s de changement
 constexpr uint16_t CADENCE_MIN = 5, CADENCE_MAX = 90;   // balles par minute
+constexpr uint32_t PAUSE_MAX_MS = 60000;     // pause plus longue → arrêt complet
 
 // ---------------------------------------------------------------------------
 // Divers
@@ -166,6 +191,10 @@ constexpr uint32_t WATCHDOG_S = 3;
 constexpr uint32_t NFC_PERIODE_MS = 300;
 constexpr uint32_t NFC_TIMEOUT_MS = 40;
 constexpr uint32_t TEST_ROUES_MAX_MS = 20000;   // test manuel des roues : arrêt auto
+// Bluetooth LE (appli web https://gregorypotdevin.github.io/table-tennis-robot/app/)
+constexpr const char* BLE_NOM = "PingPongBot";
+constexpr uint32_t BLE_ETAT_PERIODE_MS = 200;  // notification d'état : 5 Hz
+constexpr bool BLE_ARRET_SI_PERTE = true;      // connexion perdue en séance → arrêt (réglage « ble_arret »)
 constexpr const char* WIFI_SSID = "RobotPingPong";
 constexpr const char* WIFI_MDP = "pingpong1";   // 8 caractères minimum
 

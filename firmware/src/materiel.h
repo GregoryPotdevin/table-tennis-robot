@@ -54,9 +54,15 @@ class AlimMateriel {
   robot::EntreesAlim lire();      // capteurs + fronts comptés par interruption
   bool balle() const;
   uint32_t fronts() const;
+  int8_t goulotte() const;     // capteur « goulotte pleine » : -1 absent, 0 libre, 1 balle
+  int8_t sortie() const;       // capteur de tir à la sortie : -1 absent, 0 libre, 1 balle
+  int8_t niveauBas() const;    // seau presque vide : -1 absent
+  int8_t sensPlateau() const { return sensPlateau_; }
+  int8_t etatRoue4() const { return roue4_; }   // -1 arrière, 0 arrêt, 1 avant
 
  private:
   int8_t sensPlateau_ = 0;
+  int8_t roue4_ = 0;
 };
 
 bool arretUrgence();     // entrée NF ouverte (si ARRET_URGENCE_ACTIF)

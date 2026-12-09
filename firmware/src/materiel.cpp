@@ -87,6 +87,19 @@ static void IRAM_ATTR isrTcrt() {
   portEXIT_CRITICAL_ISR(&sVerrouCapteur);
 }
 
+#if CAPTEUR_TIR_ACTIF
+static volatile uint16_t sSortieMontants = 0;
+static inline bool sortieVue(int niveau) { return cfg::TCRT_TIR_NIVEAU_BAS ? niveau == 0 : niveau != 0; }
+static void IRAM_ATTR isrTir() {
+  static bool prec = false;
+  bool b = sortieVue(gpio_get_level((gpio_num_t)cfg::PIN_TCRT_TIR));
+  portENTER_CRITICAL_ISR(&sVerrouCapteur);
+  if (b && !prec) sSortieMontants++;
+  prec = b;
+  portEXIT_CRITICAL_ISR(&sVerrouCapteur);
+}
+#endif
+
 void AlimMateriel::begin() {
   // DRV8871 : les deux entrées à 0 = roue libre ; PWM 20 kHz hors audible
   sIn1.attachPin(cfg::PIN_DRV_IN1, cfg::ROUE4_PWM_HZ, 10);
@@ -101,7 +114,11 @@ void AlimMateriel::begin() {
   sBalle = balleVue(digitalRead(cfg::PIN_TCRT_PASSAGE));
   attachInterrupt(digitalPinToInterrupt(cfg::PIN_TCRT_PASSAGE), isrTcrt, CHANGE);
 #if CAPTEUR_GOULOTTE_ACTIF
-  pinMode(cfg::PIN_IR_PASSAGE, INPUT_PULLUP);
+  pinMode(cfg::PIN_TCRT_GOULOTTE, INPUT_PULLUP);
+#endif
+#if CAPTEUR_TIR_ACTIF
+  pinMode(cfg::PIN_TCRT_TIR, INPUT_PULLUP);
+  attachInterrupt(digitalPinToInterrupt(cfg::PIN_TCRT_TIR), isrTir, CHANGE);
 #endif
 #if CAPTEUR_NIVEAU_ACTIF
   pinMode(cfg::PIN_NIVEAU_BAS, INPUT_PULLUP);
@@ -111,6 +128,7 @@ void AlimMateriel::begin() {
 void AlimMateriel::roue4(robot::Roue4 r, float p) {
   if (p < 0) p = 0;
   if (p > cfg::ROUE4_PUISSANCE) p = cfg::ROUE4_PUISSANCE;   // JGA25 12 V : jamais plus que 12 V moyens
+  roue4_ = r == robot::Roue4::AVANT ? 1 : r == robot::Roue4::ARRIERE ? -1 : 0;
   switch (r) {
     case robot::Roue4::AVANT: sIn2.writeScaled(0.0); sIn1.writeScaled(p); break;
     case robot::Roue4::ARRIERE: sIn1.writeScaled(0.0); sIn2.writeScaled(p); break;
@@ -140,8 +158,13 @@ robot::EntreesAlim AlimMateriel::lire() {
   sMontants = sDescendants = 0;
   portEXIT_CRITICAL(&sVerrouCapteur);
   e.balle = balleVue(digitalRead(cfg::PIN_TCRT_PASSAGE));
-#if CAPTEUR_GOULOTTE_ACTIF
-  e.goulottePleine = (digitalRead(cfg::PIN_IR_PASSAGE) == (cfg::CAPTEUR_GOULOTTE_PLEINE_NIVEAU_BAS ? LOW : HIGH)) ? 1 : 0;
+  e.goulottePleine = goulotte();
+#if CAPTEUR_TIR_ACTIF
+  portENTER_CRITICAL(&sVerrouCapteur);
+  e.sortieMontants = sSortieMontants;
+  sSortieMontants = 0;
+  portEXIT_CRITICAL(&sVerrouCapteur);
+  e.sortie = sortie();
 #endif
 #if CAPTEUR_NIVEAU_ACTIF
   e.niveauBas = digitalRead(cfg::PIN_NIVEAU_BAS) == (cfg::NIVEAU_BAS_NIVEAU_BAS ? LOW : HIGH);
@@ -150,6 +173,30 @@ robot::EntreesAlim AlimMateriel::lire() {
 }
 
 bool AlimMateriel::balle() const { return balleVue(digitalRead(cfg::PIN_TCRT_PASSAGE)); }
+
+int8_t AlimMateriel::goulotte() const {
+#if CAPTEUR_GOULOTTE_ACTIF
+  return digitalRead(cfg::PIN_TCRT_GOULOTTE) == (cfg::CAPTEUR_GOULOTTE_PLEINE_NIVEAU_BAS ? LOW : HIGH) ? 1 : 0;
+#else
+  return -1;
+#endif
+}
+
+int8_t AlimMateriel::sortie() const {
+#if CAPTEUR_TIR_ACTIF
+  return sortieVue(digitalRead(cfg::PIN_TCRT_TIR)) ? 1 : 0;
+#else
+  return -1;
+#endif
+}
+
+int8_t AlimMateriel::niveauBas() const {
+#if CAPTEUR_NIVEAU_ACTIF
+  return digitalRead(cfg::PIN_NIVEAU_BAS) == (cfg::NIVEAU_BAS_NIVEAU_BAS ? LOW : HIGH) ? 1 : 0;
+#else
+  return -1;
+#endif
+}
 uint32_t AlimMateriel::fronts() const { return sFronts; }
 
 // ============================================================== sécurité, bouton, LED

@@ -15,6 +15,10 @@ void reglagesParDefaut(Reglages& r) {
   r.tiltUsParDeg = cfg::SERVO_US_PAR_DEG;
   r.panDecalage = 0.0f;
   r.tiltDecalage = 0.0f;
+  r.panMin = cfg::PAN_MIN;
+  r.panMax = cfg::PAN_MAX;
+  r.tiltMin = cfg::TILT_MIN;
+  r.tiltMax = cfg::TILT_MAX;
   r.rendement = cfg::RENDEMENT_DEFAUT;
   r.vitesseFacteur = 1.0f;
   r.gainLateral = cfg::GAIN_LATERAL;
@@ -40,11 +44,19 @@ void reglagesParDefaut(Reglages& r) {
   r.plateauIntervalle = (float)cfg::PLATEAU_INTERVALLE_MIN_MS;
   r.plateauInversion = (float)cfg::PLATEAU_PAS_AVANT_INVERSION;
   r.plateauTousLesN = (float)cfg::PLATEAU_TOUS_LES_N_TIRS;
+  r.goulotteLibre = (float)cfg::GOULOTTE_LIBRE_MS;
+  r.plateauMax = (float)cfg::PLATEAU_MAX_MS;
+  r.plateauReculDeg = cfg::PLATEAU_RECUL_DEG;
+  r.plateauDegParS = cfg::PLATEAU_DEG_PAR_S;
+  r.sortieDelaiMax = (float)cfg::SORTIE_DELAI_MAX_MS;
+  r.sortieBloquee = (float)cfg::SORTIE_BLOQUEE_MS;
   r.cadence = 0.0f;
   r.niveau = 2.0f;
   r.lat = 0.0f;
   r.demarrage = (float)cfg::DEMARRAGE_MS;
   r.avanceAlim = (float)cfg::AVANCE_ALIM_MS;
+  r.pauseMax = (float)cfg::PAUSE_MAX_MS;
+  r.bleArret = cfg::BLE_ARRET_SI_PERTE ? 1.0f : 0.0f;
 }
 
 #define R(nom, champ, mn, mx, aide) {nom, offsetof(Reglages, champ), mn, mx, aide}
@@ -55,6 +67,10 @@ static const EntreeReglage TABLE[] = {
   R("tilt_us_deg", tiltUsParDeg, -20, 20, "µs par degré (signe = sens)"),
   R("pan_decal", panDecalage, -10, 10, "correction d'orientation (°)"),
   R("tilt_decal", tiltDecalage, -10, 10, "correction d'inclinaison (°)"),
+  R("pan_min", panMin, cfg::PAN_MIN, 0, "butée d'orientation côté revers (°)"),
+  R("pan_max", panMax, 0, cfg::PAN_MAX, "butée d'orientation côté coup droit (°)"),
+  R("tilt_min", tiltMin, cfg::TILT_MIN, 0, "butée d'inclinaison basse (°)"),
+  R("tilt_max", tiltMax, 0, cfg::TILT_MAX, "butée d'inclinaison haute (°)"),
   R("rendement", rendement, 0.3f, 1.0f, "étalonnage vitesse : régime réel / KV×V"),
   R("vitesse", vitesseFacteur, 0.3f, 2.0f, "facteur global des vitesses"),
   R("gain_lat", gainLateral, 0, 0.6f, "écart des roues du bas pour lat = ±1"),
@@ -79,11 +95,19 @@ static const EntreeReglage TABLE[] = {
   R("plat_interv", plateauIntervalle, 200, 60000, "intervalle minimum entre 2 pas (ms)"),
   R("plat_inv", plateauInversion, 0, 10, "pas sans balle avant inversion (0 = jamais)"),
   R("plat_n_tirs", plateauTousLesN, 0, 100, "pas préventif tous les N tirs (0 = jamais)"),
+  R("goul_libre", goulotteLibre, 100, 5000, "goulotte libre depuis (ms) avant de tourner le plateau"),
+  R("plat_max", plateauMax, 500, 20000, "rotation max du plateau sans balle (ms)"),
+  R("plat_recul", plateauReculDeg, 0, 30, "recul du plateau après une balle (°)"),
+  R("plat_deg_s", plateauDegParS, 20, 1000, "vitesse du treuil (°/s, pour le recul)"),
+  R("sortie_max", sortieDelaiMax, 50, 2000, "balle partie, pas vue à la sortie après (ms) → bourrage"),
+  R("sortie_bloq", sortieBloquee, 100, 5000, "capteur de sortie masqué (ms) → bourrage"),
   R("cadence", cadence, 0, 90, "balles/min forcée (0 = celle de l'exercice)"),
   R("niveau", niveau, 1, 3, "niveau du joueur : 1 doux, 2 normal, 3 fort"),
   R("lat", lat, -1, 1, "effet latéral ajouté à tous les pas"),
   R("demarrage", demarrage, 500, 10000, "montée en vitesse avant la 1re balle (ms)"),
   R("avance_alim", avanceAlim, 0, 1500, "avance de l'alimentation sur le temps (ms)"),
+  R("pause_max", pauseMax, 5000, 600000, "pause plus longue → arrêt (ms)"),
+  R("ble_arret", bleArret, 0, 1, "1 : arrêt si la connexion Bluetooth est perdue en séance"),
   R("sens_m1", sensM[0], -1, 1, "mémo du sens moteur 1"),
   R("sens_m2", sensM[1], -1, 1, "mémo du sens moteur 2"),
   R("sens_m3", sensM[2], -1, 1, "mémo du sens moteur 3"),
@@ -154,10 +178,10 @@ void construireParams(const Reglages& r, ParamsLanceur& pl, ParamsAlim& pa, Mode
   pl.vitesse.vMax = r.vitesseMax;
   pl.vitesse.gainLateral = r.gainLateral;
   pl.vitesse.facteur = r.vitesseFacteur;
-  pl.visee.panMin = cfg::PAN_MIN;
-  pl.visee.panMax = cfg::PAN_MAX;
-  pl.visee.tiltMin = cfg::TILT_MIN;
-  pl.visee.tiltMax = cfg::TILT_MAX;
+  pl.visee.panMin = r.panMin;
+  pl.visee.panMax = r.panMax;
+  pl.visee.tiltMin = r.tiltMin;
+  pl.visee.tiltMax = r.tiltMax;
   pl.visee.panGrand = cfg::PAN_GRAND;
   pl.visee.tiltMinGrandPan = cfg::TILT_MIN_GRAND_PAN;
   pl.visee.degParS = cfg::VISEE_DEG_PAR_S;
@@ -173,6 +197,7 @@ void construireParams(const Reglages& r, ParamsLanceur& pl, ParamsAlim& pa, Mode
   pl.msParMsVitesse = cfg::MS_PAR_MS_VITESSE;
   pl.cadenceMin = cfg::CADENCE_MIN;
   pl.cadenceMax = cfg::CADENCE_MAX;
+  pl.pauseMaxMs = (uint32_t)r.pauseMax;
   pl.nbDecalages = 0;
   for (const cfg::DecalageEffet& d : cfg::DECALAGES_EFFET) {
     if (pl.nbDecalages >= sizeof pl.decalages / sizeof pl.decalages[0]) break;
@@ -197,6 +222,12 @@ void construireParams(const Reglages& r, ParamsLanceur& pl, ParamsAlim& pa, Mode
   pa.plateauTousLesNTirs = (uint16_t)r.plateauTousLesN;
   pa.capteurGoulotte = CAPTEUR_GOULOTTE_ACTIF != 0;
   pa.capteurNiveau = CAPTEUR_NIVEAU_ACTIF != 0;
+  pa.goulotteLibreMs = (uint32_t)r.goulotteLibre;
+  pa.plateauMaxMs = (uint32_t)r.plateauMax;
+  pa.plateauReculMs = (uint32_t)(r.plateauReculDeg / r.plateauDegParS * 1000.0f + 0.5f);
+  pa.capteurTir = CAPTEUR_TIR_ACTIF != 0;
+  pa.delaiSortieMaxMs = (uint32_t)r.sortieDelaiMax;
+  pa.sortieBloqueeMs = (uint32_t)r.sortieBloquee;
 }
 
 }  // namespace robot

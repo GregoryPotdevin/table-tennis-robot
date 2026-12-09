@@ -7,6 +7,7 @@
 #include <esp_task_wdt.h>
 
 #include "app.h"
+#include "ble.h"
 #include "config.h"
 #include "exercices_json.h"
 #include "wifi_ui.h"
@@ -42,6 +43,87 @@ void chargerReglages() {
   }
 }
 
+// Journal : tout ce qui est écrit va sur la console série et vers l'appli.
+class Journal : public Print {
+ public:
+  size_t write(uint8_t c) override {
+    Serial.write(c);
+    ble::journal(&c, 1);
+    return 1;
+  }
+  size_t write(const uint8_t* b, size_t n) override {
+    Serial.write(b, n);
+    ble::journal(b, n);
+    return n;
+  }
+};
+static Journal sJournal;
+Print& journal() { return sJournal; }
+
+bool enMouvement() {
+  return g.lanceur.enSeance() || g.rouesManuel || (int32_t)(g.finRoue4Manuel - millis()) > 0;
+}
+
+void instantane(robot::Instantane& e) {
+  const robot::Exercice* ex = g.lanceur.exercice();
+  const robot::Alimentation& a = g.lanceur.alimentation();
+  uint32_t now = millis();
+  e.etat = robot::nomEtat(g.lanceur.etat());
+  e.urgence = g.urgence;
+  if (ex) {
+    e.ex = ex->n;
+    e.nomEx = ex->nom;
+    e.nbPas = ex->nbPas;
+  }
+  if (ex && g.lanceur.enSeance()) {
+    const robot::Pas& p = g.lanceur.pasCourant();
+    e.indexPas = g.lanceur.indexPas();
+    e.pos = (p.position >= 0 && p.position < programme.nbPositions) ? programme.positions[p.position].nom : "";
+    e.effet = p.effet < programme.nbEffets ? programme.effets[p.effet].nom : "";
+    e.prof = robot::nomProfondeur(p.prof);
+  }
+  e.tirs = g.lanceur.tirs();
+  e.sorties = a.sorties();
+  e.cadence = g.lanceur.cadence();
+  e.niveau = g.lanceur.niveau;
+  e.lat = g.reg.lat;
+  e.vitesse = g.reg.vitesseFacteur;
+  e.defaut = a.defaut() != robot::DefautAlim::AUCUN ? robot::nomDefaut(a.defaut()) : (g.urgence ? "urgence" : "aucun");
+  e.tentatives = a.tentatives();
+  e.pan = g.visee.pan();
+  e.tilt = g.visee.tilt();
+  for (int i = 0; i < 3; i++) e.v[i] = g.roues.vitesse(i);
+  e.armees = g.roues.armees();
+  e.balle = g.alim.balle() ? 1 : 0;
+  e.goulotte = g.alim.goulotte();
+  e.sortie = g.alim.sortie();
+  e.niveauBas = g.alim.niveauBas();
+  e.fronts = g.alim.fronts();
+  e.plateau = g.alim.sensPlateau();
+  e.roue4 = g.alim.etatRoue4();
+  e.tension = -1;   // pas de mesure de tension sur cette carte
+  e.nfc = g.nfc.present();
+  e.manuel = g.rouesManuel || (int32_t)(g.finRoue4Manuel - now) > 0 || g.viseeManuelle;
+  e.ms = now;
+}
+
+std::string documentInfos() {
+  robot::InfoRobot i;
+  i.nom = cfg::BLE_NOM;
+  i.version = cfg::FW_VERSION;
+  i.build = FW_BUILD;
+  i.goulotte = CAPTEUR_GOULOTTE_ACTIF != 0;
+  i.tir = CAPTEUR_TIR_ACTIF != 0;
+  i.niveau = CAPTEUR_NIVEAU_ACTIF != 0;
+  i.nfc = NFC_ACTIF != 0;
+  i.wifi = WIFI_ACTIF != 0;
+  i.panMin = cfg::PAN_MIN;
+  i.panMax = cfg::PAN_MAX;
+  i.tiltMin = cfg::TILT_MIN;
+  i.tiltMax = cfg::TILT_MAX;
+  return robot::infoJson(i, g.reg, EXERCICES_JSON);
+}
+
 bool sauverReglages() {
   Preferences p;
   if (!p.begin("robot", false)) return false;
@@ -72,7 +154,7 @@ void setup() {
   Serial.begin(115200);
   delay(200);
   Serial.println();
-  Serial.println("=== Robot ping-pong : démarrage ===");
+  Serial.printf("=== Robot ping-pong : démarrage (firmware %s, %s) ===\n", cfg::FW_VERSION, FW_BUILD);
 
   // Sorties sûres d'abord : roue à 4 bras et plateau arrêtés, ESC à 0 (armement).
   g.alim.begin();
@@ -98,6 +180,9 @@ void setup() {
 #if WIFI_ACTIF
   wifiDemarrer(Serial);
 #endif
+#if BLE_ACTIF
+  ble::demarrer();
+#endif
 
   // Chien de garde : boucle bloquée → redémarrage (les ESC ne reçoivent plus rien → arrêt)
 #if ESP_IDF_VERSION_MAJOR >= 5
@@ -121,7 +206,7 @@ static void lireConsole() {
     if (c == '\r') continue;
     if (c == '\n') {
       ligne[n] = 0;
-      if (n) executer(ligne, Serial);
+      if (n) executer(ligne, journal());
       n = 0;
     } else if (n < sizeof ligne - 1) {
       ligne[n++] = c;
@@ -136,6 +221,7 @@ void loop() {
   if (dt > 0.1f) dt = 0.1f;
   tPrec = now;
 
+  ble::boucle(now);   // d'abord : « stop » reçu par Bluetooth passe avant tout
   lireConsole();
 #if WIFI_ACTIF
   wifiBoucle();
@@ -148,36 +234,36 @@ void loop() {
       g.lanceur.defautExterne();
       g.rouesManuel = false;
       g.roue4Manuel = robot::Roue4::ARRET;
-      Serial.println("ARRÊT D'URGENCE : moteurs ramenés à zéro. Relâche le bouton puis « reset ».");
+      journal().println("ARRÊT D'URGENCE : moteurs ramenés à zéro. Relâche le bouton puis « reset ».");
     }
   }
 
   // --- bouton de la carte : marche / arrêt
   if (hw::boutonAppuye()) {
-    if (g.lanceur.etat() == robot::EtatLanceur::ARRET) demarrer(Serial);
-    else arreter(Serial);
+    if (g.lanceur.etat() == robot::EtatLanceur::ARRET) demarrer(journal());
+    else arreter(journal());
   }
 
   // --- NFC : une face déco posée = un exercice
   int code = g.nfc.nouveauCode();
   if (code >= 0) {
-    Serial.printf("NFC : PP:EX%02d\n", code);
+    journal().printf("NFC : PP:EX%02d\n", code);
     choisirExercice(code, Serial);
   } else if (code == -2) {
-    Serial.println("NFC : pastille sans code « PP:EXnn »");
+    journal().println("NFC : pastille sans code « PP:EXnn »");
   }
 
   // --- logique
   robot::EntreesAlim e = g.alim.lire();
-  if (g.suivreCapteur && e.balle != ballePrec) Serial.printf("capteur : %s\n", e.balle ? "balle" : "vide");
+  if (g.suivreCapteur && e.balle != ballePrec) journal().printf("capteur : %s\n", e.balle ? "balle" : "vide");
   ballePrec = e.balle;
   robot::SortiesLanceur s = g.lanceur.maj(now, e);
   robot::EtatLanceur et = g.lanceur.etat();
   if (s.alim.tir)
-    Serial.printf("tir %lu  pan %+.1f°  tilt %+.1f°  v %.1f/%.1f/%.1f m/s\n", (unsigned long)g.lanceur.tirs(),
+    journal().printf("tir %lu  pan %+.1f°  tilt %+.1f°  v %.1f/%.1f/%.1f m/s\n", (unsigned long)g.lanceur.tirs(),
                   s.consigne.pan, s.consigne.tilt, s.consigne.v[0], s.consigne.v[1], s.consigne.v[2]);
   if (et == robot::EtatLanceur::DEFAUT && etatPrec != robot::EtatLanceur::DEFAUT && !g.urgence)
-    Serial.printf("DÉFAUT : %s. Arrêt. Dégage puis « reset ».\n", robot::nomDefaut(g.lanceur.alimentation().defaut()));
+    journal().printf("DÉFAUT : %s. Arrêt. Dégage puis « reset ».\n", robot::nomDefaut(g.lanceur.alimentation().defaut()));
   etatPrec = et;
 
   // --- roues : séance, ou test manuel limité dans le temps, sinon arrêt en rampe
@@ -188,7 +274,7 @@ void loop() {
              now - g.tRouesManuel < cfg::TEST_ROUES_MAX_MS) {
     g.roues.cibles(g.vManuel);
   } else {
-    if (g.rouesManuel) Serial.println("test des roues terminé");
+    if (g.rouesManuel) journal().println("test des roues terminé");
     g.rouesManuel = false;
     g.roues.arret();
   }

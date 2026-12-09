@@ -1,9 +1,15 @@
-name: Publier la vue 3D et la notice (GitHub Pages)
+name: Publier le site, l'appli et le firmware (GitHub Pages)
 
+# 1. firmware : tests g++ de la logique pure, compilation ESP32-S3 (PlatformIO),
+#    image fusionnée (bootloader + partitions + boot_app0 + appli, offset 0x0)
+#    et manifest.json pour ESP Web Tools ;
+# 2. deploy : vue 3D (site/), notice (site/notice/), appli web (app/ → site/app/),
+#    firmware (→ site/app/firmware/), puis GitHub Pages.
 on:
   push:
     branches: [main]
-    paths: ["site/**", "notice/**", "stl/**", "outils/notice_statique.py", ".github/workflows/pages.yml"]
+    paths: ["site/**", "notice/**", "stl/**", "app/**", "firmware/**", "programmes/**",
+            "outils/notice_statique.py", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -16,7 +22,68 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio/packages
+            ~/.platformio/platforms
+            ~/.cache/pip
+          key: pio-${{ runner.os }}-${{ hashFiles('firmware/platformio.ini') }}
+      - name: Outils
+        run: pip install -q platformio "esptool==4.8.1"
+      - name: Tests de la logique pure (g++)
+        run: sh firmware/test/gxx/lancer.sh
+      - name: Compilation ESP32-S3
+        working-directory: firmware
+        env:
+          PLATFORMIO_BUILD_FLAGS: -DFW_BUILD='"${{ github.sha }}"'
+        run: |
+          pio run -e esp32s3
+          pio run -e esp32s3_wifi   # variante avec la page Wi-Fi : doit compiler aussi
+      - name: Image fusionnée et manifest ESP Web Tools
+        run: |
+          set -e
+          B=firmware/.pio/build/esp32s3
+          BOOT_APP0=$(ls ~/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin)
+          VERSION=$(sed -n 's/.*FW_VERSION = "\(.*\)";.*/\1/p' firmware/include/config.h)
+          COURT=$(echo "${{ github.sha }}" | cut -c1-7)
+          mkdir -p out
+          python -m esptool --chip esp32s3 merge_bin -o out/pingpongbot-esp32s3.bin \
+            --flash_mode keep --flash_freq keep --flash_size keep \
+            0x0 $B/bootloader.bin 0x8000 $B/partitions.bin 0xe000 "$BOOT_APP0" 0x10000 $B/firmware.bin
+          cp $B/firmware.bin out/pingpongbot-esp32s3-app.bin
+          cat > out/manifest.json <<EOF
+          {
+            "name": "PingPongBot (robot lance-balles)",
+            "version": "$VERSION+$COURT",
+            "new_install_prompt_erase": true,
+            "builds": [
+              { "chipFamily": "ESP32-S3", "parts": [ { "path": "pingpongbot-esp32s3.bin", "offset": 0 } ] }
+            ]
+          }
+          EOF
+          cat > out/version.json <<EOF
+          {"version": "$VERSION", "commit": "$COURT", "date": "$(date -u +%Y-%m-%dT%H:%MZ)"}
+          EOF
+          ls -l out; cat out/manifest.json
+          echo "### Firmware $VERSION+$COURT" >> $GITHUB_STEP_SUMMARY
+          echo "Image fusionnée : $(stat -c %s out/pingpongbot-esp32s3.bin) octets ; appli : $(stat -c %s $B/firmware.bin) octets" >> $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: out/
+
   deploy:
+    needs: firmware
+    if: ${{ !cancelled() }}   # le site et la notice sont publiés même si le firmware ne compile pas
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -25,6 +92,18 @@ jobs:
       - uses: actions/checkout@v5
       - name: Notice statique (site/notice/) et STL (site/stl/)
         run: python3 outils/notice_statique.py
+      - name: Appli web (site/app/)
+        run: |
+          mkdir -p site/app
+          if [ -d app ]; then cp -r app/. site/app/; fi
+          cp programmes/exercices.json site/app/exercices.json
+          # le service worker change de nom de cache à chaque publication
+          if [ -f site/app/sw.js ]; then sed -i "s/__VERSION__/${GITHUB_SHA::7}/" site/app/sw.js; fi
+      - uses: actions/download-artifact@v4
+        if: ${{ needs.firmware.result == 'success' }}
+        with:
+          name: firmware
+          path: site/app/firmware
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

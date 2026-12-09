@@ -26,11 +26,12 @@ struct ParamsLanceur {
   uint32_t delaiApresTirMs = 40;
   float msParMsVitesse = 60.0f;
   uint16_t cadenceMin = 5, cadenceMax = 90;
+  uint32_t pauseMaxMs = 60000;   // pause plus longue → arrêt (les roues ne tournent pas indéfiniment)
   DecalageEffetP decalages[8] = {};
   uint8_t nbDecalages = 0;
 };
 
-enum class EtatLanceur : uint8_t { ARRET, DEMARRAGE, PREPARATION, ALIMENTATION, APRES_TIR, DEFAUT };
+enum class EtatLanceur : uint8_t { ARRET, DEMARRAGE, PREPARATION, ALIMENTATION, APRES_TIR, DEFAUT, PAUSE };
 
 struct Consigne {
   float pan = 0.0f, tilt = 0.0f;
@@ -50,7 +51,8 @@ class Lanceur {
   bool choisirExercice(int n, uint32_t graine);
   const Exercice* exercice() const { return ex_; }
 
-  bool demarrer(uint32_t now, uint32_t graine);
+  bool demarrer(uint32_t now, uint32_t graine);   // depuis l'arrêt, ou reprise après une pause
+  void pause(uint32_t now);      // plus de balle, roues à vitesse ; arrêt auto après pauseMaxMs
   void arreter();
   void defautExterne();          // arrêt d'urgence, etc.
   void reinitialiser();          // efface un défaut
@@ -66,6 +68,8 @@ class Lanceur {
   uint32_t tirs() const { return tirs_; }
   uint32_t latenceAlim() const { return (uint32_t)latence_; }
   const Pas& pasCourant() const { return pas_; }
+  uint8_t indexPas() const { return seq_.dernierIndex(); }   // pas courant dans la séquence
+  bool enSeance() const { return etat_ != EtatLanceur::ARRET && etat_ != EtatLanceur::DEFAUT; }
   const Consigne& consigneCourante() const { return cons_; }
   Alimentation& alimentation() { return alim_; }
   const Alimentation& alimentation() const { return alim_; }
@@ -87,6 +91,7 @@ class Lanceur {
   Consigne cons_;
   uint32_t tPret_ = 0, tProchain_ = 0, tTir_ = 0;
   uint32_t tirs_ = 0;
+  uint32_t tPause_ = 0;
   uint32_t tDemande_ = 0;
   float latence_ = 250.0f;        // délai moyen demande d'alimentation → tir (ms)
   bool changerExercice_ = false;
