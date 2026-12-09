@@ -18,6 +18,10 @@ Le coude et la colonne sont fixes. Seule la tête bouge, sur un petit étrier :
 - **alimentation en balles** : un seau et un plateau à 3 alvéoles tourné par un servo treuil, puis une goulotte jusqu'au pied-colonne. Une roue à 4 bras (JGA25, 30 tr/min) monte les balles une par une jusqu'à la tête ;
 - **tête** : 3 moteurs A2212 1000 KV à 120°, des moyeux imprimés et une bande TPU (ou une chambre à air). Un ESC 4-en-1 les commande en DShot, et un capteur TCRT5000 détecte le passage de la balle.
 
+### Variante gouttière (v0.9g)
+
+La même tête, le même étrier et le même coude, au même endroit, mais le robot se pince au bout de la table : deux gouttières plaquées sous le plateau ramassent les balles et les amènent à une jonction centrale ; une étoile (servo 360°) les fait tomber dans le pied, sous la table, et une rehausse les remonte jusqu'au coude. Plus de seau à vider. Modèle : `cad/assemblage/ex9g.scad`, trajet de la balle : `outils/ramp9g.py`. C'est, avec la v0.9, la seule variante gardée (la variante filet v0.9f est abandonnée).
+
 | Fonctionnement | Câblage |
 |---|---|
 | ![fonctionnement](docs/img/v09_fonctionnement.png) | ![câblage](docs/img/v09_cablage.png) |
@@ -68,6 +72,6 @@ node test_page.mjs       # la page 3D s'ouvre sans erreur, les 5 versions s'affi
 
 ## Historique des versions
 
-v0.5 bol et colonne · v0.6 gravité · v0.7 récup (caisse et seau) · v0.8 roue à 4 bras et orientation par servo · **v0.9 cardan**. Elles sont toutes visibles dans la vue 3D.
+v0.5 bol et colonne · v0.6 gravité · v0.7 récup (caisse et seau) · v0.8 roue à 4 bras et orientation par servo · **v0.9 cardan** et sa variante **gouttière** (v0.9g). Elles sont toutes visibles dans la vue 3D.
 
 ![v0.8](docs/img/v08.png)

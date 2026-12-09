@@ -171,7 +171,7 @@ ring_y0 = -inner_y - plate_t - 3;     // poche de 3 mm dans la face avant du man
 module bague_neutre() { difference() { translate([0, ring_y0, 0]) rotate([-90,0,0]) cylinder(d = 49.6, h = 3); translate([0, ring_y0 - 1, 0]) rotate([-90,0,0]) cylinder(d = tube_id, h = 5); } }
 // Capteur de passage : TON module TCRT5000, vissé sur le patin du manchon, à 60° de l'horizontale côté +X.
 // Il voit la balle qui attend devant les roues ; quand elle disparaît, elle vient d'être prise -> tête à la position suivante.
-module capteur_sortie() { rotate([0,-60,0]) {
+module capteur_sortie() { translate([0, prox_dy, 0]) rotate([0,-60,0]) {
     translate([33, -64, -12]) cube([1.6, 14, 24]);          // carte (bleue)
     translate([25.5, -60.5, -5]) cube([7.5, 7, 10]);        // boîtier TCRT dans la fenêtre
     translate([34.6, -60, 8]) cube([8, 6, 4]);              // connecteur 3 broches

@@ -1,5 +1,5 @@
 // =====================================================================
-//  VARIANTE d'étude « gouttière » (v0.9g, 3e version, centrée) : comme sur la photo d'un autre robot,
+//  VARIANTE principale « gouttière » (v0.9g, 3e version, centrée ; avec la v0.9, la seule gardée depuis le 9/12) : comme sur la photo d'un autre robot,
 //  la gouttière est plaquée contre le bout de la table, juste sous le plateau ; au centre, la jonction (agitateur) ;
 //  la balle tombe par un trou à l'ARRIÈRE de la poche dans la chambre du pied, placé juste derrière, sur l'axe de la table,
 //  sous le niveau de la table ; une REHAUSSE (tube imprimé, 153 mm de plus depuis le 9/12) remonte jusqu'au coude.

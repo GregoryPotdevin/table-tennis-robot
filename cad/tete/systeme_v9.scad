@@ -159,25 +159,32 @@ module tiroir9() { translate(bat7_p + [-3, -3, -3]) difference() {
 } }
 
 // ---------- capots (v0.9) : propres, et les câbles ne pendent plus ----------
-// ---------- ESC plaqué contre l'arrière de la tête (v0.9 du 8/12, 2e version) ----------
+// ---------- ESC plaqué contre l'arrière de la tête (v0.9 du 8/12, 2e version ; recentré le 9/12) ----------
 // L'ESC 4-en-1 (MicoAir AM32 55A : 44 × 43,5 × 5,2 mm, 14 g, trous 30,5 × 30,5 avec silentblocs M3) est DEBOUT,
 // parallèle à la plaque arrière du cadre, dans le lobe du haut, juste au-dessus de la bride du manchon : il bascule avec la tête,
 // les phases du moteur du haut entrent directement dans le trou Ø16 voisin (x -30, z 46,5). 3 mm d'air entre l'ESC et la plaque.
 // Repère tête (en_tete) : face arrière de la plaque = y -44 (plate_t vaut 8 : voir le piège des variables redéfinies, systeme_v5).
-// Position : x -16..28 (décalé de 6 mm à droite : la fiche Dupont du TCRT5000 monte à 60° derrière le bas de l'ESC, côté +x ;
-// l'écrou du trou bas droit passe à côté) ; z 37,5..81 (1,5 mm au-dessus du coin de la carte du TCRT5000 ; haut de la tête à 80,9).
+// Position (9/12) : CENTRÉ sur l'axe (x -22..22), z 28,35..71,85 : 0,35 mm au-dessus de la bride, coin haut droit 1 mm sous le
+// contour de la tête (le dôme du haut n'est large que de 44 mm à z 72,9). Avant le 9/12 il était en x -16..28, z 37,5..81 :
+// ses 2 coins hauts sortaient du contour (jusqu'à 10 mm) et la vis haute droite était hors de la plaque.
+// Pour descendre de 9 mm : le capteur TCRT5000 recule de 8 mm le long du manchon (prox_dy ; son patin arrive au bout du
+// manchon) : sa carte et sa fiche passent derrière l'ESC (carte 1,7 mm derrière les écrous, fiche 4 mm derrière le bout des vis) ; le dessus du tube du
+// manchon (Ø60) est arasé au niveau de la bride sur 4,2 mm (meplat_l : paroi de 2 mm au lieu de 4 à cet endroit).
 // Support imprimé (support9_esc) : 2 montants + 4 bossages de 3 mm dans l'espace entre l'ESC et la plaque (l'air monte librement
 // entre eux), une barre posée sur le haut de la bride du manchon et 2 pattes serrées sous les 2 vis HAUTES de la bride
-// (M3×12 au lieu de M3×8). Aucun perçage : le cadre et le manchon ne changent pas.
-// L'ESC tient par 4 vis M3×16 tête fraisée, prisonnières du support (têtes côté plaque) + 4 écrous M3 nylstop derrière l'ESC.
+// (M3×12 au lieu de M3×8). Aucun perçage : le cadre ne change pas (le manchon, si : TCRT reculé, méplat). Support symétrique, dans le contour.
+// L'ESC tient par 4 vis M3×14 tête fraisée, prisonnières du support (têtes côté plaque) + 4 écrous M3 nylstop derrière l'ESC.
+prox_dy = -8;                                   // recul du TCRT5000 (patin, fenêtre et vis du manchon, capteur)
+meplat_l = 4.2;                                 // méplat du manchon : le dessus du tube (Ø60, haut à z 30) est arasé à z 28 (niveau de la bride) sur 4,2 mm derrière la bride
 esc_w = 44; esc_l = 43.5; esc_t = 5.2;          // carte (x, z, épaisseur avec composants)
 esc_yp = -44;                                   // face arrière de la plaque arrière du cadre (repère tête)
 esc_g = 3;                                      // air entre l'ESC et la plaque = épaisseur des bossages
 esc_y1 = esc_yp - esc_g;                        // face avant de l'ESC (-47)
 esc_y0 = esc_y1 - esc_t;                        // face arrière de l'ESC (-52,2)
-esc_c = [6, 59.25];                             // centre de l'ESC (x, z) dans le repère tête
-esc_z0 = esc_c[1] - esc_l/2;                    // bas de l'ESC (37,5)
+esc_c = [0, 50.1];                              // centre de l'ESC (x, z) dans le repère tête
+esc_z0 = esc_c[1] - esc_l/2;                    // bas de l'ESC (28,35)
 esc_holes = [for (sx = [-1, 1], sz = [-1, 1]) [esc_c[0] + sx*15.25, esc_c[1] + sz*15.25]];
+esc_vis = 14;                                   // longueur des vis M3 fraisées
 es_zb = 28.2;                                   // dessous de la barre basse = haut de la bride du manchon (28) + 0,2
 es_px = 34; es_pz = 20;                         // vis hautes de la bride (rear_screws)
 module esc9() en_tete() translate([esc_c[0] - esc_w/2, esc_y0, esc_z0]) difference() {
@@ -199,12 +206,12 @@ module support9_esc() en_tete() difference() {
     for (s = [-1, 1]) translate([s*es_px, esc_yp - 10, es_pz]) rotate([-90, 0, 0]) cylinder(d = 3.4, h = 6, $fn = 20);   // vis haute de la bride (M3×12)
 }
 // vis et écrous du support (pièces factices pour le contrôle d'interférences) :
-// 2 × M3×12 dans les inserts de la plaque arrière (à travers patte + bride), 4 × M3×16 fraisées + écrous nylstop (Ø6,4 × 4) derrière l'ESC
+// 2 × M3×12 dans les inserts de la plaque arrière (à travers patte + bride), 4 × M3×14 fraisées + écrous nylstop (Ø6,4 × 4) derrière l'ESC
 module vis9_esc() en_tete() {
     for (s = [-1, 1]) translate([s*es_px, esc_yp - 9, es_pz]) rotate([90, 0, 0]) { translate([0, 0, 0]) cylinder(d = 5.5, h = 3, $fn = 20); }
     for (s = [-1, 1]) translate([s*es_px, esc_yp - 9, es_pz]) rotate([-90, 0, 0]) cylinder(d = 3, h = 12, $fn = 16);
     for (h = esc_holes) translate([h[0], esc_yp, h[1]]) rotate([90, 0, 0]) {
-        cylinder(d1 = 6, d2 = 3, h = 1.5, $fn = 24); cylinder(d = 3, h = 16, $fn = 16);
+        cylinder(d1 = 6, d2 = 3, h = 1.5, $fn = 24); cylinder(d = 3, h = esc_vis, $fn = 16);
         translate([0, 0, esc_g + esc_t]) cylinder(d = 6.4, h = 4, $fn = 6); }
 }
 // ex-capot du servo d'orientation (9/12) : ses côtés et son arrière sont des parois du coude, qui montent de la plaque ;

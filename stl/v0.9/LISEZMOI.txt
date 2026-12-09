@@ -20,7 +20,7 @@ Toutes les pièces sont déjà posées dans le bon sens. PETG, couche 0,20 mm. D
  - 2 rotules M3 + tige filetée M3 de 22 mm (biellette)
  - 1 vis sans tête M3 (bloque le pivot droit dans l'oreille du manchon)
  - vis M3 : 2 (coude sur colonne), 4 (palonnier sur étrier), 4 (servo d'inclinaison), 4 (servo d'orientation), 1 (serrage du levier)
- - support de l'ESC : 4 vis M3×16 tête fraisée + 4 écrous M3 nylstop (ESC sur ses silentblocs) ; 2 vis M3×12
+ - support de l'ESC : 4 vis M3×14 tête fraisée + 4 écrous M3 nylstop (ESC sur ses silentblocs) ; 2 vis M3×12
    à la place des 2 vis HAUTES de la bride du manchon (M3×8) : les pattes du support se serrent entre la tête de vis et la bride
  - 3 vis à bois 4×20 tête fraisée (pattes du pied-colonne dans le fond de la caisse)
  - 4 vis à bois 3×10 (servo treuil vissé SOUS la planche)
@@ -30,16 +30,24 @@ Toutes les pièces sont déjà posées dans le bon sens. PETG, couche 0,20 mm. D
    capot de la roue, capot du servo d'orientation, cales sous le seau, servo à support en U
 
 ESC PLAQUÉ CONTRE L'ARRIÈRE DE LA TÊTE (8/12) : plus de capot ni de tablette d'ESC sur l'étrier, plus de boîtier sur pied
- - L'ESC est DEBOUT contre la plaque arrière du cadre (3 mm d'air), dans le lobe du haut, juste au-dessus de la bride du
-   manchon, et bascule avec la tête. Les phases du moteur du haut entrent directement dans le trou voisin (5 cm), celles des
+ - L'ESC est DEBOUT contre la plaque arrière du cadre (3 mm d'air), CENTRÉ dans le lobe du haut, posé juste au-dessus de la
+   bride du manchon, entièrement dans le contour de la tête (9/12), et bascule avec la tête. Les phases du moteur du haut entrent directement dans le trou voisin (5 cm), celles des
    2 autres moteurs descendent le long de la bride (15 à 20 cm) ; seuls 15 V + masse + 3 DShot (+ TCRT5000 et NFC) passent les boucles.
  - support_esc : 2 montants + 4 bossages de 3 mm entre l'ESC et la plaque (l'air monte librement entre eux), une barre posée
-   sur le haut de la bride, 2 pattes serrées sous les 2 vis hautes de la bride. Aucun perçage : cadre et manchon inchangés.
- - Ordre : glisser les 4 vis fraisées M3×16 dans le support (têtes côté plaque), enfiler l'ESC (MOSFET vers l'arrière) et
+   sur le haut de la bride, 2 pattes serrées sous les 2 vis hautes de la bride. Aucun perçage : le cadre ne change pas.
+ - Ordre : glisser les 4 vis fraisées M3×14 dans le support (têtes côté plaque), enfiler l'ESC (MOSFET vers l'arrière) et
    serrer les 4 écrous nylstop sans écraser les silentblocs ; souder les phases ; poser le support sur la bride et remplacer
-   les 2 vis hautes de la bride par les M3×12. Brancher le TCRT5000 avant (sa fiche monte derrière le bas de l'ESC, côté droit vu de derrière).
+   les 2 vis hautes de la bride par les M3×12. Brancher le TCRT5000 avant (sa fiche monte derrière le bas droit de l'ESC, vu de derrière).
  - Pas de couvercle : rien ne vient de l'arrière (les balles partent devant), et la fiche du TCRT5000 passe juste derrière le bas de l'ESC.
  - Le servo d'inclinaison reste nu sur l'étrier (boîtier fermé, pas besoin de capot).
+
+ESC RECENTRÉ DU 9/12 (il dépassait du contour de la tête) :
+ - Avant : ESC en x -16..28, z 37,5..81 (repère tête) ; ses 2 coins hauts sortaient du contour (jusqu'à 10 mm) et la vis
+   haute droite n'avait plus de plaque derrière elle. Maintenant : x -22..22 (centré), z 28,35..71,85 ; support symétrique,
+   les 4 vis de l'ESC et les 2 vis de la bride tombent en face de la plaque arrière.
+ - Pour descendre de 9 mm : le capteur TCRT5000 recule de 8 mm sur le manchon (sa carte et sa fiche passent derrière
+   les écrous et le bout des vis de l'ESC) et le dessus du tube du manchon est arasé au niveau de la bride sur 4 mm.
+   -> réimprimer manchon (tete_impression.zip) et support_esc ; vis de l'ESC : M3×14 au lieu de M3×16.
 
 MONTAGE EN 3 ÉTAPES (rien n'est jeté entre deux)
  1. Étrier vissé fixe sur le coude, sans servo : la tête tire droit -> test des roues (v0 « tête au bout du tuyau »).
