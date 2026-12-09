@@ -1,8 +1,8 @@
 # Firmware du robot (ESP32-S3)
 
-Programme du robot v0.9 : 3 roues en DShot, visée par 2 servos, alimentation par la roue à 4 bras et le plateau du seau, exercices de `programmes/exercices.json` choisis en posant une face déco (pastille NFC) ou depuis la console série.
+Programme du robot v0.9 : 3 roues en DShot, visée par 2 servos, alimentation par la roue à 4 bras et le plateau du seau, exercices de `programmes/exercices.json` choisis en posant une face déco (pastille NFC), depuis la console série ou depuis l'**appli web en Bluetooth** : https://gregorypotdevin.github.io/table-tennis-robot/app/
 
-> **État** : la logique est testée sur PC (20 tests, voir plus bas). La compilation pour l'ESP32 **n'a pas encore été vérifiée** (pas d'accès au registre PlatformIO là où le code a été écrit). Lance `pio run` avant le premier flashage et signale les erreurs éventuelles.
+> **État** : la logique est testée sur PC (25 tests g++). La compilation ESP32-S3 est faite par GitHub Actions à chaque push (workflow *Publier le site, l'appli et le firmware*), qui publie aussi l'image à flasher depuis le navigateur. Pas encore essayé sur la vraie carte.
 
 ## Organisation
 
@@ -20,7 +20,8 @@ Programme du robot v0.9 : 3 roues en DShot, visée par 2 servos, alimentation pa
 | · `ndef` | lecture du code `PP:EXnn` d'une pastille NTAG215 |
 | · `reglages` | réglages modifiables à chaud et gardés en mémoire (NVS) |
 | · `dshot.h` | trame DShot (CRC) |
-| `src/` | matériel : `dshot_rmt` (DShot par le RMT), `materiel` (roues, servos, DRV8871, capteurs, LED), `nfc` (PN532, tâche séparée), `console`, `wifi_ui` (option), `main` |
+| · `telemetrie` | état en JSON compact, réglages et infos en JSON, découpage en morceaux (MTU, UTF-8) pour le Bluetooth |
+| `src/` | matériel : `dshot_rmt` (DShot par le RMT), `materiel` (roues, servos, DRV8871, capteurs, LED), `nfc` (PN532, tâche séparée), `console`, `ble` (Bluetooth LE, NimBLE), `wifi_ui` (option), `main` |
 | `test/` | tests (`test_core`) ; `test/gxx/lancer.sh` les lance avec g++ seul |
 
 ## Câblage (notice v0.9, onglet Câblage)
@@ -37,14 +38,45 @@ Programme du robot v0.9 : 3 roues en DShot, visée par 2 servos, alimentation pa
 | G9 | DRV8871 IN2 (marche arrière) | dégagement d'un bourrage |
 | G38 | TCRT5000 de passage, sortie D0 | 3,3 V ; interruption. **Voir points ouverts** |
 | G16 / G17 | PN532 SDA / SCL | 3,3 V, I2C 100 kHz, SW1 ON / SW2 OFF |
-| G10 | « IR passage » → capteur de goulotte pleine | option `CAPTEUR_GOULOTTE_ACTIF`, désactivée |
+| G10 | TCRT5000 « goulotte pleine » (D0) | option `CAPTEUR_GOULOTTE_ACTIF`, désactivée |
+| G11 | TCRT5000 « tir » à la sortie de la tête (D0, interruption) | option `CAPTEUR_TIR_ACTIF`, désactivée |
 | G14 | TCRT5000 de niveau bas (seau) | option `CAPTEUR_NIVEAU_ACTIF`, désactivée |
 | G21 | contact NF d'arrêt d'urgence vers la masse | option `ARRET_URGENCE_ACTIF` (en v0.9 l'interrupteur coupe tout) |
 | G47 | LED WS2812 | option `LED_ACTIF` ; **voir points ouverts** |
 | G0 | bouton BOOT de la carte | marche / arrêt |
-| G11, G12, G13 | IR vitesse A/B (plus tard), libre | non utilisées |
+| G12, G13 | IR vitesse B (plus tard), libre | non utilisées |
 
 Masse commune partout. Servos sur leur convertisseur 6 V, jamais sur le 5 V de l'ESP32.
+
+## Flasher depuis le navigateur (le plus simple)
+
+Ordinateur avec **Chrome ou Edge** (Web Serial ; impossible depuis un iPhone), câble USB-C de données sur le port « COM/UART » de l'ESP32-S3 :
+1. ouvre https://gregorypotdevin.github.io/table-tennis-robot/app/#maj ;
+2. « Installer / mettre à jour le firmware », choisis le port ;
+3. **première fois** : accepte « Effacer l'appareil » ; ensuite, ne pas effacer garde les réglages ;
+4. carte non reconnue : maintiens BOOT, appuie sur RESET, relâche BOOT, réessaie.
+
+L'image (`/app/firmware/pingpongbot-esp32s3.bin`, bootloader + partitions + boot_app0 + appli fusionnés à l'offset 0x0) et son `manifest.json` (ESP Web Tools) sont produits par `.github/workflows/pages.yml` à chaque modification de `firmware/` ou `programmes/`. À la main : `esptool.py --chip esp32s3 write_flash 0x0 pingpongbot-esp32s3.bin`.
+
+## Bluetooth LE et appli web
+
+Activé par défaut (`BLE_ACTIF`). Le robot s'annonce **« PingPongBot »**. Appli : https://gregorypotdevin.github.io/table-tennis-robot/app/ (Jouer, Calibration, Console, Mise à jour ; mode démo sans robot). **iPhone** : Safari ne gère pas le Bluetooth web, utiliser le navigateur gratuit **Bluefy** ; Android, Mac, PC : Chrome ou Edge.
+
+Service `50500001-7069-6e67-706f-6e67626f7400` (NimBLE-Arduino 1.4) :
+
+| Caractéristique | | Contenu |
+|---|---|---|
+| `…0002` commande | write | texte, **même interpréteur que la console série** (`app::executer`) ; plusieurs commandes séparées par `\n` ou `;`. `stop` est traité en priorité au tour de boucle suivant, et les commandes en attente sont jetées. |
+| `…0003` état | notify | JSON sur une ligne, ~5 Hz, découpé en notifications de MTU − 3 octets, terminé par `\n` : `m` état, `ex`/`nom`, `pas`/`np`/`pos`/`eff`/`prof` pas courant, `t` balles tirées (séance), `so` passages à la sortie, `cad`, `niv`, `lat`, `vf`, `def` défaut (bourrage…), `ten` essais ratés, `pan`/`tilt`, `v` [3 roues m/s], `arm`, `cap` {b manchon, g goulotte, s sortie, n niveau ; -1 = absent ; f fronts}, `pl` plateau, `r4` roue à 4 bras, `V` tension (null : pas de mesure), `nfc`, `man`, `ms`. |
+| `…0004` journal | notify | réponses aux commandes et événements (tirs, défauts, NFC), comme la console série. |
+| `…0005` infos | write + read | document JSON (version, options, butées, **tous les réglages** avec bornes et aide, `exercices.json`) en morceaux de 480 octets : écrire `k`, lire `k/N|données`. |
+
+Sécurité : si la connexion est perdue pendant une séance (ou un test des roues / de la roue à 4 bras), le robot s'arrête (`regle ble_arret 0` pour désactiver). La reconnexion est automatique côté appli. Le Wi-Fi reste une option désactivée (`esp32s3_wifi`).
+
+## Capteurs à venir (options de `config.h`, désactivées)
+
+- **`CAPTEUR_GOULOTTE_ACTIF`** (TCRT5000 sur la goulotte, G10) : le plateau du seau ne tourne que si le capteur est **libre depuis > 0,5 s** (`goul_libre`) **et** la roue à 4 bras arrêtée ; il s'arrête dès qu'une balle arrive devant le capteur, puis **recule de 7,5°** (`plat_recul`, durée calculée avec `plat_deg_s`, à mesurer). Rotation limitée à `plat_max` sans balle (pause, puis inversion après `plat_inv` essais).
+- **`CAPTEUR_TIR_ACTIF`** (TCRT5000 à la sortie de la tête, G11), en plus du capteur du manchon (« balle prête ») : un tir n'est compté que si la balle passe la sortie ; balle partie du manchon mais pas vue à la sortie après `sortie_max` ms, ou sortie masquée plus de `sortie_bloq` ms → défaut **« bourrage à la sortie »** (arrêt, pas de nouvel essai : la balle est dans les roues).
 
 ## Compiler, flasher, tester
 
@@ -79,7 +111,7 @@ Chaque compilation relit `../programmes/exercices.json` : modifier un exercice =
 
 | Commande | Effet |
 |---|---|
-| `start` / `stop` / `reset` | départ ; arrêt (roues en rampe) ; effacer un défaut (bourrage, urgence) |
+| `start` / `pause` / `stop` / `reset` | départ (ou reprise) ; pause (plus de balle, roues à vitesse, arrêt auto après `pause_max`) ; arrêt (roues en rampe) ; effacer un défaut (bourrage, urgence) |
 | `etat`, `liste`, `ex <n>` | état complet ; liste des exercices ; choisir l'exercice n |
 | `cadence <n>` | balles/min forcée (`0` = celle de l'exercice) |
 | `niveau <1-3>` | 1 doux (cadence ×0,85), 2 normal, 3 fort (×1,15) ; vitesse ±7,5 % |
@@ -104,7 +136,8 @@ Le bouton BOOT de la carte fait marche / arrêt. Avec `pio run -e esp32s3_wifi`,
 
 ## Points ouverts
 
-- **Compilation ESP32 non vérifiée** ; bibliothèques : ArduinoJson 7, ESP32Servo 3, Adafruit PN532 1.3 ; plateforme `espressif32@6.x` (Arduino 2.0.x) obligatoire pour le pilote RMT utilisé.
+- Compilation vérifiée par la CI, pas encore sur la vraie carte ; bibliothèques : ArduinoJson 7, ESP32Servo 3, Adafruit PN532 1.3, NimBLE-Arduino 1.4 ; plateforme `espressif32@6.x` (Arduino 2.0.x) obligatoire pour le pilote RMT utilisé.
+- Bluetooth : appairage sans code (n'importe quel téléphone proche peut se connecter) ; à durcir si besoin.
 - **G38** : sur l'ESP32-S3-DevKitC-1 **v1.1**, c'est aussi la LED RGB de la carte (G48 sur la v1.0). Le TCRT5000 la pilotera ; si la détection est perturbée, passe le capteur sur **G13** (libre en v0.9) et change `PIN_TCRT_PASSAGE`.
 - **G47** : en 1,8 V sur les modules à mémoire 1,8 V (ex. N16R16**V**). Vérifie le module avant d'y brancher la LED (option désactivée).
 - **Alimentation 12 V** (alimentation secteur S-120-12) au lieu du module PD 15 V : mets `TENSION_V = 12.0f` dans `config.h` (estimation gaz ↔ vitesse et limite du JGA25, qui passe alors à 100 %).

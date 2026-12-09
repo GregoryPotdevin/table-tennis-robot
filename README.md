@@ -6,7 +6,9 @@ Un lanceur de balles à 3 roues, fait maison. Il donne de l'effet (lift, coupé,
 
 **Vue 3D interactive** : https://gregorypotdevin.github.io/table-tennis-robot/
 **Notice de montage** (achats, impression, visserie, montage, câblage ; STL en téléchargement direct) : https://gregorypotdevin.github.io/table-tennis-robot/notice/
-(publiées par GitHub Actions depuis `site/` et `notice/`)
+**Appli du robot** (Bluetooth : exercices, calibration, console, mise à jour du firmware ; mode démo sans robot) : https://gregorypotdevin.github.io/table-tennis-robot/app/ — sur iPhone, ouvre-la dans le navigateur gratuit **Bluefy** (Safari ne gère pas le Bluetooth web).
+**Flasher le firmware** depuis Chrome/Edge sur ordinateur, câble USB : https://gregorypotdevin.github.io/table-tennis-robot/app/#maj
+(publiés par GitHub Actions depuis `site/`, `notice/`, `app/` et `firmware/`)
 
 ![v0.9 – pièces](docs/img/v09_pieces.png)
 
@@ -32,7 +34,7 @@ La même tête, le même étrier et le même coude, au même endroit, mais le ro
 
 ## Programme (firmware)
 
-Le programme de l'ESP32-S3 est dans [`firmware/`](firmware/) (PlatformIO, Arduino) : DShot vers l'ESC, visée, alimentation en balles, exercices de `programmes/exercices.json` lancés par les pastilles NFC des faces déco, console série. Câblage, flashage et réglages du premier essai : [`firmware/README.md`](firmware/README.md).
+Le programme de l'ESP32-S3 est dans [`firmware/`](firmware/) (PlatformIO, Arduino) : DShot vers l'ESC, visée, alimentation en balles, exercices de `programmes/exercices.json` lancés par les pastilles NFC des faces déco, l'appli Bluetooth (`app/`) ou la console série. Compilé et publié par GitHub Actions à chaque push. Câblage, flashage et réglages du premier essai : [`firmware/README.md`](firmware/README.md).
 
 ## Contenu du dépôt
 
@@ -45,6 +47,7 @@ Le programme de l'ESP32-S3 est dans [`firmware/`](firmware/) (PlatformIO, Arduin
 | `outils/` | scripts Python d'export et de **vérification** (voir plus bas) et le générateur de la page 3D |
 | `site/` | la page 3D publiée sur GitHub Pages |
 | `firmware/` | programme de l'ESP32-S3 (voir `firmware/README.md`) |
+| `app/` | appli web (PWA, Web Bluetooth, vanilla JS) publiée sous `/app/` avec le firmware compilé |
 | `notice/` | la notice de montage, identique à l'artefact claude.ai ; `outils/notice_statique.py` en fait la version GitHub Pages (`site/notice/`, STL servis depuis `stl/`, progression gardée dans le navigateur) |
 | `docs/img/` | captures et rendus |
 

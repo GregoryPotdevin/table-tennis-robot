@@ -3,6 +3,7 @@
 #include "config.h"
 
 #if WIFI_ACTIF
+#include <Arduino.h>
 #include <StreamString.h>
 #include <WebServer.h>
 #include <WiFi.h>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PingPongBot · appli du robot</title>
+<meta name="description" content="Appli du robot lance-balles de tennis de table : exercices, calibration, console et mise à jour du firmware, par Bluetooth.">
+<meta name="theme-color" content="#070d1a">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PingPongBot">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="tete">
+  <a class="marque" href="../" title="Vue 3D du robot"><span class="logo-balle" aria-hidden="true"></span><b>Ping<em>Pong</em>Bot</b></a>
+  <button id="pastille" class="pastille" data-statut="deconnecte" aria-live="polite"><i></i><span>Connecter</span></button>
+</header>
+
+<div id="bandeau" class="bandeau" hidden>
+  <span id="b-etat" class="b-etat">Arrêt</span>
+  <span><b id="b-tirs">0</b> balles</span>
+  <span><b id="b-cad">–</b>/min</span>
+  <span id="b-pas"></span>
+</div>
+<div id="alarme" class="alarme" role="alert" hidden></div>
+
+<main>
+  <section id="v-jouer" class="vue" aria-label="Jouer">
+    <div id="accueil"></div>
+    <div id="detail"></div>
+    <h2 class="titre">Exercices <small id="ex-source"></small></h2>
+    <div id="liste" class="liste"></div>
+  </section>
+
+  <section id="v-calib" class="vue" aria-label="Calibration" hidden></section>
+
+  <section id="v-console" class="vue" aria-label="Console" hidden>
+    <div class="puces" id="puces"></div>
+    <pre id="journal" class="journal" aria-live="off"></pre>
+    <form id="f-cmd" class="f-cmd" autocomplete="off">
+      <input id="cmd" enterkeyhint="send" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="commande (ex. aide, etat, regles)">
+      <button class="btn plein">Envoyer</button>
+    </form>
+  </section>
+
+  <section id="v-maj" class="vue" aria-label="Mise à jour" hidden></section>
+</main>
+
+<footer class="pied">
+  <div class="actions">
+    <button id="a-start" class="act go" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><span>Démarrer</span></button>
+    <button id="a-pause" class="act pa" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><span>Pause</span></button>
+    <button id="a-stop" class="act stop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"/></svg><span>STOP</span></button>
+  </div>
+  <nav class="onglets" role="tablist">
+    <button role="tab" data-v="jouer" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>Jouer</button>
+    <button role="tab" data-v="calib" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Calibration</button>
+    <button role="tab" data-v="console" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l6 6-6 6M12 18h8"/></svg>Console</button>
+    <button role="tab" data-v="maj" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Mise à jour</button>
+  </nav>
+</footer>
+<div id="toast" class="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
