@@ -48,7 +48,7 @@ if (ok) {   // ouverture : v0.9 active, anciennes versions repliées dans « Aut
 }
 if (ok) for (const v of ['v5', 'v6', 'v7', 'v8', 'v9', 'v9g']) {
   const n0 = errs.length;
-  await pg.click('#' + v); await pg.waitForTimeout(2500);
+  await pg.click('#' + v); await pg.waitForTimeout(1000);   // 1 s : l'image est stable (contraste identique à 2,5 s), la capture prend encore ~1,5 s
   const png = await pg.locator('#cv').screenshot();
   fs.writeFileSync(path.join(OUT, `${v}.png`), png);
   const sd = await spread(png);
@@ -56,14 +56,14 @@ if (ok) for (const v of ['v5', 'v6', 'v7', 'v8', 'v9', 'v9g']) {
 }
 if (ok) {   // animation + câblage en v9
   const n0 = errs.length;
-  await pg.click('#v9'); await pg.click('#play'); await pg.waitForTimeout(2500);
-  await pg.check('#wires'); await pg.waitForTimeout(1500);
+  await pg.click('#v9'); await pg.click('#play'); await pg.waitForTimeout(1000);
+  await pg.check('#wires'); await pg.waitForTimeout(600);
   fs.writeFileSync(path.join(OUT, 'v9_fonctionnement.png'), await pg.screenshot());
   res.push({ test: 'animation et câblage v9', ok: errs.length === n0, detail: '' });
 }
 if (ok) {   // variante gouttière : animation, câblage désactivé (pas de câbles tracés), pas de faux contrôles
   const n0 = errs.length;
-  await pg.click('#v9g'); await pg.waitForTimeout(3000);
+  await pg.click('#v9g'); await pg.waitForTimeout(1200);
   const g = await pg.evaluate(() => ({ wires: document.querySelector('#wires').disabled, note: !document.querySelector('#wno').hidden,
     verif: document.querySelector('#verif').textContent.includes('ramp9g'), tc: !!document.querySelector('#tc'), chips: document.querySelectorAll('.chip').length,
     fiche: [...document.querySelectorAll('.chip b')].some(b => b.textContent.includes('Gouttière')) }));

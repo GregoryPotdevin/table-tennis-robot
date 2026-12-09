@@ -6,6 +6,16 @@ TILT={'servo','srvvis','esc','escsup','escvis','frame','front','sleeve','gate','
 OKP={frozenset(p) for p in [('axle','sleeve'),('panring','column'),('elbow','column'),('panring','support'),('panring','belt'),('elbow','droptube'),('panring','droptube'),('clippan','fork'),('cliptilt','sleeve'),('axle','fork'),('servo','horn'),('clipfix','support'),('panring','clipfix'),('panring','hall'),('panmotor','fork'),('ptfe','fork')]}   # bande PTFE du patin : 0,5 mm sous l'arc d'appui de l'étrier, voulu (patin anti-basculement)
 out={}
 _F={}
+try:   # libigl (pip install libigl) : distance signée exacte par arbre AABB en C++, ~100x plus rapide que trimesh
+    import igl
+    def sdist(m,q):   # jeu signé point -> pièce (négatif = pénétration), même convention que -trimesh signed_distance
+        # signe par pseudo-normales (exact sur un maillage fermé, O(log n)) ; nombre d'enroulement si le maillage est ouvert
+        st=igl.SIGNED_DISTANCE_TYPE_PSEUDONORMAL if m.is_watertight else igl.SIGNED_DISTANCE_TYPE_WINDING_NUMBER
+        return igl.signed_distance(q,m.vertices.astype(np.float64),m.faces.astype(np.int64),sign_type=st)[0]
+except ImportError:
+    def sdist(m,q):   # par paquets de 2000 points : trimesh alloue beaucoup de mémoire par point
+        return np.concatenate([-trimesh.proximity.signed_distance(m,q[i:i+2000]) for i in range(0,len(q),2000)])
+def jeu(m,q): return round(float(sdist(m,q).min()),6)   # arrondi à 1e-6 : le même résultat (au 0,1 mm) quel que soit le calcul
 def _call(job): return _F[job[0]](job[1])   # les fonctions locales ne se transmettent pas aux processus : on passe par leur nom
 for ver,d,oz in (('v9','parts9',232),):
     M={f.split('/')[-1][:-4]:trimesh.load(f) for f in glob.glob(os.environ.get('PARTS',d)+'/*.stl') if not f.endswith('link_0.stl')}
@@ -18,33 +28,40 @@ for ver,d,oz in (('v9','parts9',232),):
         pan,tilt=pt; res={}
         P=R(math.radians(pan),[0,0,1],[0,40,0]); T=P@R(math.radians(tilt),[1,0,0],[0,62,oz])
         mat={'st':np.eye(4),'pan':P,'tilt':T}
-        for a in mov:
-            pa=(mat[g(a)]@np.c_[S[a],np.ones(len(S[a]))].T).T[:,:3]
-            for b in M:
+        dm={}
+        for b in M:   # une seule requête par pièce b pour toutes les pièces a (l'arbre de b n'est construit qu'une fois)
+            Q,K=[],[]
+            for a in mov:
                 if a==b or g(a)==g(b) or (g(b)!='st' and g(b)<g(a)): continue
                 if frozenset((typ(a),typ(b))) in OKP: continue
-                inv=np.linalg.inv(mat[g(b)]); pb=(inv@np.c_[pa,np.ones(len(pa))].T).T[:,:3]
+                pb=(np.linalg.inv(mat[g(b)])@mat[g(a)]@np.c_[S[a],np.ones(len(S[a]))].T).T[:,:3]
                 lo,hi=M[b].bounds; sel=((pb>lo-15)&(pb<hi+15)).all(1)
-                if not sel.any(): continue
-                dmin=-float(trimesh.proximity.signed_distance(M[b],pb[sel]).max())
-                k=(typ(a),typ(b))
+                if sel.any(): Q.append(pb[sel]); K.append(a)
+            if not Q: continue
+            d=sdist(M[b],np.vstack(Q)); i=0
+            for a,q in zip(K,Q): dm[a,b]=round(float(d[i:i+len(q)].min()),6); i+=len(q)
+        for a in mov:   # dépouillement dans l'ordre d'origine (a puis b) : même ordre des ex-aequo dans tight
+            for b in M:
+                if (a,b) not in dm: continue
+                dmin=dm[a,b]; k=(typ(a),typ(b))
                 if k not in res or dmin<res[k][0]: res[k]=(round(dmin,1),pan,tilt)
         return res
     def affine(item):   # paire à moins de 5 mm : remesurée avec 100 000 points autour de sa pire pose
         (ta,tb),(d0,p0,t0)=item; best=(d0,p0,t0)
         A=[n for n in mov if typ(n)==ta]; B=[n for n in M if typ(n)==tb]
+        F={a:np.vstack([M[a].vertices,M[a].sample(100000,seed=1)]) for a in A}   # mêmes points à chaque pose : tirés une fois
         for pan in range(max(-20,p0-5),min(20,p0+5)+1,5):
             for tilt in range(max(-15,t0-5),min(20,t0+5)+1,5):
                 P=R(math.radians(pan),[0,0,1],[0,40,0]); T=P@R(math.radians(tilt),[1,0,0],[0,62,oz])
                 mat={'st':np.eye(4),'pan':P,'tilt':T}
                 for a in A:
-                    pts=np.vstack([M[a].vertices,M[a].sample(100000,seed=1)])
+                    pts=F[a]
                     pa=(mat[g(a)]@np.c_[pts,np.ones(len(pts))].T).T[:,:3]
                     for b in B:
                         pb=(np.linalg.inv(mat[g(b)])@np.c_[pa,np.ones(len(pa))].T).T[:,:3]
                         lo,hi=M[b].bounds; sel=((pb>lo-6)&(pb<hi+6)).all(1)
                         if not sel.any(): continue
-                        q=pb[sel]; dmin=-max(float(trimesh.proximity.signed_distance(M[b],q[i:i+5000]).max()) for i in range(0,len(q),5000))
+                        dmin=jeu(M[b],pb[sel])
                         if dmin<best[0]: best=(round(dmin,1),pan,tilt)
         return (ta,tb),best
     # même calcul qu'avant (mêmes poses, mêmes points, mêmes graines), réparti sur tous les cœurs

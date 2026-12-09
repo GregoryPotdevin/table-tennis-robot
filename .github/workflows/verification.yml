@@ -31,7 +31,7 @@ jobs:
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q openscad
           openscad --version
-          pip install -q trimesh manifold3d numpy scipy rtree shapely networkx
+          pip install -q trimesh manifold3d numpy scipy rtree shapely networkx libigl
           cd outils && npm install --no-save --silent playwright && npx playwright install --with-deps chromium
       - name: Contrôles
         run: cd outils && python3 verifier.py
