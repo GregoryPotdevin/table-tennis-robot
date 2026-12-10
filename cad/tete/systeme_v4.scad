@@ -126,12 +126,12 @@ module manchon_v4() {
             slab(-72, yf) circle(d=60);
             for (s = srv_tete ? [-1] : [-1,1]) translate([s*34 - 3, -72, -14]) cube([6, 26, 28]);
             if (srv_tete) berceau9();
-            translate([0, prox_dy, 0]) rotate([0,-60,0]) translate([24, -64, -9]) cube([9, 14, 18]);   // patin du capteur de passage TCRT5000
+            translate([0, prox_dy, 0]) rotate([0,-60,0]) translate([24, -64, -9]) cube([9, 14, 23]);   // patin du capteur de passage TCRT5000 (monte à z +14 pour loger la vis à z +11)
         }
         slab(-73, -54) circle(d=52);
         if (meplat_l > 0) translate([-31, yf - meplat_l, 28]) cube([62, meplat_l, 10]);   // méplat (v0.9 : passage du bas de l'ESC)
         translate([0, prox_dy, 0]) rotate([0,-60,0]) translate([18, -61, -6]) cube([16, 8, 12]);       // fenêtre du TCRT5000 (la balle passe à 1-8 mm)
-        translate([0, prox_dy, 0]) rotate([0,-60,0]) translate([28, -57, 11]) rotate([0,90,0]) cylinder(d=2.6, h=10, $fn=16);   // vis M3 du module (taraudée dans le plastique)                           // jeu autour du coude
+        translate([0, prox_dy, 0]) rotate([0,-60,0]) translate([25, -57, 11]) rotate([0,90,0]) cylinder(d=2.6, h=10, $fn=16);   // vis M3 du module (taraudée dans le patin, 8 mm de prise)
         translate([0,-54,0]) rotate([90,0,0]) cylinder(d1=52, d2=tube_id, h=0.01);
         hull() { translate([0,-54.01,0]) rotate([-90,0,0]) cylinder(d=52, h=0.01); translate([0,y0,0]) rotate([-90,0,0]) cylinder(d=tube_id, h=0.01); }  // entonnoir
         slab(y0-1, y0+1) circle(d=tube_id);

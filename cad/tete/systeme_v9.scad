@@ -54,7 +54,7 @@ srv_e2  = 10;                    // écart des 2 trous d'une même patte
 srv_pd  = 4;                     // Ø des trous des pattes (servo)
 srv_poche = 55.5;                // poche des pattes dans le berceau (srv_pL + 1)
 srv_x0 = 44; srv_x1 = 82;        // corps du servo (face du palonnier côté -x ; 38 mm sous la cannelure)
-srv_tab = 69;                    // face -x des pattes, à 25 mm de la face du palonnier
+srv_tab = 52.5;                  // face -x des pattes, à 8,5 mm de la face du palonnier (27 mm depuis le fond : cote standard DS3218/ZHITING ; 69 avant était inversé)
 // 9/12 (soir) : servo RETOURNÉ, sortie en haut, corps vers le bas (z 202..242) : il se cache derrière le bas de la tête
 srv_cz = out_z - (srv_L/2 - srv_ax);   // centre du corps (z 222)
 srv_vis = [for (sz = [-1, 1], sy = [-1, 1]) [out_y + sy*srv_e2/2, srv_cz + sz*srv_e/2]];   // 10/12 : 4 trous (y, z), (±5 ; ±24,75) autour du centre du corps
@@ -68,9 +68,9 @@ trav_h = 10;                     // hauteur de la traverse ; 12 toucherait le co
 trav_y0 = pan_y - 10;            // traverse : y 30..50
 zt = yb + trav_h;                // dessus de la traverse (193)
 bd_x0 = 34;                      // face intérieure du bras droit (bras x 34..40)
-bd_px = 54;                      // bout de la semelle du bras droit et de la traverse
-bd_vis = [[48, pan_y - 5], [48, pan_y + 5]];   // 2 vis M3×10 verticales du bras droit (inserts M3 dans la traverse)
-bd_ten = [35, pan_y - 6, 8, 12, 3];            // tenon sous la semelle : x, y, longueur, largeur, hauteur
+bd_px = 50;                      // bout de la semelle du bras droit et de la traverse (dégage les pattes basses du servo à inclinaison -15°)
+bd_vis = [[45, pan_y - 5], [45, pan_y + 5]];   // 2 vis M3×10 verticales du bras droit (inserts M3 dans la traverse)
+bd_ten = [35, pan_y - 6, 6, 12, 3];            // tenon sous la semelle : x, y, longueur, largeur, hauteur
 module etrier9() { difference() { etrier9_plein();
     translate([-43, out_y, out_z]) rotate([0,90,0]) cylinder(d = 8.3, h = 20, center = true, $fn = 40);   // palier gauche Ø8,3 : le pivot y est BLOQUÉ par la vis sans tête ; c'est l'oreille du manchon qui tourne dessus
     translate([-43, out_y, out_z + 3]) cylinder(d = 2.5, h = 10, $fn = 16);                                 // 10/12 : vis sans tête M3×5 qui bloque le pivot gauche (tarauder M3)
@@ -167,7 +167,7 @@ module coude9b() { difference() {
         translate([0,0,skirt_z]) cylinder(d = 60, h = col_top + 6 - skirt_z);             // jupe emboîtée sur le haut de la colonne
         translate([0,0,skirt_z]) hull() { cylinder(d = 60, h = 4); translate([-21.5, pan_y - 12, 0]) cube([62, 26, 4]); }   // plaque du servo (x -21,5..40,5)
         translate([-19, pan_y - 10, skirt_z + 4]) cube([7, 20, 30]);                              // pilier gauche
-        translate([30, pan_y - 10, skirt_z + 4]) cube([pd_x1 - 30, 20, 30]);                     // pilier droit soudé à la paroi droite (10/12 : 0,95 mm de paroi avant)
+        translate([31, pan_y - 10, skirt_z + 4]) cube([pd_x1 - 31, 20, 30]);                     // pilier droit soudé à la paroi droite (+1 mm de jeu côté corps du servo)
         parois9_pan();                                                                      // ex-capot du servo d'orientation, d'un bloc avec le coude (9/12)
         patin9();
         intersection() { translate([0, pan_y - 12, out_z - 2]) rotate([-90,0,0]) cylinder(d = 54, h = 10); translate([-100, -100, 0]) cube([200, pan_y - 4 + 100, 400]); }
@@ -176,7 +176,8 @@ module coude9b() { difference() {
     translate([24.5, -3.4, skirt_z - 1]) cube([4, 6.8, colp_top - skirt_z + 1]);           // rainure de la languette
     for (x = [-14.75, 34.75], y = [pan_y - 5, pan_y + 5]) translate([x, y, skirt_z + 20]) cylinder(d = 2.6, h = 20, $fn = 16);   // vis des pattes du servo (M3 autotaraudeuses)
     for (y = [-8, 8]) translate([-24, y, skirt_z + 12]) rotate([0,-90,0]) cylinder(d = 3.4, h = 10, $fn = 16);   // passage des 2 vis M3
-    translate([-23, pan_y - 8, skirt_z + 4 - 1]) cube([4, 16, 12]);                                 // sortie du câble du servo (paroi gauche)
+    translate([-23, pan_y - 6, skirt_z + 4 - 0.5]) cube([12, 12, 11.5]);                            // sortie câble servo traversante côté gauche (perce paroi + pilier)
+    translate([30, pan_y - 6, skirt_z + 4 - 0.5]) cube([12, 12, 11.5]);                             // sortie câble servo traversante côté droit (si câble côté opposé à l'axe)
     translate([0,0,colp_top - 0.01]) cylinder(d1 = col_id, d2 = coude_id, h = 3);
     for (i = [0:len(ELB)-2]) hull() { translate([0, ELB[i][0], ELB[i][1]]) sphere(d = coude_id, $fn = 32); translate([0, ELB[i+1][0], ELB[i+1][1]]) sphere(d = coude_id, $fn = 32); }
     translate([0, pan_y - 13, out_z - 3]) rotate([-90,0,0]) cylinder(d1 = coude_id, d2 = 50, h = 11.1);
