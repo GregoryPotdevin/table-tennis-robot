@@ -25,13 +25,29 @@ Toutes les pièces sont déjà posées dans le bon sens. PETG, couche 0,20 mm. D
    2 × M3×10 + 2 inserts M3 à chaud (bras droit de l'étrier sur la traverse)
  - support de l'ESC : 4 vis M3×14 tête fraisée + 4 écrous M3 nylstop (ESC sur ses silentblocs) ; 2 vis M3×12
    à la place des 2 vis HAUTES de la bride du manchon (M3×8) : les pattes du support se serrent entre la tête de vis et la bride
- - 3 vis à bois 4×20 tête fraisée (pattes du pied-colonne dans le fond de la caisse)
+ - 3 vis à bois 4×12 ou 4×15 max tête fraisée (pattes du pied-colonne dans le fond de la caisse : mesurer l'épaisseur du fond, une 4×20 traverse un fond de 10 mm)
  - 4 vis à bois 3×10 (servo treuil vissé SOUS la planche)
  - 1 patin glisseur PTFE autocollant (2 mm) : y découper une bande de 5 × 16 mm (patin anti-basculement du coude)
  - 1 tige Ø8 × 18 (ou vis épaulée M8) pour le pivot gauche de la tête, graissée, bloquée dans le palier de l'étrier
    par 1 vis sans tête M3×5 bout plat (trou Ø2,5 par le dessus du palier, à tarauder M3)
  - PLUS BESOIN : roulement 61810, NEMA17, TMC2209, courroie, capteur Hall, tube PVC, couronne,
    capot de la roue, capot du servo d'orientation, cales sous le seau, servo à support en U
+
+CORRECTIONS AUDIT v0.9 : mécanique et montage
+ - manchon (tete_impression.zip) :
+   * pattes du servo d'inclinaison repositionnées à 8,5 mm de la face cannelure (au lieu de 25 mm : le servo était
+     à l'envers dans son berceau sur le modèle précédent) ; bossages en +X, dégagés du bras droit sur tout ±20° / −15°..+20°
+   * patin du capteur TCRT5000 prolongé de 5 mm vers le haut (hauteur 23 mm) et trou de vis M3 recentré dans la matière
+     (avant, la vis à z +11 tombait au-dessus du patin dans le vide)
+   * manchon.stl exporté posé à z = 0 sur le plateau (avant z = −15)
+ - coude_support :
+   * passage câble du servo d'orientation débouchant des 2 côtés (tunnels 12 × 12 × 11,5 mm traversant les piliers gauche
+     et droit ; avant l'encoche s'arrêtait dans le pilier plein)
+   * pilier droit reculé de 1 mm (x = 31) : +1 mm de jeu entre le pilier et le corps du servo d'orientation
+ - etrier + etrier_bras_droit :
+   * semelle du bras droit ajustée (x = 34..50, vis M3×10 à x = 45, tenon x = 35..41) pour garder ≥ 2,0 mm de jeu
+     sous la patte inférieure du servo d'inclinaison à −15° (et 1,6 mm mini sur toute l'enveloppe)
+ -> à réimprimer : manchon (tete_impression.zip), coude_support, etrier, etrier_bras_droit.
 
 CORRECTIONS DU 10/12 (soir) : revue d'imprimabilité
  - etrier : traverse de 10 mm (6 avant) et 20 mm de profondeur, bossage Ø26 chanfreiné sous les 4 vis du palonnier
