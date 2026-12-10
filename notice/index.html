@@ -374,7 +374,7 @@ const STEPS=[
 const eur=n=>(Math.round(n*100)/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:n%1?2:0});
 let VER="v9";try{VER=localStorage.getItem("robotVer9")||"v9"}catch(_){}
 let ROUE="tpu";try{ROUE=localStorage.getItem("robotRoue")||"tpu"}catch(_){}
-const VIS=b=>(!b.x||(b.x==="v9")===(VER==="v9"))&&(!b.w||b.w===ROUE);
+const VIS=b=>(!b.x||(b.x==="v9")===(VER==="v9"))&&(!(b.w==="ch"||b.w==="tpu")||b.w===ROUE);
 let st={buy:{},print:{},steps:{}},db=null,ref=null,ro=false,busy=false,again=false;
 const $=id=>document.getElementById(id);
 const say=t=>{$("save").textContent=t};
