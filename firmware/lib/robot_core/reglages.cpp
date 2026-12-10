@@ -19,6 +19,7 @@ void reglagesParDefaut(Reglages& r) {
   r.panMax = cfg::PAN_MAX;
   r.tiltMin = cfg::TILT_MIN;
   r.tiltMax = cfg::TILT_MAX;
+  r.tension = cfg::TENSION_V;
   r.rendement = cfg::RENDEMENT_DEFAUT;
   r.vitesseFacteur = 1.0f;
   r.gainLateral = cfg::GAIN_LATERAL;
@@ -71,6 +72,7 @@ static const EntreeReglage TABLE[] = {
   R("pan_max", panMax, 0, cfg::PAN_MAX, "butée d'orientation côté coup droit (°)"),
   R("tilt_min", tiltMin, cfg::TILT_MIN, 0, "butée d'inclinaison basse (°)"),
   R("tilt_max", tiltMax, 0, cfg::TILT_MAX, "butée d'inclinaison haute (°)"),
+  R("tension", tension, 10.0f, 20.0f, "tension du bus moteurs (V : 12 pour S-120-12, 15 pour PD)"),
   R("rendement", rendement, 0.3f, 1.0f, "étalonnage vitesse : régime réel / KV×V"),
   R("vitesse", vitesseFacteur, 0.3f, 2.0f, "facteur global des vitesses"),
   R("gain_lat", gainLateral, 0, 0.6f, "écart des roues du bas pour lat = ±1"),
@@ -163,7 +165,7 @@ bool validerReglages(Reglages& r) {
 
 void construireParams(const Reglages& r, ParamsLanceur& pl, ParamsAlim& pa, ModeleMoteur& mm) {
   mm.kv = cfg::MOTEUR_KV;
-  mm.tension = cfg::TENSION_V;
+  mm.tension = r.tension;
   mm.rendement = r.rendement;
   mm.diametreMm = cfg::DIAMETRE_ROUE_MM;
 

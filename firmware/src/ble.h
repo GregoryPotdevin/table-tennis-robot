@@ -28,6 +28,7 @@ void demarrer();
 // À appeler au début de chaque tour de boucle : stop prioritaire, commandes
 // reçues, sécurité en cas de perte de connexion, état et journal.
 void boucle(uint32_t now);
+void actualiserInfos();                       // rafraîchit le cache infos depuis le cœur principal
 void journal(const uint8_t* d, size_t n);   // copie du journal vers l'appli
 bool connecte();
 

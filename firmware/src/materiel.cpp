@@ -16,10 +16,13 @@ bool Roues::begin() {
   return dshot_.begin(broches, cfg::DSHOT_DEBIT);   // envoie 0 dès maintenant : armement
 }
 
-bool Roues::armees() const { return millis() - tDebut_ >= cfg::ESC_ARMEMENT_MS; }
+bool Roues::armees() const {
+  if (!armees_ && millis() - tDebut_ >= cfg::ESC_ARMEMENT_MS) armees_ = true;
+  return armees_;
+}
 
 void Roues::cibles(const float v[3]) {
-  for (int i = 0; i < 3; i++) cible_[i] = v[i] < 0 ? 0 : (v[i] > cfg::VITESSE_MAX_MS ? cfg::VITESSE_MAX_MS : v[i]);
+  for (int i = 0; i < 3; i++) cible_[i] = v[i] < 0 ? 0 : (v[i] > vMax_ ? vMax_ : v[i]);
 }
 
 void Roues::arret() {
@@ -46,19 +49,26 @@ void Roues::maj(float dtS) {
 // ============================================================== visée
 static Servo sPan, sTilt;
 
-void Visee::begin(const robot::LimitesVisee& l) {
-  lim_ = l;
-  sPan.setPeriodHertz(50);
-  sTilt.setPeriodHertz(50);
-  sPan.attach(cfg::PIN_SERVO_PAN, (int)cfg::SERVO_US_MIN, (int)cfg::SERVO_US_MAX);
-  sTilt.attach(cfg::PIN_SERVO_TILT, (int)cfg::SERVO_US_MIN, (int)cfg::SERVO_US_MAX);
-}
-
 static int versUs(float deg, float centre, float usParDeg) {
   float us = centre + deg * usParDeg;
   if (us < cfg::SERVO_US_MIN) us = cfg::SERVO_US_MIN;
   if (us > cfg::SERVO_US_MAX) us = cfg::SERVO_US_MAX;
   return (int)(us + 0.5f);
+}
+
+void Visee::begin(const robot::LimitesVisee& l, const robot::Reglages& r) {
+  lim_ = l;
+  sPan.setPeriodHertz(50);
+  sTilt.setPeriodHertz(50);
+  int usPan = versUs(pan_, r.panCentreUs, r.panUsParDeg);
+  int usTilt = versUs(tilt_, r.tiltCentreUs, r.tiltUsParDeg);
+  // Pré-positionner au centre calibré avant et juste après attach() (ESP32Servo ignore write avant attach).
+  sPan.writeMicroseconds(usPan);
+  sTilt.writeMicroseconds(usTilt);
+  sPan.attach(cfg::PIN_SERVO_PAN, (int)cfg::SERVO_US_MIN, (int)cfg::SERVO_US_MAX);
+  sTilt.attach(cfg::PIN_SERVO_TILT, (int)cfg::SERVO_US_MIN, (int)cfg::SERVO_US_MAX);
+  sPan.writeMicroseconds(usPan);
+  sTilt.writeMicroseconds(usTilt);
 }
 
 void Visee::maj(float dtS, const robot::Reglages& r) {
@@ -110,7 +120,8 @@ void AlimMateriel::begin() {
   pinMode(cfg::PIN_SERVO_PLATEAU, OUTPUT);   // pas d'impulsion = treuil immobile
   digitalWrite(cfg::PIN_SERVO_PLATEAU, LOW);
 
-  pinMode(cfg::PIN_TCRT_PASSAGE, INPUT);   // sortie D0 du module (push-pull, 3,3 V)
+  // INPUT_PULLUP : évite une broche flottante (avalanches d'ISR) si le module LM393 est débranché ou collecteur ouvert.
+  pinMode(cfg::PIN_TCRT_PASSAGE, INPUT_PULLUP);
   sBalle = balleVue(digitalRead(cfg::PIN_TCRT_PASSAGE));
   attachInterrupt(digitalPinToInterrupt(cfg::PIN_TCRT_PASSAGE), isrTcrt, CHANGE);
 #if CAPTEUR_GOULOTTE_ACTIF
@@ -125,9 +136,10 @@ void AlimMateriel::begin() {
 #endif
 }
 
-void AlimMateriel::roue4(robot::Roue4 r, float p) {
+void AlimMateriel::roue4(robot::Roue4 r, float p, float tensionBus) {
+  float pMax = (tensionBus > 12.0f) ? (12.0f / tensionBus) : 1.0f;
   if (p < 0) p = 0;
-  if (p > cfg::ROUE4_PUISSANCE) p = cfg::ROUE4_PUISSANCE;   // JGA25 12 V : jamais plus que 12 V moyens
+  if (p > pMax) p = pMax;   // JGA25 12 V : jamais plus que 12 V moyens (100 % sous 12 V, 80 % sous 15 V)
   roue4_ = r == robot::Roue4::AVANT ? 1 : r == robot::Roue4::ARRIERE ? -1 : 0;
   switch (r) {
     case robot::Roue4::AVANT: sIn2.writeScaled(0.0); sIn1.writeScaled(p); break;

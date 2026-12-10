@@ -66,6 +66,7 @@ void arreter(Print& out) {
   g.lanceur.arreter();
   g.rouesManuel = false;
   g.roue4Manuel = robot::Roue4::ARRET;
+  g.finRoue4Manuel = millis();
   out.println("arrêt (les roues ralentissent en rampe)");
 }
 
@@ -167,7 +168,10 @@ void executer(const char* ligneBrute, Print& out) {
     out.println("défaut effacé");
   } else if (!strcmp(c, "etat")) etat(out);
   else if (!strcmp(c, "liste")) liste(out);
-  else if (!strcmp(c, "ex") && lireNombre(mots[1], v)) choisirExercice((int)v, out);
+  else if (!strcmp(c, "ex")) {
+    if (lireNombre(mots[1], v)) choisirExercice((int)v, out);
+    else out.println("usage : ex <n>  (liste : liste)");
+  }
   else if (!strcmp(c, "cadence") || !strcmp(c, "niveau") || !strcmp(c, "lat") || !strcmp(c, "vitesse")) regle(c, mots[1], out);
   else if (!strcmp(c, "vise")) {
     if (!aLArret()) { out.println("à l'arrêt seulement"); return; }
@@ -198,6 +202,7 @@ void executer(const char* ligneBrute, Print& out) {
     if (!aLArret() || g.urgence) { out.println("à l'arrêt seulement"); return; }
     float ms = 1000;
     if (mots[2]) lireNombre(mots[2], ms);
+    if (ms < 0) ms = 0;
     if (ms > 10000) ms = 10000;
     if (mots[1] && !strcmp(mots[1], "av")) g.roue4Manuel = robot::Roue4::AVANT;
     else if (mots[1] && !strcmp(mots[1], "ar")) g.roue4Manuel = robot::Roue4::ARRIERE;
@@ -223,6 +228,7 @@ void executer(const char* ligneBrute, Print& out) {
       if (s != 1 && s != 2) { out.println("sens 1 ou 2"); return; }
       d.commande((int)v - 1, s == 1 ? robot::DSHOT_SENS_1 : robot::DSHOT_SENS_2, 10);
       robot::ecrireReglage(g.reg, ((int)v == 1) ? "sens_m1" : ((int)v == 2) ? "sens_m2" : "sens_m3", s == 1 ? 1.0f : -1.0f);
+      ble::actualiserInfos();
       out.printf("moteur M%d : sens %d (puis « esc sauve »)\n", (int)v, s);
     } else out.println("usage : esc bip | esc sens <1-3> <1|2> | esc sauve");
   } else if (!strcmp(c, "regles")) regles(out);

@@ -109,16 +109,18 @@ constexpr float RAMPE_DESCENTE_MS_PAR_S = 3.0f;
 constexpr float RAMPE_MONTEE_MIN_S = 2.0f;   // démarrage depuis l'arrêt : au moins 2 s
 
 // Vitesse de base (m/s de surface de roue) et inclinaison selon la profondeur
-// (court, mi, long). Point de départ : à étalonner sur la vraie table.
+// (court, mi, long). Cohérent avec outils/sim.py (v0.9, tête à z 242 mm) :
+// une balle lente/courte demande plus d'inclinaison qu'une balle longue, et
+// le coupé (portance Magnus) demande moins d'inclinaison que le lift.
 constexpr float VITESSE_PROF[3] = {7.0f, 9.0f, 11.0f};
-constexpr float TILT_PROF[3] = {0.0f, 3.0f, 6.0f};
+constexpr float TILT_PROF[3] = {8.0f, 5.0f, 3.0f};
 constexpr float GAIN_LATERAL = 0.25f;  // écart bas gauche / bas droite pour lat = ±1
 
 // Décalages par effet (nom d'exercices.json) : inclinaison (°) et facteur de vitesse.
 struct DecalageEffet { const char* nom; float tilt; float vitesse; };
 constexpr DecalageEffet DECALAGES_EFFET[] = {
   {"lift", 0.0f, 1.0f},
-  {"coupe", 4.0f, 0.95f},
+  {"coupe", -4.0f, 0.80f},
   {"plat", 0.0f, 1.0f},
   {"haute", 14.0f, 0.9f},   // chandelle : la tête monte
 };

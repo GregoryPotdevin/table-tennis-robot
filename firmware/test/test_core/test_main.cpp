@@ -494,6 +494,27 @@ void test_alim_capteur_sortie() {
     e.descendants = 0;
     TEST_ASSERT_TRUE(a.maj(110, e).tir);
   }
+  // 6) rebond manchon après détection sortie : sortieVue_ conservé jusqu'à confirmation
+  {
+    Alimentation a;
+    a.configurer(p);
+    a.activer(true);
+    EntreesAlim e;
+    e.balle = true; e.sortie = 0;
+    a.maj(0, e);
+    a.demanderTir(0);
+    e.balle = false; e.descendants = 1; e.sortieMontants = 1;
+    a.maj(100, e);
+    // rebond bref sur le manchon (2 ms)
+    e.balle = true; e.descendants = 0; e.sortieMontants = 0;
+    a.maj(102, e);
+    // disparition définitive du manchon
+    e.balle = false; e.descendants = 1;
+    a.maj(104, e);
+    e.descendants = 0;
+    TEST_ASSERT_TRUE(a.maj(112, e).tir);
+    TEST_ASSERT_EQUAL(1u, a.tirs());
+  }
 }
 
 void test_alim_pas_preventif_et_vide() {
@@ -682,6 +703,10 @@ void test_reglages() {
   construireParams(r, pl, pa, mm);
   TEST_ASSERT_TRUE(pa.mode == ModeCapteur::SORTIE);
   TEST_ASSERT_FLOAT_WITHIN(1e-6, cfg::TENSION_V, mm.tension);
+  TEST_ASSERT_TRUE(ecrireReglage(r, "tension", 12));
+  TEST_ASSERT_FALSE(ecrireReglage(r, "tension", 5));
+  construireParams(r, pl, pa, mm);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6, 12.0f, mm.tension);
   TEST_ASSERT_FLOAT_WITHIN(1e-6, -12.0f, pl.visee.tiltMinGrandPan);
   TEST_ASSERT_TRUE(r.roue4Puissance <= 12.0f / cfg::TENSION_V + 1e-6f);
   // valeur corrompue en NVS → remise au défaut
