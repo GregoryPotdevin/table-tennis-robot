@@ -36,10 +36,18 @@ bool DShotRMT::begin(const int broches[3], int debit) {
 
 void DShotRMT::gaz(int moteur, float g) {
   if (moteur < 0 || moteur > 2) return;
-  valeur_[moteur] = robot::dshotGaz(g);
+  uint16_t val = robot::dshotGaz(g);
+  portENTER_CRITICAL(&sVerrou);
+  valeur_[moteur] = val;
+  portEXIT_CRITICAL(&sVerrou);
 }
 
-void DShotRMT::rafraichir() { dernierRafraichi_ = millis(); }
+void DShotRMT::rafraichir() {
+  uint32_t now = millis();
+  portENTER_CRITICAL(&sVerrou);
+  dernierRafraichi_ = now;
+  portEXIT_CRITICAL(&sVerrou);
+}
 
 void DShotRMT::commande(int moteur, uint16_t cmd, uint8_t repetitions) {
   portENTER_CRITICAL(&sVerrou);
@@ -67,8 +75,10 @@ void DShotRMT::cycle() {
   uint16_t cmd = 0;
   int8_t cmdMoteur = -1;
   bool enCommande = false;
+  uint32_t dernier = 0;
   portENTER_CRITICAL(&sVerrou);
   for (int i = 0; i < 3; i++) v[i] = valeur_[i];
+  dernier = dernierRafraichi_;
   if (repetitions_ > 0) {
     enCommande = true;
     cmd = cmd_;
@@ -78,7 +88,8 @@ void DShotRMT::cycle() {
   portEXIT_CRITICAL(&sVerrou);
 
   // Chien de garde : boucle principale bloquée → gaz à zéro.
-  if (millis() - dernierRafraichi_ > cfg::DSHOT_CHIEN_GARDE_MS)
+  // Comparaison signée + lecture de dernier avant millis() pour éviter tout underflow inter-cœurs.
+  if ((int32_t)(millis() - dernier) > (int32_t)cfg::DSHOT_CHIEN_GARDE_MS)
     for (uint16_t& x : v) x = 0;
 
   for (int i = 0; i < 3; i++) {

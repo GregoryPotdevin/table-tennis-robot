@@ -7,6 +7,7 @@
 #include <NimBLEDevice.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/queue.h>
+#include <freertos/semphr.h>
 #include <string.h>
 
 #include <atomic>
@@ -23,6 +24,7 @@ constexpr size_t LIGNE_MAX = 96;
 struct Ligne { char t[LIGNE_MAX]; };
 
 QueueHandle_t sFile = nullptr;
+SemaphoreHandle_t sMutexInfos = nullptr;
 std::atomic<bool> sStop{false};
 std::atomic<bool> sConnecte{false};
 std::atomic<bool> sConnexion{false};     // événement « client connecté » à traiter dans la boucle
@@ -39,7 +41,7 @@ constexpr size_t JOURNAL_TAILLE = 2048;
 char sJ[JOURNAL_TAILLE];
 size_t sJDebut = 0, sJLong = 0;
 
-std::string sDocInfos;   // reconstruit quand l'appli demande le morceau 0
+std::string sDocInfos;   // construit sur le cœur principal (actualiserInfos), lu sous sMutexInfos
 uint32_t tEtat = 0;
 
 bool estStop(const char* s) {
@@ -121,16 +123,32 @@ class RappelsInfos : public NimBLECharacteristicCallbacks {
     auto v = c->getValue();
     std::string s((const char*)v.data(), v.length());
     int k = atoi(s.c_str());
-    if (k == 0 || sDocInfos.empty()) sDocInfos = app::documentInfos();
-    std::string m = robot::morceau(sDocInfos.data(), sDocInfos.size(), TAILLE_MORCEAU_INFOS, k);
+    std::string m;
+    if (sMutexInfos && xSemaphoreTake(sMutexInfos, pdMS_TO_TICKS(100)) == pdTRUE) {
+      m = robot::morceau(sDocInfos.data(), sDocInfos.size(), TAILLE_MORCEAU_INFOS, k);
+      xSemaphoreGive(sMutexInfos);
+    }
     c->setValue((const uint8_t*)m.data(), m.size());
   }
 };
 
 }  // namespace
 
+void actualiserInfos() {
+  if (!sMutexInfos) return;
+  std::string doc = app::documentInfos();
+  std::string m0;
+  if (xSemaphoreTake(sMutexInfos, pdMS_TO_TICKS(100)) == pdTRUE) {
+    sDocInfos = std::move(doc);
+    m0 = robot::morceau(sDocInfos.data(), sDocInfos.size(), TAILLE_MORCEAU_INFOS, 0);
+    xSemaphoreGive(sMutexInfos);
+    if (sInfos) sInfos->setValue((const uint8_t*)m0.data(), m0.size());
+  }
+}
+
 void demarrer() {
   sFile = xQueueCreate(8, sizeof(Ligne));
+  sMutexInfos = xSemaphoreCreateMutex();
   NimBLEDevice::init(cfg::BLE_NOM);
   NimBLEDevice::setMTU(247);
   NimBLEDevice::setPower(ESP_PWR_LVL_P9);
@@ -144,9 +162,7 @@ void demarrer() {
   sJournal = svc->createCharacteristic(UUID_JOURNAL, NIMBLE_PROPERTY::NOTIFY);
   sInfos = svc->createCharacteristic(UUID_INFOS, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::WRITE);
   sInfos->setCallbacks(new RappelsInfos());
-  sDocInfos = app::documentInfos();
-  std::string m0 = robot::morceau(sDocInfos.data(), sDocInfos.size(), TAILLE_MORCEAU_INFOS, 0);
-  sInfos->setValue((const uint8_t*)m0.data(), m0.size());
+  actualiserInfos();
   svc->start();
   NimBLEAdvertising* adv = NimBLEDevice::getAdvertising();
   adv->addServiceUUID(UUID_SERVICE);
@@ -225,6 +241,7 @@ void boucle(uint32_t now) {
 namespace ble {
 void demarrer() {}
 void boucle(uint32_t) {}
+void actualiserInfos() {}
 void journal(const uint8_t*, size_t) {}
 bool connecte() { return false; }
 }  // namespace ble

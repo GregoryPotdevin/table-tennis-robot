@@ -60,7 +60,7 @@ srv_x0 = 44; srv_x1 = 82;        // corps du servo (face du palonnier côté -x 
 // Les 3 modèles ne sont PAS d'accord entre eux (25 / 5,5 / 7,5 pour des servos du même format) : au moins deux sont
 // faux. On ne corrige pas sans mesure : mets ta cote ici, relance outils/verifier.py et réimprime les pièces concernées
 // (inclinaison : manchon ; orientation : coude_support ; treuil : rien, il est vissé sous la planche).
-mes_tilt_pattes_haut = 25;       // À MESURER · servo d'inclinaison (manchon : poche et bossages des pattes)
+mes_tilt_pattes_haut = 8.5;      // À MESURER · servo d'inclinaison (manchon : poche et bossages des pattes) ; 8,5 = cote standard DS3218 (25 avant : inversé, PR Gemini)
 mes_pan_pattes_haut  = 5.5;      // À MESURER · servo d'orientation (coude : hauteur des 2 piliers)
 mes_treuil_pattes_haut = 7.5;    // À MESURER · servo treuil 35 kg (pattes sous la planche : hauteur du plateau)
 srv_tab = srv_x0 + mes_tilt_pattes_haut;   // face -x des pattes (69), côté palonnier
@@ -78,9 +78,9 @@ trav_h = 10;                     // hauteur de la traverse ; 12 toucherait le co
 trav_y0 = pan_y - 10;            // traverse : y 30..50
 zt = yb + trav_h;                // dessus de la traverse (193)
 bd_x0 = 34;                      // face intérieure du bras droit (bras x 34..40)
-bd_px = 54;                      // bout de la semelle du bras droit et de la traverse
-bd_vis = [[48, pan_y - 5], [48, pan_y + 5]];   // 2 vis M3×10 verticales du bras droit (inserts M3 dans la traverse)
-bd_ten = [34, pan_y - 6, 9, 12, 3];            // tenon sous la semelle : x, y, longueur, largeur, hauteur (11/12 : part de x 34, la face posée sur le plateau ; avant x 35 : 3 mm imprimés dans le vide)
+bd_px = 48;                      // bout de la semelle du bras droit et de la traverse (11/12 : 48, dégage les vis des pattes du servo d'inclinaison à -15°)
+bd_vis = [[44, pan_y - 5], [44, pan_y + 5]];   // 2 vis M3×10 verticales du bras droit (inserts M3 dans la traverse)
+bd_ten = [34, pan_y - 6, 5, 12, 3];            // tenon sous la semelle : x, y, longueur, largeur, hauteur (11/12 : part de x 34, la face posée sur le plateau ; avant x 35 : 3 mm imprimés dans le vide)
 bd_disc = 22;                                   // Ø du disque du bras droit (11/12 : 22 au lieu de 20, 2,4 mm de matière autour des 4 trous Ø3,2 à r 7 au lieu de 1,4)
 module etrier9() { difference() { etrier9_plein();
     translate([-43, out_y, out_z]) rotate([0,90,0]) cylinder(d = 8.3, h = 20, center = true, $fn = 40);   // palier gauche Ø8,3 : le pivot y est BLOQUÉ par la vis sans tête ; c'est l'oreille du manchon qui tourne dessus
@@ -192,7 +192,7 @@ module pied9() { difference() {
     translate([-10, wh_c[0], wh_c[1]]) rotate([0,90,0]) cylinder(d = 16, h = 60);
     translate([eq_x0 - 0.3, eq_y0 - 0.3, -1]) cube([30 - eq_x0 + 0.3, eq_y1 - eq_y0 + 0.6, 5.3]);   // logement du tenon de l'équerre (fermé côté -x : butée)
     translate([-1, eq_y1 - 0.3, -1]) cube([26, 32, 5.3]);                                     // dégagement pour la semelle de l'équerre
-    for (a = pied_pattes) rotate(a) translate([40, 0, -1]) { cylinder(d = 4.5, h = 10, $fn = 20); translate([0, 0, 4.2]) cylinder(d1 = 4.5, d2 = 9, h = 2.3, $fn = 20); }   // vis à bois 4×20 fraisées
+    for (a = pied_pattes) rotate(a) translate([40, 0, -1]) { cylinder(d = 4.5, h = 10, $fn = 20); translate([0, 0, 4.2]) cylinder(d1 = 4.5, d2 = 9, h = 2.3, $fn = 20); }   // vis à bois 4×12 (4×15 max) fraisées
 } }
 // coude (10/12) : canal Ø43 (41,6 avant ; le tube droit de la tête reste à 41,6) pour que la plus grosse balle passe le virage sans
 // frotter ; paroi 2,2 mm (Ø ext. 47,4). Pilier droit soudé à la paroi droite : le trou Ø2,6 de la patte du servo (x 34,75)
@@ -205,7 +205,7 @@ module coude9b() { difference() {
         translate([0,0,skirt_z]) cylinder(d = 60, h = col_top + 6 - skirt_z);             // jupe emboîtée sur le haut de la colonne
         translate([0,0,skirt_z]) hull() { cylinder(d = 60, h = 4); translate([-21.5, pan_y - 12, 0]) cube([62, 26, 4]); }   // plaque du servo (x -21,5..40,5)
         translate([-19, pan_y - 10, skirt_z + 4]) cube([8, 20, pan_pattes_z - skirt_z - 4]);                              // pilier gauche (11/12 : x -19..-11, 2,45 mm de matière côté servo autour du trou Ø2,6 ; 1,45 avant)
-        translate([30, pan_y - 10, skirt_z + 4]) cube([pd_x1 - 30, 20, pan_pattes_z - skirt_z - 4]);                     // pilier droit soudé à la paroi droite (10/12 : 0,95 mm de paroi avant)
+        translate([31, pan_y - 10, skirt_z + 4]) cube([pd_x1 - 31, 20, pan_pattes_z - skirt_z - 4]);                     // pilier droit soudé à la paroi droite (10/12 : 0,95 mm de paroi avant ; 11/12 : face à x 31, +1 mm de jeu côté corps du servo)
         parois9_pan();                                                                      // ex-capot du servo d'orientation, d'un bloc avec le coude (9/12)
         patin9();
         intersection() { translate([0, pan_y - 12, out_z - 2]) rotate([-90,0,0]) cylinder(d = 54, h = 10); translate([-100, -100, 0]) cube([200, pan_y - 4 + 100, 400]); }

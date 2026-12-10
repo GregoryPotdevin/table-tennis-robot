@@ -19,6 +19,7 @@ class Roues {
   void arret();                     // cibles à 0, toujours en rampe
   void maj(float dtS);              // rampe + envoi des gaz
   void modele(const robot::ModeleMoteur& m) { modele_ = m; }
+  void vitesseMax(float v) { vMax_ = v; }
   bool armees() const;              // fin de la période d'armement des ESC
   bool tournent() const;
   float vitesse(int roue) const { return cur_[roue]; }
@@ -29,12 +30,14 @@ class Roues {
   DShotRMT dshot_;
   robot::ModeleMoteur modele_;
   float cur_[3] = {0, 0, 0}, cible_[3] = {0, 0, 0};
+  float vMax_ = 30.0f;
   uint32_t tDebut_ = 0;
+  mutable bool armees_ = false;
 };
 
 class Visee {
  public:
-  void begin(const robot::LimitesVisee& l);
+  void begin(const robot::LimitesVisee& l, const robot::Reglages& r);
   void limites(const robot::LimitesVisee& l) { lim_ = l; }
   void cible(float pan, float tilt) { panC_ = pan; tiltC_ = tilt; }
   void maj(float dtS, const robot::Reglages& r);
@@ -49,7 +52,7 @@ class Visee {
 class AlimMateriel {
  public:
   void begin();
-  void roue4(robot::Roue4 r, float puissance);
+  void roue4(robot::Roue4 r, float puissance, float tensionBus = 15.0f);
   void plateau(int8_t sens, const robot::Reglages& r);   // 0 = servo détaché (aucun fluage)
   robot::EntreesAlim lire();      // capteurs + fronts comptés par interruption
   bool balle() const;

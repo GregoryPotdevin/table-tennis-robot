@@ -27,7 +27,9 @@ void appliquerReglages() {
   g.lanceur.niveau = (int)g.reg.niveau;
   g.lanceur.latGlobal = g.reg.lat;
   g.roues.modele(g.modele);
+  g.roues.vitesseMax(g.reg.vitesseMax);
   g.visee.limites(pl.visee);
+  ble::actualiserInfos();
 }
 
 void chargerReglages() {
@@ -169,7 +171,7 @@ void setup() {
   robot::ParamsLanceur pl;
   robot::ParamsAlim pa;
   robot::construireParams(g.reg, pl, pa, g.modele);
-  g.visee.begin(pl.visee);
+  g.visee.begin(pl.visee, g.reg);
   if (g.programmeOk && programme.nbExercices > 0) g.lanceur.choisirExercice(programme.exercices[0].n, esp_random());
 
 #if NFC_ACTIF
@@ -248,7 +250,7 @@ void loop() {
   int code = g.nfc.nouveauCode();
   if (code >= 0) {
     journal().printf("NFC : PP:EX%02d\n", code);
-    choisirExercice(code, Serial);
+    choisirExercice(code, journal());
   } else if (code == -2) {
     journal().println("NFC : pastille sans code « PP:EXnn »");
   }
@@ -286,7 +288,7 @@ void loop() {
   // --- roue à 4 bras et plateau
   robot::Roue4 r4 = s.alim.roue;
   if (!s.moteurs && !g.urgence && (int32_t)(g.finRoue4Manuel - now) > 0) r4 = g.roue4Manuel;
-  g.alim.roue4(r4, g.reg.roue4Puissance);
+  g.alim.roue4(r4, g.reg.roue4Puissance, g.reg.tension);
   g.alim.plateau(g.urgence ? 0 : s.alim.plateau, g.reg);
 
   g.roues.maj(dt);

@@ -10,7 +10,7 @@
 
 namespace robot {
 
-constexpr uint32_t REGLAGES_VERSION = 4;
+constexpr uint32_t REGLAGES_VERSION = 5;
 
 struct Reglages {
   uint32_t version = REGLAGES_VERSION;
@@ -19,7 +19,7 @@ struct Reglages {
   float panDecalage, tiltDecalage;
   float panMin, panMax, tiltMin, tiltMax;   // butées (dans les butées mécaniques de config.h)
   // roues
-  float rendement, vitesseFacteur, gainLateral, vitesseMax;
+  float tension, rendement, vitesseFacteur, gainLateral, vitesseMax;
   float vitesseCourt, vitesseMi, vitesseLong;
   float tiltCourt, tiltMi, tiltLong;
   float sensM[3];            // 1 ou -1 : rappel du sens choisi (le sens réel se règle dans l'ESC)

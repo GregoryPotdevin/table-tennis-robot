@@ -29,7 +29,7 @@ Toutes les pièces sont déjà posées dans le bon sens. PETG, couche 0,20 mm. D
    2 × M3×10 + 2 inserts M3 à chaud (bras droit de l'étrier sur la traverse)
  - support de l'ESC : 4 vis M3×14 tête fraisée + 4 écrous M3 nylstop (ESC sur ses silentblocs) ; 2 vis M3×12
    à la place des 2 vis HAUTES de la bride du manchon (M3×10, sachet E) : les pattes du support se serrent entre la tête de vis et la bride
- - 3 vis à bois 4×20 tête fraisée (pattes du pied-colonne dans le fond de la caisse)
+ - 3 vis à bois 4×12 ou 4×15 max tête fraisée (pattes du pied-colonne dans le fond de la caisse : mesurer l’épaisseur du fond, une 4×20 traverse un fond de 10 mm)
  - 4 vis à bois 3×10 (servo treuil vissé SOUS la planche)
  - 1 patin glisseur PTFE autocollant (2 mm) : y découper une bande de 5 × 16 mm (patin anti-basculement du coude)
  - 1 tige Ø8 × 18 (ou vis épaulée M8) pour le pivot gauche de la tête, graissée, bloquée dans le palier de l'étrier

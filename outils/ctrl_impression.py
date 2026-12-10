@@ -131,7 +131,7 @@ ILOT_PAROI = 4.0   # mm² : en dessous, arête vive ou chanfrein, pas une paroi
 PAROI_BLANCHE = [   # parois minces voulues (liste blanche commentée) : (fichier, zone du repère d'impression, état, raison)
     ('cales_0.4-4.0.stl', (-1e3, -1e3, -1e3, 1e3, 1e3, 1e3), 'OK', "cales de 0,4 à 1,2 mm : c'est leur rôle"),
     ('cadre.stl', (25, 25, 0, 135, 125, 30), 'OK', "poteaux du capteur Hall des anciennes versions (logement 4,2 et rainure 2,4 : 0,5-0,9 mm) : sans rôle en v0.9, ils ne portent rien"),
-    ('manchon.stl', (66, -45, 0, 80, 25, 30), 'AVERT', "EN ATTENTE DE MESURE : fond de 0,75 mm sous la poche des pattes du servo d'inclinaison (hauteur des pattes à mesurer, srv_tab)"),
+    ('manchon.stl', (50, -45, 0, 80, 25, 30), 'AVERT', "EN ATTENTE DE MESURE : fond de 0,75 mm sous la poche des pattes du servo d'inclinaison (hauteur des pattes à mesurer, srv_tab)"),
     ('coude_support.stl', (-30, 20, 95, 30, 45, 130), 'OK', "bec évasé : la paroi s'amincit jusqu'à la lèvre (y 36 → 38), lèvre à ébavurer (notice)"),
     ('clip_nfc.stl', (-50, -80, -1, 50, 0, 3), 'OK', "bord du clip rogné au rayon du carter (r 30,8) : arête, la carte NFC n'appuie pas là"),
 ]

@@ -39,6 +39,7 @@ void Alimentation::reinitialiser() {
 bool Alimentation::demanderTir(uint32_t now) {
   if (etat_ != Etat::REPOS) return false;
   absentEnCours_ = false;
+  sortieVue_ = false;
   changer(Etat::ALIMENTE, now);
   return true;
 }
@@ -184,7 +185,7 @@ SortiesAlim Alimentation::maj(uint32_t now, const EntreesAlim& e) {
         if (descente) { absentEnCours_ = true; tAbsent_ = now; }
         if (e.balle) absentEnCours_ = false;   // rebond : la balle est encore là
         if (absentEnCours_ && now - tAbsent_ >= p_.antiRebondMs) tire = true;
-        if (descente) sortieVue_ = e.sortieMontants > 0;   // la balle quitte le manchon : on guette la sortie
+        if (descente && !sortieVue_) sortieVue_ = e.sortieMontants > 0;   // la balle quitte le manchon : on guette la sortie (ne pas effacer une sortie déjà vue sur rebond)
       } else {
         tire = montee;
       }
