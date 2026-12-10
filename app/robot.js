@@ -31,6 +31,9 @@ export class RobotBLE extends Liaison {
     this.bufEtat = "";
     this.decEtat = new TextDecoder();
     this.decJournal = new TextDecoder();
+    this._onEtat = (e) => this._recuEtat(e.target.value);
+    this._onJournal = (e) => this.emettre("journal", this.decJournal.decode(e.target.value, { stream: true }));
+    this._onPerdu = () => this._perdu();
   }
 
   static disponible() { return !!(navigator.bluetooth && navigator.bluetooth.requestDevice); }
@@ -41,7 +44,8 @@ export class RobotBLE extends Liaison {
       filters: [{ services: [UUID.service] }, { name: NOM_ROBOT }],
       optionalServices: [UUID.service],
     });
-    this.appareil.addEventListener("gattserverdisconnected", () => this._perdu());
+    this.appareil.removeEventListener("gattserverdisconnected", this._onPerdu);
+    this.appareil.addEventListener("gattserverdisconnected", this._onPerdu);
     this.voulu = true;
     await this._ouvrir();
   }
@@ -51,9 +55,10 @@ export class RobotBLE extends Liaison {
     const svc = await serveur.getPrimaryService(UUID.service);
     for (const k of ["commande", "etat", "journal", "infos"]) this.c[k] = await svc.getCharacteristic(UUID[k]);
     this.bufEtat = "";
-    this.c.etat.addEventListener("characteristicvaluechanged", (e) => this._recuEtat(e.target.value));
-    this.c.journal.addEventListener("characteristicvaluechanged", (e) =>
-      this.emettre("journal", this.decJournal.decode(e.target.value, { stream: true })));
+    this.c.etat.removeEventListener("characteristicvaluechanged", this._onEtat);
+    this.c.journal.removeEventListener("characteristicvaluechanged", this._onJournal);
+    this.c.etat.addEventListener("characteristicvaluechanged", this._onEtat);
+    this.c.journal.addEventListener("characteristicvaluechanged", this._onJournal);
     await this.c.etat.startNotifications();
     await this.c.journal.startNotifications();
     this.essais = 0;
@@ -72,8 +77,8 @@ export class RobotBLE extends Liaison {
   }
 
   async _perdu() {
+    for (const op of this.file) op.ko(new Error("connexion perdue"));
     this.file = [];
-    this.occupe = false;
     if (!this.voulu) { this.emettre("statut", "deconnecte"); return; }
     // reconnexion automatique (le robot s'arrête de lui-même s'il était en séance)
     this.emettre("statut", "reconnexion");
@@ -120,7 +125,9 @@ export class RobotBLE extends Liaison {
   stop() {
     for (const op of this.file) op.ko(new Error("annulée par STOP"));
     this.file = [];
-    return this._operation(() => this.c.commande.writeValue(enc.encode("stop")), true);
+    const data = enc.encode("stop");
+    return this._operation(() =>
+      this.c.commande.writeValueWithoutResponse ? this.c.commande.writeValueWithoutResponse(data) : this.c.commande.writeValue(data), true);
   }
 
   // Document d'infos en morceaux : écrire k, lire "k/N|données"
@@ -156,6 +163,7 @@ const REGLAGES = [
   ["pan_max", 20, 0, 20, "butée d'orientation côté coup droit (°)"],
   ["tilt_min", -15, -15, 0, "butée d'inclinaison basse (°)"],
   ["tilt_max", 20, 0, 20, "butée d'inclinaison haute (°)"],
+  ["tension", 15, 10, 20, "tension du bus moteurs (V : 12 pour S-120-12, 15 pour PD)"],
   ["rendement", 0.85, 0.3, 1, "étalonnage vitesse : régime réel / KV×V"],
   ["vitesse", 1, 0.3, 2, "facteur global des vitesses"],
   ["gain_lat", 0.25, 0, 0.6, "écart des roues du bas pour lat = ±1"],
@@ -163,9 +171,9 @@ const REGLAGES = [
   ["v_court", 7, 2, 30, "vitesse de base, balle courte (m/s)"],
   ["v_mi", 9, 2, 30, "vitesse de base, mi-longue (m/s)"],
   ["v_long", 11, 2, 30, "vitesse de base, longue (m/s)"],
-  ["tilt_court", 0, -15, 20, "inclinaison, balle courte (°)"],
-  ["tilt_mi", 3, -15, 20, "inclinaison, mi-longue (°)"],
-  ["tilt_long", 6, -15, 20, "inclinaison, longue (°)"],
+  ["tilt_court", 8, -15, 20, "inclinaison, balle courte (°)"],
+  ["tilt_mi", 5, -15, 20, "inclinaison, mi-longue (°)"],
+  ["tilt_long", 3, -15, 20, "inclinaison, longue (°)"],
   ["capteur", 0, 0, 1, "TCRT5000 : 0 avant les roues, 1 sortie de la tête"],
   ["delai_tir", 1500, 300, 5000, "ms d'alimentation sans tir avant nouvel essai"],
   ["recul", 300, 0, 2000, "ms de marche arrière après un essai raté"],
@@ -197,7 +205,7 @@ const REGLAGES = [
   ["sens_m2", 1, -1, 1, "mémo du sens moteur 2"],
   ["sens_m3", 1, -1, 1, "mémo du sens moteur 3"],
 ];
-const DECALAGES = { lift: [0, 1], coupe: [4, 0.95], plat: [0, 1], haute: [14, 0.9] };
+const DECALAGES = { lift: [0, 1], coupe: [-4, 0.8], plat: [0, 1], haute: [14, 0.9] };
 
 export class RobotDemo extends Liaison {
   constructor(programme) {

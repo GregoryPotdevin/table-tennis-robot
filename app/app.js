@@ -66,6 +66,7 @@ async function connecterBLE() {
     await l.connecter();
     await chargerInfos();
   } catch (e) {
+    arreterLiaison();
     if (e.name !== "NotFoundError") toast("Connexion impossible : " + e.message);
     majStatut("deconnecte");
   }
@@ -86,7 +87,12 @@ function arreterLiaison() {
 
 function brancher(l, mode) {
   S.liaison = l; S.mode = mode;
-  l.addEventListener("statut", (e) => { if (S.liaison === l) majStatut(e.detail); });
+  l.addEventListener("statut", (e) => {
+    if (S.liaison !== l) return;
+    const prec = S.statut;
+    majStatut(e.detail);
+    if (prec === "reconnexion" && e.detail === "connecte") chargerInfos();
+  });
   l.addEventListener("etat", (e) => { if (S.liaison === l) majEtat(e.detail); });
   l.addEventListener("journal", (e) => { if (S.liaison === l) ecrireJournal(e.detail); });
 }
@@ -148,7 +154,8 @@ function majEtat(e) {
   al.hidden = !txt;
   if (txt) { al.innerHTML = esc(txt) + (e.ten > 0 && e.m !== "DEFAUT" && !e.urg ? "" : ' <button id="b-reset">Reset</button>'); const r = $("#b-reset"); if (r) r.onclick = () => cmd("reset"); }
   if (!S.exSel && e.ex) S.exSel = e.ex;
-  if (!prec || prec.ex !== e.ex || prec.m !== e.m || prec.pas !== e.pas) { rendreListe(); rendreDetail(); }
+  if (!prec || prec.ex !== e.ex || prec.m !== e.m) { rendreListe(); rendreDetail(); }
+  else if (prec.pas !== e.pas) majPasDetail();
   majRapides();
   majBoutons();
   majCalibDirect();
@@ -277,6 +284,16 @@ function rendreDetail() {
   rendreRapides();
 }
 
+function majPasDetail() {
+  const ex = exercice(S.exSel);
+  if (!ex) return;
+  const cour = S.etat && S.etat.ex === ex.n && enSeance() ? S.etat.pas : -1;
+  const t = $("#detail .det-table");
+  if (t) t.innerHTML = miniTable(ex, cour);
+  const items = document.querySelectorAll("#detail .pas-liste > span");
+  items.forEach((el, i) => el.classList.toggle("cour", i === cour));
+}
+
 function curseur({ nom, label, min, max, pas, fmt = (v) => v, vers = (v) => v, depuis = (v) => v, aide, apres, local }) {
   const v0 = depuis(reglage(nom) ?? local ?? min);
   const val = h("span", { class: "val" }, fmt(v0));
@@ -328,7 +345,7 @@ function rendreCalib() {
   v.innerHTML = "";
   v.append(h("h2", { class: "titre" }, "Calibration"),
     p("Reprend le « premier essai » de <code>firmware/README.md</code>, dans l'ordre. <b>Pas de balle dans le robot ni personne devant la tête pour les étapes 1 à 5.</b> Les réglages changent tout de suite ; « Sauvegarder » les garde après extinction."),
-    h("div", { class: "sauver" }, bouton("Sauvegarder sur le robot", "sauve", "btn or"), bouton("Relire", () => chargerInfos().then(() => toast("Réglages relus"))), bouton("Valeurs d'usine", () => confirm("Remettre tous les réglages par défaut ?") && cmd("usine").then(chargerInfos))));
+    h("div", { class: "sauver" }, bouton("Sauvegarder sur le robot", "sauve", "btn or"), bouton("Relire", () => chargerInfos().then(() => toast("Réglages relus"))), bouton("Valeurs d'usine", () => confirm("Remettre tous les réglages par défaut ?") && cmd("usine").then((ok) => ok && setTimeout(chargerInfos, 250)))));
   if (!connecte()) v.append(h("div", { class: "carte compat" }, p("Connecte le robot (ou lance le mode démo depuis l'onglet Jouer) pour régler.", "")));
 
   const butees = S.info?.butees || { pan: [-20, 20], tilt: [-15, 20] };
@@ -437,7 +454,7 @@ function majCalibDirect() {
   if (!e || S.vue !== "calib") return;
   const arm = $("#c-arm");
   if (arm) arm.textContent = e.arm ? "armés" : "armement en cours…";
-  [0, 1, 2].forEach((i) => { const x = $("#c-v" + (i + 1)); if (x) x.textContent = e.v[i].toFixed(1).replace(".", ","); });
+  [0, 1, 2].forEach((i) => { const x = $("#c-v" + (i + 1)); if (x) x.textContent = typeof e.v?.[i] === "number" ? e.v[i].toFixed(1).replace(".", ",") : "–"; });
   const vi = $("#c-vise");
   if (vi) vi.textContent = `orientation ${e.pan}° · inclinaison ${e.tilt}°`;
   const rd = $("#c-rend");
@@ -505,7 +522,10 @@ async function rendreMaj() {
       p("Le firmware est compilé par GitHub Actions à chaque modification de <code>firmware/</code> ou des exercices, puis publié ici avec un manifest ESP Web Tools. Ligne de commande : <code>pio run -e esp32s3 -t upload</code>.")));
   if (serie && !ewtCharge && S.vue === "maj") {
     ewtCharge = true;
-    import("https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module").catch(() => toast("ESP Web Tools non chargé (hors ligne ?)"));
+    import("https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module").catch(() => {
+      ewtCharge = false;
+      toast("ESP Web Tools non chargé (hors ligne ?)");
+    });
   }
 }
 
