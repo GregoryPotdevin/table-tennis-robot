@@ -19,6 +19,8 @@ html = open(os.path.join(SRC, 'index.html'), encoding='utf-8').read()
 # fichiers proposés par la notice -> chemin dans stl/ (pièces de la tête et des roues d'abord dans leur dossier)
 ids = {}                                   # nom -> identifiant du fichier dans l'artefact
 for m in re.finditer(r'const (DL9?)=(\{[^}]*\})', html): ids.update(json.loads(m.group(2)))
+for m in re.finditer(r'\bfc?:\[([^\]]*)\]', html):   # fichiers de la liste PRINT pas encore dans DL/DL9 (nouvelle pièce) : clé = nom du fichier
+    for n in re.findall(r'"([^"]+\.(?:stl|zip))"', m.group(1)): ids.setdefault(n, n)
 noms = set(ids)
 if not noms: sys.exit('notice : tables DL/DL9 introuvables')
 chemin = {}

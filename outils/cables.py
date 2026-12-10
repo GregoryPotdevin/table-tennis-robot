@@ -173,7 +173,7 @@ def st8():
 # ---------------- v0.9 : coude fixe, étrier tournant autour de (0, 40), tête à z 232 ----------------
 G9 = [45, 40, 95]         # passe-fil de la planche : à droite depuis le 9/12 (il était en x -45)
 A9 = [38, 58, 170]        # clip fixe : derrière la paroi droite du coude (ex-capot du servo d'orientation)
-R9 = [34, 52, 190]        # clip tournant : sous la traverse de l'étrier, à côté du bras droit
+R9 = [30, 53.5, 188]      # clip tournant : collé sur la face arrière de la traverse de l'étrier (y 50), à côté du bras droit (10/12)
 # 9/12 : le servo d'inclinaison est embarqué sur la tête (côté droit) ; la boucle d'inclinaison passe donc À GAUCHE
 # (le côté droit du dos de la tête est pris par le servo et son berceau) : le faisceau longe la traverse vers le bras gauche.
 P19 = [-44, 63, 207]      # clip sur le bras gauche de l'étrier, sous l'axe
@@ -182,7 +182,7 @@ P29 = [-45, 76, 214]      # clip sur le bord gauche de la bride du manchon
 # aucune boucle ; le faisceau (15 V + masse + 3 DShot, avec les fils du TCRT5000, du lecteur NFC et, depuis le 9/12, du servo
 # d'inclinaison) passe les deux boucles.
 MOD9_PAN = [
-    dict(id="esc_in", n="Faisceau → bras gauche de l'étrier (15 V + masse + 3 DShot, 6 V + signal du servo d'inclinaison, 2 TCRT5000, NFC)", c="h", r=3.0, P=[R9, [20, 53, 193], [-20, 53, 193], [-33, 56, 200], [-38, 64, 205], P19], fix="Du clip sous la traverse, longe la traverse vers la gauche (au-dessus de l'arc d'appui) puis le bras gauche jusqu'au clip sous l'axe, 2 colliers."),
+    dict(id="esc_in", n="Faisceau → bras gauche de l'étrier (15 V + masse + 3 DShot, 6 V + signal du servo d'inclinaison, 2 TCRT5000, NFC)", c="h", r=3.0, P=[R9, [20, 57, 191], [-20, 57, 191], [-33, 58, 198], [-38, 64, 205], P19], fix="Du clip collé derrière la traverse, longe la traverse vers la gauche (derrière le bossage, au-dessus de l'arc d'appui) puis le bras gauche jusqu'au clip sous l'axe, 2 colliers."),
 ]
 MOD9_TILT = [dict(c, P=[P29, [-47, 77.5, 238], [-46, 77, 252], [-42, 68, 266], [-32, 60, 276], [-10, 58, 280], [12, 58, 284], [21, 59, 285]], fix="Câble Dupont 3 fils : du clip de la bride (côté gauche), monte le long du bord gauche de la bride, passe derrière l'ESC (au-dessus de ses écrous) jusqu'à la fiche (qui monte à 60° derrière le bas droit de l'ESC). Alimenter en 3,3 V.") for c in MOD_TILT if c["id"] == "prox"]
 MOD9_TILT += [

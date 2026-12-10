@@ -24,7 +24,7 @@ def build(d,GR,head,tag,PAN=PAN,TILT=TILT):
   json.dump({'glb':base64.b64encode(glb).decode()},open(f'site/model{tag}.json','w'))
   print(tag,len(glb)//1024,'kB',len(meta)); return meta
 M5=build('parts',GR5,None,'5'); M6=build('parts6',GR6,None,'6'); M7=build('parts7',GR5,None,'7'); M8=build('parts8',GR5,None,'8')
-PAN9={'fork','axle','axlevis','horn','hornvis','clippan'}; TILT9=TILT|{'servo','srvvis','esc','escsup','escvis'}   # 9/12 : servo d'inclinaison embarqué sur la tête   # v0.9 : l'ESC et son support basculent avec la tête
+PAN9={'fork','forkr','forkvis','axle','axlevis','horn','hornvis','clippan'}; TILT9=TILT|{'servo','srvvis','esc','escsup','escvis'}   # 9/12 : servo d'inclinaison embarqué sur la tête   # v0.9 : l'ESC et son support basculent avec la tête
 M9=build('parts9',GR5,None,'9',PAN=PAN9,TILT=TILT9)
 M9g=build('parts9g',GR5,None,'9g',PAN=PAN9,TILT=TILT9)   # variante gouttière : tête de la v0.9
 json.dump({'v5':M5,'v6':M6,'v7':M7,'v8':M8,'v9':M9,'v9g':M9g},open('meta.json','w'))

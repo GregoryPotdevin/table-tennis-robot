@@ -135,9 +135,9 @@ module manchon_v4() {
         translate([0,-54,0]) rotate([90,0,0]) cylinder(d1=52, d2=tube_id, h=0.01);
         hull() { translate([0,-54.01,0]) rotate([-90,0,0]) cylinder(d=52, h=0.01); translate([0,y0,0]) rotate([-90,0,0]) cylinder(d=tube_id, h=0.01); }  // entonnoir
         slab(y0-1, y0+1) circle(d=tube_id);
-        slab(y0-3, y0+0.01) circle(d=50);   // poche de la bague (neutre en v1, à lèvre TPU plus tard)
+        slab(y0-3.3, y0+0.01) circle(d=50);   // poche de la bague (neutre en v1, à lèvre TPU plus tard) : 3,3 mm pour une bague de 3 (10/12 : 0,3 de jeu axial)
         for (p = rear_screws) if (abs(p[0]) < 40) translate([p[0], y0 + 1, p[1]]) rotate([90,0,0]) cylinder(d=m3, h=8, $fn=24);
-        for (s = srv_tete ? [-1] : [-1,1]) translate([s*34, -62, 0]) rotate([0,90,0]) cylinder(d=8.2, h=10, center=true, $fn=32);   // trous des pivots, dans les oreilles seulement
+        for (s = srv_tete ? [-1] : [-1,1]) translate([s*34, -62, 0]) rotate([0,90,0]) cylinder(d=8.3, h=10, center=true, $fn=32);   // trous des pivots, dans les oreilles seulement (10/12 : Ø8,3, à repasser au foret de 8,3 : le pivot TOURNE dans l'oreille)
         if (!srv_tete) translate([34, -62, 2]) cylinder(d=2.6, h=14, $fn=16);   // vis sans tête M3 (oreille droite) : bloque le pivot droit
         if (srv_tete) berceau9_vide();
     }

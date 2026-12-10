@@ -136,7 +136,14 @@ constexpr float PAN_GRAND = 15.0f;
 constexpr float TILT_MIN_GRAND_PAN = -12.0f;
 constexpr float VISEE_DEG_PAR_S = 200.0f;   // vitesse commandée des servos
 constexpr float SERVO_CENTRE_US = 1500.0f;
-constexpr float SERVO_US_PAR_DEG = 11.11f;  // DS3218 180° : 500-2500 µs ; version 270° : 7,41
+// TYPE DE SERVO (orientation et inclinaison) : à vérifier AVANT le premier mouvement, au testeur de servo
+// (500 → 2500 µs : un servo 180° fait un demi-tour, un 270° trois quarts de tour). Le DS3218 existe dans
+// les deux versions, avec la même étiquette. Si un 270° est réglé en 180°, chaque degré commandé en fait
+// 1,5 et la tête bascule jusqu'à toucher. Les 2 servos de la tête doivent être du même type (sinon :
+// réglages pan_us_deg / tilt_us_deg séparés, ou boutons 180°/270° de l'appli, onglet Calibration).
+constexpr float SERVO_COURSE_DEG = 180.0f;  // 180 ou 270
+static_assert(SERVO_COURSE_DEG == 180.0f || SERVO_COURSE_DEG == 270.0f, "SERVO_COURSE_DEG : 180 ou 270");
+constexpr float SERVO_US_PAR_DEG = 2000.0f / SERVO_COURSE_DEG;  // 500-2500 µs sur toute la course : 11,11 (180°) ou 7,41 (270°)
 constexpr float SERVO_US_MIN = 500.0f, SERVO_US_MAX = 2500.0f;
 constexpr float SERVO_MS_PAR_DEG = 3.0f;    // temps de déplacement estimé (marge comprise)
 constexpr uint32_t SERVO_MS_MIN = 60;

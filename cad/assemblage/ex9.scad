@@ -30,6 +30,8 @@ if (which=="crank") roue8(0);
 if (which=="liftmotor") translate([24, wh_c[0], wh_c[1]]) rotate([0,90,0]) cylinder(d = 25, h = 50);
 if (which=="top") dessus9();
 if (which=="fork") etrier9();
+if (which=="forkr") etrier9_bras();     // bras droit démontable (10/12), vissé sur la traverse
+if (which=="forkvis") vis9_etrier();   // 4 vis du palonnier d'orientation + 2 vis du bras droit
 if (which=="panmotor") servo_pan9();
 if (which=="servo") servo_tilt9();
 if (which=="horn") palonnier9();       // palonnier alu disque, vissé sur le bras droit de l'étrier

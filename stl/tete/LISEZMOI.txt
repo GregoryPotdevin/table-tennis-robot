@@ -1,12 +1,14 @@
 TÊTE – fichiers à imprimer (mis à jour pour ton adaptateur : face crantée à 12,5 mm du moteur)
 Pièces déjà orientées à plat.
- - cadre x1          : PETG ou ASA, 4 parois, 30 %, 0,2 mm (≈ 5h30)
- - plaque_avant x1   : PETG, à plat (10/12 : + 1 trou fraisé M3 et 1 trou borgne Ø3,4 au dos pour le support du capteur de tir)
+ - cadre x1          : PETG ou ASA, 4 parois, 30 %, 0,2 mm (≈ 5h30) ; 4 inserts arrière dans des trous de 6 mm (10/12)
+ - plaque_avant x1   : PETG, couchée, dos sur le plateau, rails et fraisures vers le haut, sans support (10/12 : + 1 trou fraisé M3
+                       et 1 trou borgne Ø3,4 au dos pour le support du capteur de tir)
  - manchon x1        : PETG, 4 parois, bride à plat sur le plateau, sans supports (oreille gauche du pivot Ø8, poche de la bague,
                        fenêtre + patin pour ton TCRT5000, au bout du manchon depuis le 9/12 (il passe derrière l'ESC) :
                        trou Ø2,6 à tarauder M3 ou vis autotaraudeuse ; dessus du tube arasé derrière la bride (bas de l'ESC) ;
                        à droite (9/12), le BERCEAU du servo d'inclinaison : plaque contre la plaque arrière, 2 bossages
-                       pour ses pattes (trous Ø2,6, vis M3×10 autotaraudeuses), goulotte pour les phases du moteur bas droit ;
+                       pour ses pattes (10/12 : 4 trous Ø2,6, 2 par patte, vis M3×10 autotaraudeuses ; poche des pattes 55,5), goulotte pour les phases du moteur bas droit ;
+                       oreille Ø8,3 à repasser au foret de 8,3, poche de la bague 3,3 mm (10/12) ;
                        plus d'oreille droite ni de vis sans tête : la sortie du servo est le pivot droit)
  - plaque_moteur x3  : PETG, 4 parois
  - cales_0.4-4.0 x3 jeux : PETG, couches de 0,2 mm

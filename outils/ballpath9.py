@@ -1,6 +1,6 @@
 import os,trimesh,numpy as np,math,glob
 from trimesh.transformations import rotation_matrix as R
-PAN={'fork','axle','axlevis','horn','hornvis'}; SKIP={'tyre','hub','clamp','crank','plate','link','gate','clip'}
+PAN={'fork','forkr','forkvis','axle','axlevis','horn','hornvis'}; SKIP={'tyre','hub','clamp','crank','plate','link','gate','clip'}
 M={f.split('/')[-1][:-4]:trimesh.load(f) for f in glob.glob(os.environ.get('PARTS','parts9')+'/*.stl')}
 typ=lambda n:n.rsplit('_',1)[0]
 TILT={'servo','srvvis','esc','escsup','escvis','frame','front','sleeve','ringn','prox','mplate','motor','nfc','nfcclip','proxtir','suptir'}

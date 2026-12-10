@@ -167,7 +167,7 @@ module capot5() { translate([0,0,floor_z - 5]) difference() {
 // ======================= v1 / plus tard =======================
 // Bague dans la poche du manchon (repère tête). v1 : bague NEUTRE (PETG, même Ø que le tube).
 // Plus tard : même bague en TPU avec une lèvre conique Ø37 qui retient la balle tant qu'elle n'est pas poussée.
-ring_y0 = -inner_y - plate_t - 3;     // poche de 3 mm dans la face avant du manchon
+ring_y0 = -inner_y - plate_t - 3;     // bague de 3 mm dans la poche de 3,3 mm de la face avant du manchon (10/12)
 module bague_neutre() { difference() { translate([0, ring_y0, 0]) rotate([-90,0,0]) cylinder(d = 49.6, h = 3); translate([0, ring_y0 - 1, 0]) rotate([-90,0,0]) cylinder(d = tube_id, h = 5); } }
 // Capteur de passage : TON module TCRT5000, vissé sur le patin du manchon, à 60° de l'horizontale côté +X.
 // Il voit la balle qui attend devant les roues ; quand elle disparaît, elle vient d'être prise -> tête à la position suivante.

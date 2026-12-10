@@ -19,7 +19,7 @@ DECO = os.path.join(CAD, 'tete', 'plaque_avant_designs.scad')   # faces déco co
 JOBS = {
     # tête (chaîne v4 -> v9 : la tête imprimée est celle de la v0.9)
     'tete/cadre.stl':          TETE + 'frame();',
-    'tete/plaque_avant.stl':   TETE + 'front_plate();',
+    'tete/plaque_avant.stl':   TETE + 'translate([0,0,-inner_y]) rotate([90,0,0]) front_plate();',   # 10/12 : couchée, dos (y 36) sur le plateau, rails vers le haut
     'tete/manchon.stl':        TETE + 'rotate([-90,0,0]) manchon_v4();',
     'tete/plaque_moteur.stl':  TETE + 'motor_plate();',
     'tete/bague_neutre.stl':   TETE + 'bague_neutre();',
@@ -39,7 +39,7 @@ JOBS = {
 }
 SAME = {'tete/' + n: 'roues/' + n for n in ('moyeu_M5.stl', 'moyeu_M6.stl', 'moyeu_chambre_M5.stl',
         'bande_TPU.stl', 'bague_serrage.stl', 'bague_serrage_chambre.stl', 'guide_coupe_chambre.stl')}
-V9P = ['pied_colonne', 'coude_support', 'etrier', 'roue_4bras', 'support_esc',
+V9P = ['pied_colonne', 'coude_support', 'etrier', 'etrier_bras_droit', 'roue_4bras', 'support_esc',
        'goulotte', 'equerre_moteur', 'tiroir_batterie']
 
 tmp = tempfile.mkdtemp(prefix='stlchk_')

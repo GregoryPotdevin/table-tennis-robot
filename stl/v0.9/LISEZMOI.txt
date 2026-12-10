@@ -6,19 +6,23 @@ Toutes les pièces sont déjà posées dans le bon sens. PETG, couche 0,20 mm. D
  coude_support       1   4 parois, 30 %                                  OUI, arborescents   ≈ 3 h 20
                          (jupe en bas ; supports seulement sous le coude et la plaque, pas dans le canal de la balle ;
                           les parois du servo d'orientation et le patin n'en demandent pas)
- etrier              1   4 parois, 40 %                                  quelques-uns        ≈ 2 h 05
+ etrier              1   4 parois, 40 %  (traverse sur le plateau)       sous le palier g.   ≈ 2 h 55
+ etrier_bras_droit   1   4 parois, 40 %  (couché sur sa face intérieure)  non                 ≈ 50 min
  roue_4bras          1   4 parois, 60 %  (axe JGA25 Ø4 à méplat)         non                 ≈ 25 min
  equerre_moteur      1   4 parois, 40 %  (tenon emboîté sous le pied)    non                 ≈ 35 min
  support_esc         1   4 parois, 40 %  (à plat sur sa face avant)      sous les 2 pattes   ≈ 20 min
- goulotte            1   3 parois, 20 %  (coudes remontés le 10/12)      OUI, arborescents   ≈ 2 h 00
+ goulotte            1   3 parois, 20 %  (RETOURNÉE : face arasée, celle  OUI, arborescents   ≈ 2 h 00
+                         du fond du seau, sur le plateau ; pas de support dans l'alésage)
  tiroir_batterie     1   3 parois, 20 %  (façade 3 mm + rebord)          peu                 ≈ 2 h 15
- Total ≈ 15 h (8 pièces). + le manchon de la tête (tete_impression.zip), qui porte depuis le 9/12 le servo d'inclinaison.
+ Total ≈ 16 h (9 pièces). + le manchon de la tête (tete_impression.zip), qui porte depuis le 9/12 le servo d'inclinaison.
 
 À PRÉVOIR (en plus de la liste v0.7)
  - 2e servo DS3218 (orientation) ; le 1er sert à l'inclinaison
  - 1 palonnier alu DISQUE Ø20, 25 dents (servo d'inclinaison, vissé sur le bras droit de l'étrier)
- - vis M3 : 2 (coude sur colonne), 4 (étrier sur palonnier d'orientation), 4 × M3×8 (palonnier alu sur l'étrier),
-   2 × M3×10 autotaraudeuses (pattes du servo d'inclinaison dans le berceau du manchon), 4 (servo d'orientation)
+ - vis M3 : 2 × M3×8 MAXIMUM (coude sur colonne : une M3×10 entre dans la colonne de balles),
+   4 × M3×12 tête bombée (étrier sur palonnier d'orientation), 4 × M3×8 tête bombée (palonnier alu sur le bras droit),
+   4 × M3×10 autotaraudeuses (pattes du servo d'inclinaison, 2 par patte), 4 (servo d'orientation),
+   2 × M3×10 + 2 inserts M3 à chaud (bras droit de l'étrier sur la traverse)
  - support de l'ESC : 4 vis M3×14 tête fraisée + 4 écrous M3 nylstop (ESC sur ses silentblocs) ; 2 vis M3×12
    à la place des 2 vis HAUTES de la bride du manchon (M3×8) : les pattes du support se serrent entre la tête de vis et la bride
  - 3 vis à bois 4×20 tête fraisée (pattes du pied-colonne dans le fond de la caisse)
@@ -28,6 +32,22 @@ Toutes les pièces sont déjà posées dans le bon sens. PETG, couche 0,20 mm. D
    par 1 vis sans tête M3×5 bout plat (trou Ø2,5 par le dessus du palier, à tarauder M3)
  - PLUS BESOIN : roulement 61810, NEMA17, TMC2209, courroie, capteur Hall, tube PVC, couronne,
    capot de la roue, capot du servo d'orientation, cales sous le seau, servo à support en U
+
+CORRECTIONS DU 10/12 (soir) : revue d'imprimabilité
+ - etrier : traverse de 10 mm (6 avant) et 20 mm de profondeur, bossage Ø26 chanfreiné sous les 4 vis du palonnier
+   d'orientation (à r = 8 elles tombaient à moitié hors de la traverse) ; vis M3×12 tête bombée (M3×8 avant).
+   BRAS DROIT DÉMONTABLE (nouveau etrier_bras_droit) : il n'y a que 4 mm entre lui et le manchon, ses vis ne se posent
+   qu'à l'établi. Ordre : palonnier alu + vis centrale sur le servo hors du berceau, bras vissé sur le palonnier (4 M3×8),
+   servo + bras glissés dans le berceau (4 M3×10), tête posée sur l'étrier (tenon dans la mortaise), pivot gauche, puis
+   2 vis M3×10 verticales du bras dans 2 inserts de la traverse (accessibles par le dessus, tête montée).
+ - coude_support : canal Ø43 (41,6 avant), paroi 2,2 ; pilier droit soudé à la paroi droite (le trou de la patte du
+   servo n'avait que 0,95 mm de paroi), paroi droite reculée de 1 mm (1,25 mm de jeu au bout des pattes).
+ - goulotte : exportée retournée (face arasée de 486 mm² sur le plateau, z min 0 ; avant : contact sur une ligne à z 27).
+ - tête (tete_impression.zip) : plaque_avant couchée (dos sur le plateau) ; manchon : 4 trous Ø2,6 pour les pattes du servo
+   d'inclinaison (±24,75 × ±5 mm autour du centre du corps), poche des pattes 55,5, poche de la bague neutre 3,3 mm,
+   oreille Ø8,3 (à repasser au foret de 8,3) ; cadre : trous des 4 inserts arrière de 6 mm (4,5 avant).
+ -> à réimprimer : etrier + etrier_bras_droit, coude_support, manchon ; goulotte et plaque_avant : seulement si pas encore
+    imprimées (même pièce, autre orientation) ; cadre : seulement si pas encore imprimé (sinon inserts de 4 mm).
 
 CORRECTIONS DU 10/12
  - goulotte : coudes remontés (haut z 77 -> 96, bas 58 -> 66 ; pentes 42° et 29°), arasée sous le fond du seau.

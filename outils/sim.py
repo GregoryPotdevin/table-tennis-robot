@@ -3,8 +3,8 @@ import trimesh, numpy as np, glob, math, json
 from trimesh.transformations import rotation_matrix as R
 g = 9.81
 # ---------------- masses ----------------
-PRINT = {'frame', 'front', 'sleeve', 'hub', 'clamp', 'mplate', 'fork', 'elbow', 'panring', 'gate', 'support', 'foot', 'pawls', 'chute', 'plate', 'piston', 'crank', 'capot', 'cradle', 'eplate', 'ring', 'platine', 'batbox', 'bowl', 'base', 'hatch', 'tclamp', 'clip', 'clipfix', 'clippan', 'cliptilt', 'grommet', 'escsup', 'suptir'}
-FIXED_G = {'escvis': 7, 'motor': 49, 'servo': 60, 'horn': 5, 'hornvis': 2, 'srvvis': 2, 'esc': 16, 'axle': 25, 'axlevis': 1, 'proxtir': 3, 'feedprox': 3, 'panmotor': 280, 'feedmotor': 90, 'liftmotor': 90, 'battery': 420,
+PRINT = {'frame', 'front', 'sleeve', 'hub', 'clamp', 'mplate', 'fork', 'elbow', 'panring', 'gate', 'support', 'foot', 'pawls', 'chute', 'plate', 'piston', 'crank', 'capot', 'cradle', 'eplate', 'ring', 'platine', 'batbox', 'bowl', 'base', 'hatch', 'tclamp', 'clip', 'clipfix', 'clippan', 'cliptilt', 'grommet', 'escsup', 'suptir', 'forkr'}
+FIXED_G = {'escvis': 7, 'motor': 49, 'servo': 60, 'horn': 5, 'hornvis': 2, 'srvvis': 2, 'esc': 16, 'axle': 25, 'axlevis': 1, 'forkvis': 4, 'proxtir': 3, 'feedprox': 3, 'panmotor': 280, 'feedmotor': 90, 'liftmotor': 90, 'battery': 420,
            'esp': 10, 'tmc': 4, 'drv': 4, 'buck': 4, 'wago': 7, 'pd': 5, 'fuse': 6, 'switch': 8, 'ir': 3, 'hall': 2, 'level': 3, 'estop': 40,
            'column': 160, 'droptube': 60, 'rods': 0, 'reservoir': 450, 'usbc': 15, 'belt': 8}
 WOOD = {'base', 'top', 'riser'}; V7 = {'bowl': 0.35, 'plate': 0.15}
@@ -32,7 +32,7 @@ for ver, d, oz in (('v5', 'parts', 272), ('v6', 'parts6', 200), ('v7', 'parts7',
         if t in TL:
             tilt_m += ms; tilt_mc += ms * c
             r2 = (c[1] - piv[1]) ** 2 + (c[2] - piv[2]) ** 2; Ix += ms * r2
-        pans = PAN if ver != 'v9' else {'fork', 'axle', 'axlevis', 'horn', 'hornvis'}
+        pans = PAN if ver != 'v9' else {'fork', 'forkr', 'forkvis', 'axle', 'axlevis', 'horn', 'hornvis'}
         if t in TL or t in pans:
             py = 0.040 if ver == 'v9' else 0
             Iz += ms * (c[0] ** 2 + (c[1] - py) ** 2)

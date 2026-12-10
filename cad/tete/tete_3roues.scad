@@ -154,7 +154,7 @@ module frame() {
         slab(-inner_y - plate_t - 1, sleeve_end + 1) circle(d = tube_id);        // passage balle
         translate([0, sleeve_end, 0]) rotate([90,0,0]) cylinder(d1=tube_id+3, d2=tube_id, h=1.5); // chanfrein sortie
         for (p = rear_screws) translate([p[0], -inner_y - plate_t - 0.01, p[1]])
-            rotate([-90,0,0]) cylinder(d=insert_d, h=4.5, $fn=24);
+            rotate([-90,0,0]) cylinder(d=insert_d, h=6, $fn=24);   // 10/12 : 6 mm (inserts de 5 mm ; plaque de 8 : 2 mm de peau)
         for (p = wire_pts()) translate([p[0], -inner_y + 1, p[1]]) rotate([90,0,0]) cylinder(d=16, h=plate_t+2);   // Ø16 : fils moteur à côté du support Hall
     }
 }
