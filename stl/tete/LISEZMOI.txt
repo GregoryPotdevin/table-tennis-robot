@@ -18,4 +18,8 @@ Pièces déjà orientées à plat.
  - support_capteur_tir x1 : PETG, 4 parois, 40 %, à plat sur le dos de la semelle, sans supports (10/12). Tient le 2e TCRT5000
                       (capteur de tir) derrière la plaque avant : carte vissée dessous (M3×8 autotaraudeuse), 1 vis M3×12 fraisée
                       par l'avant + 1 pion Ø3 dans le trou borgne. Câble 3 fils par le trou Ø16 des phases du moteur du haut.
+CORRECTIONS DU 11/12 : manchon.stl posé à z 0 (il flottait au-dessus du plateau dans le fichier) et fond de 0,75 mm
+sous la poche des pattes du servo d'inclinaison signalé (dépend de la hauteur des pattes, À MESURER : étape « Mesures avant
+d'imprimer ») ; support_capteur_tir : semelle de 7,9 mm, la carte du TCRT se visse par son trou Ø3,2. Vis de la plaque avant
+(sachet D) : M3×8 fraisées. Vis basses de la bride du manchon : M3×10 (sachet E).
 Test rapide d'assemblage possible en PLA brouillon (0,28 mm, 2 parois, 10 %).

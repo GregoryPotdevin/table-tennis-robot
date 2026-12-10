@@ -2,8 +2,8 @@
 import os, trimesh, numpy as np, glob, math, json, itertools, sys, multiprocessing as mp
 from trimesh.transformations import rotation_matrix as R
 PAN={'fork','forkr','forkvis','axle','axlevis','horn','hornvis','clippan'}   # 9/12 : le servo d'inclinaison bascule avec la tête
-TILT={'servo','srvvis','esc','escsup','escvis','frame','front','sleeve','gate','ringn','prox','hub','tyre','clamp','mplate','motor','cliptilt','nfc','nfcclip','proxtir','suptir'}   # 10/12 : capteur de tir et son support
-OKP={frozenset(p) for p in [('axle','sleeve'),('panring','column'),('elbow','column'),('panring','support'),('panring','belt'),('elbow','droptube'),('panring','droptube'),('clippan','fork'),('cliptilt','sleeve'),('axle','fork'),('servo','horn'),('clipfix','support'),('panring','clipfix'),('panring','hall'),('panmotor','fork'),('ptfe','fork'),('panmotor','forkvis')]}   # bande PTFE du patin : 0,5 mm sous l'arc d'appui de l'étrier, voulu (patin anti-basculement) ; vis de l'étrier vissées dans le palonnier d'orientation (modélisé fixe)
+TILT={'servo','srvvis','esc','escsup','escvis','escnut','headvis','frame','front','sleeve','gate','ringn','prox','hub','tyre','clamp','mplate','motor','cliptilt','nfc','nfcclip','proxtir','suptir'}   # 10/12 : capteur de tir et son support
+OKP={frozenset(p) for p in [('axle','sleeve'),('panring','column'),('elbow','column'),('panring','support'),('panring','belt'),('elbow','droptube'),('panring','droptube'),('clippan','fork'),('cliptilt','sleeve'),('axle','fork'),('servo','horn'),('clipfix','support'),('panring','clipfix'),('panring','hall'),('panmotor','fork'),('ptfe','fork'),('panmotor','forkvis'),('hornvis','servo')]}   # bande PTFE du patin : 0,5 mm sous l'arc d'appui de l'étrier, voulu (patin anti-basculement) ; vis de l'étrier vissées dans le palonnier d'orientation (modélisé fixe) ; 11/12 : vis M3×10 du palonnier d'inclinaison, pointe au ras du boîtier du servo : EN ATTENTE DE MESURE (épaisseur du palonnier, trous débouchants), signalé ⚠️ par ctrl_vis.py
 out={}
 _F={}
 try:   # libigl (pip install libigl) : distance signée exacte par arbre AABB en C++, ~100x plus rapide que trimesh

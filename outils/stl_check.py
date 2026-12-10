@@ -1,5 +1,7 @@
 """Regénère chaque STL de stl/ depuis le modèle et compare les volumes (règle n°1, étape 6).
 Usage : python3 stl_check.py   (depuis outils/). Code de sortie 1 si un fichier est périmé.
+        python3 stl_check.py --ecrire [fichier ...] : RÉÉCRIT dans stl/ les fichiers périmés (et ceux nommés, ex. tete/manchon.stl,
+        quand seule l'orientation change), depuis le modèle ; leurs doubles (tete/ = roues/) aussi.
 Les volumes ne dépendent pas de l'orientation : on compare le volume et les dimensions triées."""
 from oscad import OPENSCAD
 import subprocess, os, sys, tempfile, json
@@ -20,7 +22,7 @@ JOBS = {
     # tête (chaîne v4 -> v9 : la tête imprimée est celle de la v0.9)
     'tete/cadre.stl':          TETE + 'frame();',
     'tete/plaque_avant.stl':   TETE + 'translate([0,0,-inner_y]) rotate([90,0,0]) front_plate();',   # 10/12 : couchée, dos (y 36) sur le plateau, rails vers le haut
-    'tete/manchon.stl':        TETE + 'rotate([-90,0,0]) manchon_v4();',
+    'tete/manchon.stl':        TETE + 'translate([0,0,-44]) rotate([-90,0,0]) manchon_v4();',   # 11/12 : bride sur le plateau à z 0 (avant : z min 44)
     'tete/plaque_moteur.stl':  TETE + 'motor_plate();',
     'tete/bague_neutre.stl':   TETE + 'bague_neutre();',
     'tete/clip_nfc.stl':       TETE + 'clip_nfc_imp();',   # x2 : tient le lecteur NFC PN532 derrière la plaque avant
@@ -73,6 +75,13 @@ for f in sorted(os.path.relpath(os.path.join(d, n), os.path.join(ROOT, 'stl'))
     ok = abs(dv) <= TOL and de <= 0.5
     bad += not ok
     rows.append((f, round(a.volume), round(b.volume), 'OK' if ok else f'PÉRIMÉ (volume {dv*100:+.2f} %, cotes {de:.1f} mm)'))
+if '--ecrire' in sys.argv:
+    import shutil
+    forces = set(sys.argv[sys.argv.index('--ecrire') + 1:])
+    for f, va, vb, s_ in rows:
+        if s_.startswith('PÉRIMÉ') or f in forces:
+            o = built[SAME.get(f, f)][0]
+            if o: shutil.copy(o, os.path.join(ROOT, 'stl', f)); print('écrit :', f)
 for f, va, vb, s in rows:
     print(f'{f:36s} {va if va is not None else "":>9} {vb if vb is not None else "":>9}  {s}')
 json.dump([dict(fichier=f, vol_stl=va, vol_modele=vb, etat=s) for f, va, vb, s in rows], open('stl_check.json', 'w'), ensure_ascii=False)

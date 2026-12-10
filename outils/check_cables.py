@@ -25,7 +25,7 @@ def hits(pts, r, meshes, mats, ends=12):
 for ver,d,oz in (('v5','parts',272),('v6','parts6',200),('v7','parts7',272),('v8','parts8',272),('v9','parts9',232)):
     if ONLY and ver!=ONLY: continue
     if ver=='v9':
-        PAN={'fork','forkr','forkvis','axle','axlevis','horn','hornvis','clippan'}; TILT=TILT|{'servo','srvvis','esc','escsup','escvis'}   # v0.9 : l'ESC et son support basculent avec la tête; SKIP=SKIP|{'cover'} if False else SKIP
+        PAN={'fork','forkr','forkvis','axle','axlevis','horn','hornvis','clippan'}; TILT=TILT|{'servo','srvvis','esc','escsup','escvis','escnut','headvis'}   # v0.9 : l'ESC et son support basculent avec la tête; SKIP=SKIP|{'cover'} if False else SKIP
     M=load(d); res={}; C0=[0,40,0] if ver=='v9' else [0,0,0]; pm=20 if ver=='v9' else 40
     for pan in (-pm,0,pm):
         for tilt in (-15,0,20):

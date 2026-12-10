@@ -1,19 +1,42 @@
 """Chaîne complète de vérification (règle n°1 de CLAUDE.md), avec un verdict par contrôle.
 Usage : cd outils && python3 verifier.py [--sans-export] [--sans-page]
 Écrit un résumé Markdown (verification.md, et $GITHUB_STEP_SUMMARY sous GitHub Actions).
-Code de sortie 1 si un contrôle échoue."""
+Code de sortie 1 si un contrôle échoue. Trois verdicts : ✅, ⚠️ (à surveiller, sans échec : cotes « en attente de mesure »,
+fichiers à redéposer dans l'artefact), ❌.
+Contrôles de fabrication (lancés en parallèle, une ligne OK / AVERT / ECHEC par constat) :
+  ctrl_impression (a, c) · ctrl_telechargements (b) · ctrl_vis (c trous, d, e) · ctrl_balle (f) · ctrl_coherence (g)."""
 import subprocess, sys, os, json, re, time
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 JEU_MIN = 1.5            # mm, jeu minimal entre pièces mobiles (sweep9)
-R = []                   # (contrôle, ok, détail)
+R = []                   # (contrôle, état, détail) ; état : True, False ou 'avert'
+T0 = time.time()
 
 def run(cmd, env=None, timeout=1800):
     t = time.time()
     p = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout, env={**os.environ, **(env or {})})
     print(f'$ {cmd}  ({time.time() - t:.0f} s)\n{p.stdout}{p.stderr}', flush=True)
     return p
+ICONE = {True: '✅', False: '❌', 'avert': '⚠️'}
 def note(nom, ok, detail=''):
-    R.append((nom, bool(ok), detail)); print(('✅' if ok else '❌'), nom, detail, flush=True)
+    ok = ok if ok == 'avert' else bool(ok)
+    R.append((nom, ok, detail)); print(ICONE[ok], nom, detail, flush=True)
+CTRL = {}                # contrôles de fabrication lancés en tâche de fond : nom -> (titre, Popen, t0)
+def lancer(nom, titre):
+    CTRL[nom] = (titre, subprocess.Popen(f'python3 {nom}.py', shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True), time.time())
+def recolter(nom):
+    titre, pr, t = CTRL.pop(nom)
+    out, err = pr.communicate(timeout=600)
+    print(f'$ python3 {nom}.py  ({time.time() - t:.0f} s)\n{out}{err[-2000:]}', flush=True)
+    l = [x.split(' ', 1) for x in out.splitlines() if x.split(' ', 1)[0] in ('OK', 'AVERT', 'ECHEC')]
+    ko = [x[1] for x in l if x[0] == 'ECHEC']; av = [x[1] for x in l if x[0] == 'AVERT']
+    if pr.returncode or ko or not l:
+        note(titre, False, ' ; '.join(ko[:3]) or (err or out)[-300:])
+    elif av:
+        mes = sum('EN ATTENTE DE MESURE' in a for a in av)
+        note(titre, 'avert', (f'{mes} en attente de mesure' if mes else '') + (' ; ' if mes and mes < len(av) else '') +
+             (' ; '.join(a for a in av if 'EN ATTENTE DE MESURE' not in a)[:300] if mes < len(av) else '') +
+             ' | ' + ' ; '.join(x[1] for x in l if x[0] == 'OK')[:200])
+    else: note(titre, True, ' ; '.join(x[1] for x in l)[:300])
 
 # 1. export des pièces (toutes les versions : cables.py et la vue 3D en ont besoin)
 if '--sans-export' not in sys.argv:
@@ -70,6 +93,12 @@ p1 = run('python3 cables.py'); p2 = run('python3 check_cables.py', env={'ONLY': 
 ok = p1.returncode == 0 and p2.returncode == 0 and 'v9 OK' in p2.stdout
 note('Câbles (cables + check_cables)', ok, f'{len(json.load(open("site/cables.json"))["v9"]["cables"])} câbles, boucles d\'orientation et d\'inclinaison' if ok else (p2.stdout + p2.stderr)[-300:])
 
+# contrôles de fabrication indépendants des étapes suivantes : en parallèle, pendant stl_check, la vue 3D et la page (après cables.py, qui écrit ses attaches dans parts9/)
+lancer('ctrl_vis', 'Vis : prise, fond, têtes, matière autour des trous, accès outil (ctrl_vis)')
+lancer('ctrl_impression', 'Impression : plateau, appui, surplombs, parois (ctrl_impression)')
+lancer('ctrl_balle', 'Passage de la balle, vraies parois (ctrl_balle)')
+lancer('ctrl_coherence', 'Broches config.h ↔ notice, cotes des servos (ctrl_coherence)')
+
 # 6. STL du dépôt = modèle
 p = run('python3 stl_check.py')
 m = re.search(r'STL périmés : (\d+)', p.stdout)
@@ -85,8 +114,8 @@ note('Vue 3D à jour (build + gen + site_check)', pb_.returncode == 0 and pg.ret
      'site/ correspond au modèle' if p.returncode == 0 else ' ; '.join(diff)[:400])
 
 # 8. la page s'ouvre dans un navigateur
+run('python3 notice_statique.py')   # site/notice + site/stl (zips) : aussi pour ctrl_telechargements
 if '--sans-page' not in sys.argv:
-    run('python3 notice_statique.py')
     p = run('node test_page.mjs', timeout=300)
     try: t = json.load(open('test_page.json'))
     except Exception: t = []
@@ -94,10 +123,15 @@ if '--sans-page' not in sys.argv:
     note('Page 3D et notice dans Chromium (test_page)', p.returncode == 0 and t and not ko,
          f'{len(t)} tests, captures dans outils/captures/' if not ko else ' ; '.join(f"{x['test']} {x['detail']}" for x in ko)[:400])
 
+for n in list(CTRL): recolter(n)
+# téléchargements : après notice_statique (zips de site/stl/)
+lancer('ctrl_telechargements', 'Téléchargements PRINT ↔ stl/ ↔ zips ↔ DL/DL9 (ctrl_telechargements)'); recolter('ctrl_telechargements')
+
 md = ['## Vérification du modèle v0.9', '', '| | Contrôle | Détail |', '|---|---|---|']
-md += [f"| {'✅' if ok else '❌'} | {n} | {d.replace('|', '/')} |" for n, ok, d in R]
-md += ['', f"**{sum(ok for _, ok, _ in R)}/{len(R)} contrôles réussis.**"]
+md += [f"| {ICONE[ok]} | {n} | {d.replace('|', '/')} |" for n, ok, d in R]
+md += ['', f"**{sum(ok is True for _, ok, _ in R)}/{len(R)} contrôles réussis, {sum(ok == 'avert' for _, ok, _ in R)} à surveiller (⚠️), "
+           f"{sum(ok is False for _, ok, _ in R)} en échec.** Durée : {time.time() - T0:.0f} s."]
 open('verification.md', 'w').write('\n'.join(md) + '\n')
 if os.environ.get('GITHUB_STEP_SUMMARY'): open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write('\n'.join(md) + '\n')
 print('\n'.join(md))
-sys.exit(0 if all(ok for _, ok, _ in R) else 1)
+sys.exit(0 if all(ok is not False for _, ok, _ in R) else 1)

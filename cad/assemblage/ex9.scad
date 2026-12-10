@@ -45,6 +45,11 @@ if (which=="nfcclip") en_tete() clips_nfc();
 if (which=="axle") axe9();
 if (which=="axlevis") vis9_pivot();   // vis sans tête M3×5 du pivot gauche (10/12)
 if (which=="esc") esc9();
+if (which=="escnut") ecrous9_esc();     // 11/12 : écrous nylstop de l'ESC (séparés des vis : contrôle des vis)
+if (which=="headvis") vis9_tete();      // 11/12 : vis D de la plaque avant, E basses de la bride, clips NFC, capteur de tir
+if (which=="basevis") vis9_socle();     // 11/12 : vis des pattes du servo d'orientation, 2 vis de blocage du coude
+// échos « VIS; » de toutes les vis (outils/ctrl_vis.py) ; écrit avec des espaces : export.py ne l'exporte pas
+if (which == "visall") { vis9_palonnier(); vis9_servo(); vis9_etrier(); vis9_esc(); vis9_pivot(); vis9_tete(); vis9_socle(); }
 
 if (which=="foot") pied9();
 if (which=="elbow") coude9b();

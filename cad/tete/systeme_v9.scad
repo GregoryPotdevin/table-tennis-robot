@@ -25,11 +25,12 @@ module support9() {
         hull() { cylinder(d = 60, h = 4); translate([-20, pan_y - 12, 0]) cube([60, 24, 4]); }
         translate([0,0,-1]) cylinder(d = col_od + 0.4, h = 6);
     }
-    for (x0 = [-19, 30]) translate([x0, pan_y - 10, bear_z - 12]) cube([7, 20, 30]);        // piliers jusqu'aux pattes du servo
+    for (x0 = [-19, 30]) translate([x0, pan_y - 10, bear_z - 12]) cube([7, 20, pan_pattes_z - bear_z + 12]);        // piliers jusqu'aux pattes du servo
 }
 module servo_pan9() { translate([0, pan_y, 0]) {   // même format que le servo d'inclinaison (srv_*, voir plus bas)
     translate([-10, -10, bear_z - 12]) cube([40, 20, 38]);                                  // corps, axe à 10 mm du bout
-    translate([10 - srv_pL/2, -10, bear_z + 18]) cube([srv_pL, 20, 2.5]);                   // pattes (54,5 : x -17,25..37,25)
+    translate([10 - srv_pL/2, -10, pan_pattes_z]) difference() { cube([srv_pL, 20, srv_pt]);    // pattes (54,5 : x -17,25..37,25)
+        for (x = [2.5, srv_pL - 2.5], y = [5, 15]) translate([x, y, -1]) cylinder(d = srv_pd, h = 5, $fn = 16); }   // 4 trous (11/12)
     translate([0,0,bear_z + 26]) cylinder(d = 6, h = 8);
     translate([0,0,bear_z + 32]) difference() { cylinder(d = 24, h = 3);                     // palonnier alu Ø24 (4 trous taraudés M3 à r = 8)
         for (a = [0:90:270]) rotate(a) translate([8, 0, -1]) cylinder(d = 3, h = 5, $fn = 16); }
@@ -54,9 +55,18 @@ srv_e2  = 10;                    // écart des 2 trous d'une même patte
 srv_pd  = 4;                     // Ø des trous des pattes (servo)
 srv_poche = 55.5;                // poche des pattes dans le berceau (srv_pL + 1)
 srv_x0 = 44; srv_x1 = 82;        // corps du servo (face du palonnier côté -x ; 38 mm sous la cannelure)
-srv_tab = 69;                    // face -x des pattes, à 25 mm de la face du palonnier
+// ===== HAUTEUR DES PATTES : À MESURER (étape « Mesures avant d'imprimer »), valeurs actuelles NON vérifiées =====
+// Pour chaque servo : distance de la face des pattes CÔTÉ CANNELURE au haut du boîtier (face d'où sort la cannelure).
+// Les 3 modèles ne sont PAS d'accord entre eux (25 / 5,5 / 7,5 pour des servos du même format) : au moins deux sont
+// faux. On ne corrige pas sans mesure : mets ta cote ici, relance outils/verifier.py et réimprime les pièces concernées
+// (inclinaison : manchon ; orientation : coude_support ; treuil : rien, il est vissé sous la planche).
+mes_tilt_pattes_haut = 25;       // À MESURER · servo d'inclinaison (manchon : poche et bossages des pattes)
+mes_pan_pattes_haut  = 5.5;      // À MESURER · servo d'orientation (coude : hauteur des 2 piliers)
+mes_treuil_pattes_haut = 7.5;    // À MESURER · servo treuil 35 kg (pattes sous la planche : hauteur du plateau)
+srv_tab = srv_x0 + mes_tilt_pattes_haut;   // face -x des pattes (69), côté palonnier
 // 9/12 (soir) : servo RETOURNÉ, sortie en haut, corps vers le bas (z 202..242) : il se cache derrière le bas de la tête
 srv_cz = out_z - (srv_L/2 - srv_ax);   // centre du corps (z 222)
+pan_pattes_z = bear_z + 26 - mes_pan_pattes_haut - srv_pt;   // dessous des pattes du servo d'orientation = haut des piliers (bear_z + 18)
 srv_vis = [for (sz = [-1, 1], sy = [-1, 1]) [out_y + sy*srv_e2/2, srv_cz + sz*srv_e/2]];   // 10/12 : 4 trous (y, z), (±5 ; ±24,75) autour du centre du corps
 srv_bh = srv_e/2 + 3.75 - srv_L/2;     // hauteur des 2 bossages du berceau (8,5) : 3,75 mm de matière autour des trous
 srv_tete = true;                 // voir systeme_v4 (manchon_v4)
@@ -70,7 +80,8 @@ zt = yb + trav_h;                // dessus de la traverse (193)
 bd_x0 = 34;                      // face intérieure du bras droit (bras x 34..40)
 bd_px = 54;                      // bout de la semelle du bras droit et de la traverse
 bd_vis = [[48, pan_y - 5], [48, pan_y + 5]];   // 2 vis M3×10 verticales du bras droit (inserts M3 dans la traverse)
-bd_ten = [35, pan_y - 6, 8, 12, 3];            // tenon sous la semelle : x, y, longueur, largeur, hauteur
+bd_ten = [34, pan_y - 6, 9, 12, 3];            // tenon sous la semelle : x, y, longueur, largeur, hauteur (11/12 : part de x 34, la face posée sur le plateau ; avant x 35 : 3 mm imprimés dans le vide)
+bd_disc = 22;                                   // Ø du disque du bras droit (11/12 : 22 au lieu de 20, 2,4 mm de matière autour des 4 trous Ø3,2 à r 7 au lieu de 1,4)
 module etrier9() { difference() { etrier9_plein();
     translate([-43, out_y, out_z]) rotate([0,90,0]) cylinder(d = 8.3, h = 20, center = true, $fn = 40);   // palier gauche Ø8,3 : le pivot y est BLOQUÉ par la vis sans tête ; c'est l'oreille du manchon qui tourne dessus
     translate([-43, out_y, out_z + 3]) cylinder(d = 2.5, h = 10, $fn = 16);                                 // 10/12 : vis sans tête M3×5 qui bloque le pivot gauche (tarauder M3)
@@ -96,7 +107,7 @@ module etrier9_bras() difference() {
     union() {
         translate([bd_x0, trav_y0, zt]) cube([bd_px - bd_x0, 20, 6]);                          // semelle
         translate([bd_ten[0], bd_ten[1], zt - bd_ten[4]]) cube([bd_ten[2], bd_ten[3], bd_ten[4] + 0.01]);   // tenon
-        hull() { translate([bd_x0, trav_y0, zt]) cube([6, 20, 6]); translate([bd_x0, out_y, out_z]) rotate([0,90,0]) cylinder(d = 20, h = 6, $fn = 48); }   // bras x 34..40, disque Ø20
+        hull() { translate([bd_x0, trav_y0, zt]) cube([6, 20, 6]); translate([bd_x0, out_y, out_z]) rotate([0,90,0]) cylinder(d = bd_disc, h = 6, $fn = 48); }   // bras x 34..40, disque Ø22
     }
     for (a = [45:90:315]) translate([bd_x0 - 1, out_y + 7*cos(a), out_z + 7*sin(a)]) rotate([0,90,0]) cylinder(d = 3.2, h = 8, $fn = 16);   // 4 vis du palonnier alu
     translate([bd_x0 - 1, out_y, out_z]) rotate([0,90,0]) cylinder(d = 6, h = 8, $fn = 24);     // tête de la vis centrale du servo
@@ -127,29 +138,56 @@ module berceau9_vide() {
     translate([srv_x0 - 0.3, out_y - srv_W/2 - 0.3 - head_y, srv_cz - out_z - srv_L/2 - 0.3]) cube([srv_x1 - srv_x0 + 0.6, srv_W + 0.6, srv_L + 0.6]);
     translate([srv_tab - 0.2, out_y - srv_W/2 - 0.3 - head_y, srv_cz - out_z - srv_poche/2]) cube([srv_pt + 0.4, srv_W + 0.6, srv_poche]);
     for (v = srv_vis) translate([srv_tab + 2, v[0] - head_y, v[1] - out_z]) rotate([0,90,0]) cylinder(d = 2.6, h = 10, $fn = 16);   // M3 autotaraudeuses
-    translate([55.27 - 8, -49.5, 2.73 - 8]) cube([16, 5.6, 50]);                                 // goulotte des phases du moteur bas droit
+    translate([55.27 - 8, -49.1, 2.73 - 8]) cube([16, 5.2, 50]);                                 // goulotte des phases du moteur bas droit (11/12 : 5,2 de profondeur, peau de 1,4 mm côté servo au lieu de 1)
 }
-// vis (pièces factices) : 4 × M3×8 tête bombée du palonnier (à travers le bras droit, dans le palonnier alu) ; 4 × M3×10 des pattes du servo
-module vis9_palonnier() for (a = [45:90:315]) translate([bd_x0, out_y + 7*cos(a), out_z + 7*sin(a)]) rotate([0,90,0]) {
-    cylinder(d = 2.9, h = 8.4, $fn = 16); translate([0, 0, -1.65]) cylinder(d = 5.7, h = 1.65, $fn = 20); }
-module vis9_servo() for (v = srv_vis) translate([srv_tab - 0.5, v[0], v[1]]) rotate([0,90,0]) cylinder(d = 2.5, h = 10, $fn = 16);
-// vis de l'étrier (10/12) : 4 × M3×12 tête bombée dans le palonnier alu d'orientation ; 2 × M3×10 du bras droit dans les inserts de la traverse
+// ---------- vis factices (11/12) : TOUTES par vis_m3, qui dessine la vis (tige + tête) ET l'annonce (echo « VIS; ») ----------
+// p = point d'appui sous la tête (pour une fraisée : la face affleurante), u = sens tête -> pointe, L = longueur nominale
+// (fraisée : tête comprise, comme dans le commerce). outils/ctrl_vis.py relit ces échos : longueur en prise, marge en fond de trou,
+// matière autour du trou, accès de la clé, et cohérence avec les « M3×NN » de la notice. Coordonnées MONDE (tête au neutre).
+function vis_rot(u) = [0, acos(u[2] / norm(u)), atan2(u[1], u[0])];
+module vis_m3(nom, p, u, L, tete = "cyl", d = 2.9) {
+    echo(str("VIS;", nom, ";", p[0], ",", p[1], ",", p[2], ";", u[0], ",", u[1], ",", u[2], ";", L, ";", tete));
+    translate(p) rotate(vis_rot(u)) {
+        if (tete == "fraisee") { cylinder(d1 = 6, d2 = 2.9, h = 1.65, $fn = 24); cylinder(d = d, h = L, $fn = 16); }
+        else {
+            cylinder(d = d, h = L, $fn = 16);
+            if (tete == "cyl") translate([0, 0, -3]) cylinder(d = 5.5, h = 3, $fn = 20);          // ISO 4762 (BTR)
+            if (tete == "bombee") translate([0, 0, -1.65]) cylinder(d = 5.7, h = 1.65, $fn = 20); // ISO 7380
+        }
+    }
+}
+function en_t(q) = [q[0], head_y + q[1], out_z + q[2]];          // repère tête -> monde (tête au neutre)
+function rot_y(q, a) = [q[0]*cos(a) + q[2]*sin(a), q[1], -q[0]*sin(a) + q[2]*cos(a)];
+// palonnier alu Ø20 du servo d'inclinaison : 4 × M3×10 tête bombée (11/12 ; M3×8 avant : 2 mm de filet), têtes côté manchon (x 34),
+// à travers le bras droit (6) dans le palonnier (2,5, taraudé). Pointe à x 44 = boîtier du servo : à mesurer (épaisseur du
+// palonnier, trous débouchants ou non ; s'ils sont borgnes ou si la vis touche le servo, raccourcir).
+vis_palonnier_L = 10;
+module vis9_palonnier() for (a = [45:90:315]) vis_m3("palonnier inclinaison", [bd_x0, out_y + 7*cos(a), out_z + 7*sin(a)], [1, 0, 0], vis_palonnier_L, "bombee");
+// pattes du servo d'inclinaison : 4 × M3×10 autotaraudeuses (tête cylindrique), têtes côté palonnier (x srv_tab)
+module vis9_servo() for (v = srv_vis) vis_m3("pattes servo inclinaison", [srv_tab, v[0], v[1]], [1, 0, 0], 10, "cyl", 2.5);
+// vis de l'étrier : 4 × M3×14 tête bombée (11/12 ; M3×12 avant : 2 mm de filet) à travers le bossage (10) dans le palonnier
+// alu Ø24 (3, taraudé) : pointe 1 mm sous le palonnier, 5 mm au-dessus du boîtier du servo ; 2 × M3×10 du bras droit dans les inserts.
 module vis9_etrier() {
-    for (a = [0:90:270]) translate([0, pan_y, 0]) rotate(a) translate([8, 0, yb - 2]) { cylinder(d = 2.9, h = 12, $fn = 16); translate([0, 0, 12]) cylinder(d = 5.7, h = 1.65, $fn = 20); }   // tête bombée (ISO 7380)
-    for (p = bd_vis) translate([p[0], p[1], zt + 6 - 10]) { cylinder(d = 2.9, h = 10, $fn = 16); translate([0, 0, 10]) cylinder(d = 5.5, h = 3, $fn = 20); }
+    for (a = [0:90:270]) vis_m3("etrier sur palonnier orientation", [8*cos(a), pan_y + 8*sin(a), zt], [0, 0, -1], 14, "bombee");
+    for (p = bd_vis) vis_m3("bras droit sur traverse", [p[0], p[1], zt + 6], [0, 0, -1], 10, "cyl");
 }
 // ---------- v0.9 simplifiée : 2 pièces seulement pour toute la partie fixe ----------
 // 1) pied-colonne imprimé d'un bloc (plus de tube PVC) ; 2) coude + support du servo d'orientation d'un bloc.
 colp_top = col_top - 6;          // haut de la colonne imprimée = début du canal du coude (196)
 skirt_z = bear_z - 16;           // bas de la jupe = niveau de la plaque du servo (172)
 pied_pattes = [150, 210, 300];
+// 11/12 : entrée de la balle dans le pied OBLONGUE vers le haut (Ø43 de z 45 à z 45 + pied_ent_dz). Avant : Ø43 centré à z 45 seulement,
+// alors que l'axe de la goulotte arrive à z 55,5 sur la face du pied (y -29,3) : une balle de r 20,3 ne passait pas (espace libre
+// maxi 15,7 mm entre y -45 et -18, contrôle « passage de balle », ctrl_balle.py). L'oblong garde la goulotte telle quelle (la balle
+// du trou reste au-dessus de la paroi des alvéoles) et absorbe ±2 mm de position de la goulotte ; la balle retombe à z 45 dans le pied.
+pied_ent_dz = 15;
 module pied9() { difference() {
     union() { translate([0,0,foot_bot]) cylinder(d = 58, h = min(foot_top, skirt_z - 1) - foot_bot); cylinder(d = 52, h = colp_top);
         for (a = pied_pattes) hull() { cylinder(d = 52, h = 5); rotate(a) translate([40, 0, 0]) cylinder(d = 14, h = 5); }   // 3 pattes vissées au fond de la caisse
         translate([25, -3, skirt_z + 2]) cube([3, 6, colp_top - skirt_z - 2]); }          // languette : le coude ne peut se monter que dans un sens et ne tourne jamais
     translate([0,0,floor8]) cylinder(d = col_id, h = colp_top);                            // chambre + pile, d'un seul trait
     for (y = [-8, 8]) translate([-20, y, skirt_z + 12]) rotate([0,-90,0]) cylinder(d = 2.6, h = 10, $fn = 16);   // 2 vis M3 de blocage (taraudées)
-    translate([0,-20,cham_z]) rotate([90,0,0]) cylinder(d = 43, h = 30, center = true);
+    hull() for (dz = [0, pied_ent_dz]) translate([0,-19.5,cham_z + dz]) rotate([90,0,0]) cylinder(d = 43, h = 31, center = true);   // entrée de la balle : oblong Ø43 de z 45 à 60 (11/12) ; jusqu'à y -4 : plus de voile de 1 mm contre la fente des bras
     translate([-4.5, -4, 3]) cube([9, 40, 100]);                                             // fente des bras (la roue descend jusqu'à z 5)
     translate([-10, wh_c[0], wh_c[1]]) rotate([0,90,0]) cylinder(d = 16, h = 60);
     translate([eq_x0 - 0.3, eq_y0 - 0.3, -1]) cube([30 - eq_x0 + 0.3, eq_y1 - eq_y0 + 0.6, 5.3]);   // logement du tenon de l'équerre (fermé côté -x : butée)
@@ -166,17 +204,17 @@ module coude9b() { difference() {
         tube_path(ELB, coude_od, coude_id);
         translate([0,0,skirt_z]) cylinder(d = 60, h = col_top + 6 - skirt_z);             // jupe emboîtée sur le haut de la colonne
         translate([0,0,skirt_z]) hull() { cylinder(d = 60, h = 4); translate([-21.5, pan_y - 12, 0]) cube([62, 26, 4]); }   // plaque du servo (x -21,5..40,5)
-        translate([-19, pan_y - 10, skirt_z + 4]) cube([7, 20, 30]);                              // pilier gauche
-        translate([30, pan_y - 10, skirt_z + 4]) cube([pd_x1 - 30, 20, 30]);                     // pilier droit soudé à la paroi droite (10/12 : 0,95 mm de paroi avant)
+        translate([-19, pan_y - 10, skirt_z + 4]) cube([8, 20, pan_pattes_z - skirt_z - 4]);                              // pilier gauche (11/12 : x -19..-11, 2,45 mm de matière côté servo autour du trou Ø2,6 ; 1,45 avant)
+        translate([30, pan_y - 10, skirt_z + 4]) cube([pd_x1 - 30, 20, pan_pattes_z - skirt_z - 4]);                     // pilier droit soudé à la paroi droite (10/12 : 0,95 mm de paroi avant)
         parois9_pan();                                                                      // ex-capot du servo d'orientation, d'un bloc avec le coude (9/12)
         patin9();
         intersection() { translate([0, pan_y - 12, out_z - 2]) rotate([-90,0,0]) cylinder(d = 54, h = 10); translate([-100, -100, 0]) cube([200, pan_y - 4 + 100, 400]); }
     }
     translate([0,0,skirt_z - 1]) cylinder(d = 52.4, h = colp_top - skirt_z + 1);          // la colonne s'emboîte sur 24 mm
     translate([24.5, -3.4, skirt_z - 1]) cube([4, 6.8, colp_top - skirt_z + 1]);           // rainure de la languette
-    for (x = [-14.75, 34.75], y = [pan_y - 5, pan_y + 5]) translate([x, y, skirt_z + 20]) cylinder(d = 2.6, h = 20, $fn = 16);   // vis des pattes du servo (M3 autotaraudeuses)
+    for (x = [-14.75, 34.75], y = [pan_y - 5, pan_y + 5]) translate([x, y, pan_pattes_z - 14]) cylinder(d = 2.6, h = 20, $fn = 16);   // vis des pattes du servo (M3 autotaraudeuses)
     for (y = [-8, 8]) translate([-24, y, skirt_z + 12]) rotate([0,-90,0]) cylinder(d = 3.4, h = 10, $fn = 16);   // passage des 2 vis M3
-    translate([-23, pan_y - 8, skirt_z + 4 - 1]) cube([4, 16, 12]);                                 // sortie du câble du servo (paroi gauche)
+    translate([-30, pan_y - 8, skirt_z + 4 - 1]) cube([11, 16, 12]);                                // sortie du câble du servo (paroi gauche) ; 11/12 : jusqu'au bord de la plaque (plus d'ailette de 1 mm)
     translate([0,0,colp_top - 0.01]) cylinder(d1 = col_id, d2 = coude_id, h = 3);
     for (i = [0:len(ELB)-2]) hull() { translate([0, ELB[i][0], ELB[i][1]]) sphere(d = coude_id, $fn = 32); translate([0, ELB[i+1][0], ELB[i+1][1]]) sphere(d = coude_id, $fn = 32); }
     translate([0, pan_y - 13, out_z - 3]) rotate([-90,0,0]) cylinder(d1 = coude_id, d2 = 50, h = 11.1);
@@ -194,8 +232,14 @@ module coude9b() { difference() {
 // face à la 3e balle de la file (celle qui est juste sous la balle du trou) ; le capteur lui-même est facultatif.
 fp_c = [0, -66.6, 80.4]; fp_a = -42;           // point visé (4 mm sous le centre de la 3e balle, le long de la goulotte : la carte reste sous la planche) ; pente du tronçon
 module fp_frame() translate(fp_c) rotate([fp_a, 0, 0]) children();   // repère : x = visée (vers -x), y le long de la goulotte (vers le bas, côté colonne), z normal
+// 11/12 : béquille sous le bout bas de la goulotte, posée sur le fond de la caisse (z 0, comme les pattes du pied) : la goulotte
+// est tenue en hauteur (avant : rien ne la portait, elle pouvait descendre de ≈ 2 mm jusqu'à l'arête de la fente de la planche).
+goul_beq = [-5, -46, 10, 8];     // x, y, largeur (x), profondeur (y) ; de z 0 jusque dans le tube
 module goulotte9() { difference() { union() { goulotte5();
-        fp_frame() translate([19, -5.5, -9]) cube([11, 25.5, 18]); }                 // patin du capteur (option)
+        fp_frame() translate([19, -5.5, -9]) cube([11, 25.5, 18]);                  // patin du capteur (option)
+        translate([goul_beq[0], goul_beq[1], 0]) cube([goul_beq[2], goul_beq[3], 42]);     // béquille (11/12)
+        translate([0, bowl_y + pocket_r, floor_z - 30]) cylinder(d = 50, h = 26.5); }   // 11/12 : manchon Ø50 autour de l'ouverture Ø44 (le coude haut n'y laissait que 0,75 mm de paroi)
+    translate([0, bowl_y + pocket_r, floor_z - 30]) cylinder(d = 44, h = 40);      // ouverture sous le trou du seau (refaite après le manchon)
     translate([0, 0, -1]) cylinder(d = 58.6, h = 160);
     translate([-50, -130, 99.5]) cube([100, 120, 40]);                         // arasée sous le fond du seau
     translate([25.5, -90, 89.5]) cube([20, 40, 20]);                           // le patin s'arrête sous la planche
@@ -236,8 +280,13 @@ plat9_z = 109.5;                                  // dessous du plateau = haut d
 CH = [[0, -81, 96], [0, -48, 66], [0, -16, 48]];  // goulotte (10/12, coudes remontés) : sous le trou du seau (y = bowl_y + 72) -> entrée de la chambre
 // seau (le tien) : comme en v0.7, + chanfrein de 2 mm × 45° sur le bord du trou Ø44, côté dessus (fraise conique ou cutter) :
 // la balle soulevée par la paroi d'une alvéole remonte sans accrocher l'arête.
-module seau9() { difference() { seau(); translate([0, bowl_y + pocket_r, ch + top_t + riser + 1]) cylinder(d1 = 44, d2 = 48.02, h = 2.01, $fn = 64); } }
-module moteur_alim9() servo_treuil([0, bowl_y, ch + 7.5]);   // pattes (2,5 mm) contre le dessous de la planche
+// 11/12 : + cône de seau_ch_bas × 45° sous le trou Ø44 (Ø52 dessous, Ø46 au ras du dessus ; même fraise conique, par-dessous). Sans lui, la balle
+// qui quitte le trou pour la pente à 42° de la goulotte (coude haut à z 96, 4 mm sous le fond du seau) touche l'arête avant du dessous
+// du trou : passage libre maxi r 19,7 pour une balle de r 20,3 (contrôle « passage de balle » à vraies parois, ctrl_balle.py).
+seau_ch_bas = 4;
+module seau9() { difference() { seau(); translate([0, bowl_y + pocket_r, ch + top_t + riser + 1]) cylinder(d1 = 44, d2 = 48.02, h = 2.01, $fn = 64);
+    translate([0, bowl_y + pocket_r, ch + top_t + riser - 0.01]) cylinder(d1 = 44 + 2*seau_ch_bas + 0.02, d2 = 44, h = seau_ch_bas + 0.01, $fn = 64); } }
+module moteur_alim9() servo_treuil([0, bowl_y, ch + mes_treuil_pattes_haut]);   // pattes (2,5 mm) contre le dessous de la planche
 // planche du dessus : 264 × 380 ; trous : pied Ø62, goulotte, servo treuil 21 × 41, passe-fil Ø16 À DROITE (côté platine)
 pf9 = [45, 40];                                   // passe-fil du faisceau
 module dessus9() { translate([0,0,ch]) difference() {
@@ -311,13 +360,12 @@ module support9_esc() en_tete() difference() {
 }
 // vis et écrous du support (pièces factices pour le contrôle d'interférences) :
 // 2 × M3×12 dans les inserts de la plaque arrière (à travers patte + bride), 4 × M3×14 fraisées + écrous nylstop (Ø6,4 × 4) derrière l'ESC
-module vis9_esc() en_tete() {
-    for (s = [-1, 1]) translate([s*es_px, esc_yp - 9, es_pz]) rotate([90, 0, 0]) { translate([0, 0, 0]) cylinder(d = 5.5, h = 3, $fn = 20); }
-    for (s = [-1, 1]) translate([s*es_px, esc_yp - 9, es_pz]) rotate([-90, 0, 0]) cylinder(d = 3, h = 12, $fn = 16);
-    for (h = esc_holes) translate([h[0], esc_yp, h[1]]) rotate([90, 0, 0]) {
-        cylinder(d1 = 6, d2 = 3, h = 1.5, $fn = 24); cylinder(d = 3, h = esc_vis, $fn = 16);
-        translate([0, 0, esc_g + esc_t]) cylinder(d = 6.4, h = 4, $fn = 6); }
+module vis9_esc() {
+    for (sx = [-1, 1]) vis_m3("bride haute + support ESC", en_t([sx*es_px, esc_yp - 9, es_pz]), [0, 1, 0], 12, "cyl");
+    for (h = esc_holes) vis_m3("ESC fraisee", en_t([h[0], esc_yp, h[1]]), [0, -1, 0], esc_vis, "fraisee");
 }
+module ecrous9_esc() en_tete() for (h = esc_holes) translate([h[0], esc_yp - esc_g - esc_t, h[1]]) rotate([90, 0, 0]) difference() {
+    cylinder(d = 6.4, h = 4, $fn = 6); translate([0, 0, -1]) cylinder(d = 3, h = 6, $fn = 16); }   // nylstop (filet : trou Ø3)
 // ex-capot du servo d'orientation (9/12) : ses côtés et son arrière sont des parois du coude, qui montent de la plaque ;
 // dessus ouvert : le servo se glisse par le haut (pattes sur les piliers), la traverse de l'étrier le couvre.
 // Coins arrière ouverts (la tête y passe : orientation ±20°, inclinaison -15°). Le clip fixe du faisceau (A9) reste derrière la paroi droite.
@@ -413,13 +461,12 @@ tir_r = 25; tir_y0 = 27.1; tir_a = -60;
 tir_pin = [5, tir_r + 11];                     // pion anti-rotation (x, z) dans le repère local, face contre la plaque
 module tcrt_tir_local() {
     translate([-5.1, tir_y0, tir_r]) cube([10.2, 5.8, 7]);                    // TCRT5000 (10,2 x 5,8 x 7)
-    translate([-7, 2.5, tir_r + 7]) cube([14, 32, 1.6]);                       // carte
+    difference() { translate([-7, 2.5, tir_r + 7]) cube([14, 32, 1.6]); translate([0, 18, tir_r + 6]) cylinder(d = 3.2, h = 4, $fn = 16); }   // carte (trou Ø3,2)
     translate([-4, 2.5, tir_r + 8.6]) cube([8, 6, 9]);                         // connecteur 3 broches (vers l'extérieur)
-    translate([0, 18, tir_r + 7]) cylinder(d = 2.5, h = 8, $fn = 16);         // vis M3 x 8 de la carte (factice)
-    translate([0, 28, tir_r + 13]) rotate([-90, 0, 0]) cylinder(d = 2.5, h = 12, $fn = 16);   // vis M3 x 12 fraisée à travers la plaque avant (factice)
+    // ses 2 vis (M3×8 de la carte, M3×12 fraisée à travers la plaque avant) : vis_m3, dans vis9_tete (11/12)
 }
 module support_tir_local() difference() {
-    union() { translate([-7, 12, tir_r + 8.6]) cube([14, 24, 7.4]);            // semelle posée sur la carte, jusqu'à la plaque avant
+    union() { translate([-7, 12, tir_r + 8.6]) cube([14, 24, 7.9]);            // semelle posée sur la carte, jusqu'à la plaque avant (11/12 : 7,9 au lieu de 7,4 : 2,2 mm de matière au-dessus du trou Ø2,6 de la vis de la plaque avant)
               translate([-7, 34.6, tir_r + 0.5]) cube([14, 1.4, 8.2]);         // visière devant le TCRT (côté sortie)
               translate([tir_pin[0], 35.9, tir_pin[1]]) rotate([-90, 0, 0]) cylinder(d = 3, h = 1.6, $fn = 20); }   // pion anti-rotation
     translate([0, 18, tir_r + 1]) cylinder(d = 2.6, h = 20, $fn = 16);          // vis de la carte (M3 autotaraudeuse)
@@ -427,6 +474,19 @@ module support_tir_local() difference() {
 }
 module tcrt_tir() rotate([0, tir_a, 0]) tcrt_tir_local();
 module support_tir() rotate([0, tir_a, 0]) support_tir_local();
-module support_tir_imp() translate([0, 0, tir_r + 16]) rotate([180, 0, 0]) support_tir_local();   // à plat sur le dos de la semelle, visière vers le haut, sans supports
+module support_tir_imp() translate([0, 0, tir_r + 16.5]) rotate([180, 0, 0]) support_tir_local();   // à plat sur le dos de la semelle, visière vers le haut, sans supports
 // pivot gauche (10/12) : retenu par 1 vis sans tête M3×5 (bout plat) radiale, par le dessus du palier de l'étrier (trou Ø2,5 taraudé M3)
-module vis9_pivot() translate([-43, out_y, out_z + 4.1]) cylinder(d = 2.4, h = 4.9, $fn = 16);
+module vis9_pivot() vis_m3("pivot sans tete", [-43, out_y, out_z + 9], [0, 0, -1], 4.9, "aucune", 2.4);
+// 11/12 : vis de la tête (plaque avant D, bride basse E, clips NFC, capteur de tir) et du socle (servo d'orientation, coude)
+module vis9_tete() {
+    for (q = front_pts()) vis_m3("plaque avant D", en_t([q[0], inner_y + front_t, q[1]]), [0, -1, 0], 8, "fraisee");
+    for (sx = [-1, 1]) vis_m3("bride basse E", en_t([sx*34, -inner_y - plate_t - 5, -20]), [0, 1, 0], 10, "cyl");
+    for (q = nfc_vis) vis_m3("clip NFC", en_t([q[0], inner_y + front_t, q[1]]), [0, -1, 0], 8, "fraisee", 2.4);   // autotaraudeuse dans le clip
+    vis_m3("capteur de tir", en_t(rot_y([0, inner_y + front_t, tir_r + 13], tir_a)), [0, -1, 0], 12, "fraisee", 2.5);
+    vis_m3("carte capteur de tir", en_t(rot_y([0, 18, tir_r + 7], tir_a)), rot_y([0, 0, 1], tir_a), 8, "cyl", 2.4);   // autotaraudeuse
+}
+vis_pan_L = 10;                 // vis des pattes du servo d'orientation (autotaraudeuses, comme celles du servo d'inclinaison)
+module vis9_socle() {
+    for (x = [-14.75, 34.75], y = [pan_y - 5, pan_y + 5]) vis_m3("pattes servo orientation", [x, y, pan_pattes_z + srv_pt], [0, 0, -1], vis_pan_L, "cyl", 2.5);
+    for (y = [-8, 8]) vis_m3("coude sur colonne", [-sqrt(30*30 - pow(abs(y) - 2.75, 2)), y, skirt_z + 12], [1, 0, 0], 8, "cyl", 2.5);   // la tête (Ø5,5) appuie sur la jupe courbe
+}
