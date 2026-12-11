@@ -18,7 +18,7 @@ PARTS = [
     ('clamp_0', {'which': 'clamp', 'ai': 0}), ('clamp_1', {'which': 'clamp', 'ai': 1}), ('clamp_2', {'which': 'clamp', 'ai': 2}),
     ('mplate_0', {'which': 'mplate', 'ai': 0}), ('mplate_1', {'which': 'mplate', 'ai': 1}), ('mplate_2', {'which': 'mplate', 'ai': 2}),
     ('motor_0', {'which': 'motor', 'ai': 0}), ('motor_1', {'which': 'motor', 'ai': 1}), ('motor_2', {'which': 'motor', 'ai': 2}),
-    ('fork', {}), ('servo', {}), ('horn', {}), ('axle', {}),
+    ('fork', {}), ('servo', {}), ('horn', {}), ('link', {}), ('axle', {}),
     ('elbow', {}), ('panmotor', {}), ('ptfe', {}),
     ('foot', {}), ('crank', {}), ('liftmotor', {}), ('chute', {}),
     ('junction', {}), ('star', {}), ('feedmotor', {}),

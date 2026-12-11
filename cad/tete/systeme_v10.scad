@@ -45,11 +45,12 @@ module en_tete10()
 ELB10 = [for (i = [0:12]) let(a = i * 90 / 12) [32 * (1 - cos(a)), 180 + 32 * sin(a)]];
 
 // ---------- Coude + logement STS3215 Pan + piste annulaire PTFE ----------
-pan_z0 = 128.0;                  // bas du corps STS3215 Pan (haut à 128 + 35 = 163)
-pan_z1 = pan_z0 + sts_H;         // 163,0 mm
-yb10   = pan_z1 + 4.0;           // 167,0 mm (dessous de la traverse de l'étrier ; palonnier 163..167)
-trav_h10 = 9.0;                  // hauteur traverse étrier (dessus zt10 = 176)
-zt10   = yb10 + trav_h10;        // 176,0 mm
+// Descendu de 40 mm pour loger le servo Tilt AU CENTRE (X = 0) sous le manchon -> ZÉRO bosse latérale !
+pan_z0 = 88.0;                   // bas du corps STS3215 Pan (haut à 88 + 35 = 123)
+pan_z1 = pan_z0 + sts_H;         // 123,0 mm
+yb10   = pan_z1 + 4.0;           // 127,0 mm (dessous de la traverse de l'étrier ; palonnier 123..127)
+trav_h10 = 8.0;                  // hauteur traverse étrier (dessus zt10 = 135)
+zt10   = yb10 + trav_h10;        // 135,0 mm
 
 module servo_pan10() {
     translate([-sts_ax, pan_y10 - sts_W/2, pan_z0]) cube([sts_L, sts_W, sts_H]);
@@ -78,8 +79,8 @@ module coude10() {
             }
             // bec évasé en sortie
             translate([0, 24, out_z10]) rotate([-90, 0, 0]) cylinder(d = 54, h = 9.5, $fn = 48);
-            // jupe sur colonne
-            translate([0, 0, skirt_z10]) cylinder(d = 60, h = colp_top10 - skirt_z10 + 10, $fn = 48);
+            // jupe longue sur colonne (descend jusqu'au pont pan_z0 - 3)
+            translate([0, 0, pan_z0 - 3]) cylinder(d = 60, h = colp_top10 - (pan_z0 - 3) + 10, $fn = 48);
             // pont entre jupe et cage du STS3215 Pan
             hull() {
                 translate([0, 0, pan_z0 - 3]) cylinder(d = 58, h = 36, $fn = 48);
@@ -89,7 +90,7 @@ module coude10() {
             // plateau supérieur supportant la piste annulaire PTFE
             translate([0, pan_y10, yb10 - 6.4]) cylinder(d = 48, h = 4.0, $fn = 64);
         }
-        // emboîtement colonne Ø52,4 sur toute la hauteur du pont + rainure de languette
+        // emboîtement colonne Ø52,4 sur toute la hauteur de la jupe + rainure de languette
         translate([0, 0, pan_z0 - 5]) cylinder(d = col_od10 + 0.4, h = colp_top10 - (pan_z0 - 5), $fn = 48);
         translate([24.5, -3.4, skirt_z10 - 1]) cube([4, 6.8, colp_top10 - skirt_z10 + 1]);
         // passage des 2 vis M3 de blocage coude/colonne
@@ -102,77 +103,96 @@ module coude10() {
         }
         translate([0, 23, out_z10]) rotate([-90, 0, 0]) cylinder(d1 = coude_id10, d2 = 50, h = 11.5, $fn = 48);
         translate([-60, 33.5, out_z10 - 30]) cube([120, 60, 60]);   // coupe nette de la sortie à y = 33,5
-        // logement du STS3215 Pan (glissé par le bas ou l'arrière) + dégagement palonnier
+        // logement du STS3215 Pan + dégagement palonnier
         translate([-sts_ax - 0.4, pan_y10 - sts_W/2 - 0.4, pan_z0 - 0.5])
             cube([sts_L + 0.8, sts_W + 0.8, sts_H + 1.0]);
         translate([0, pan_y10, pan_z1 - 1]) cylinder(d = 28, h = 8, $fn = 48);
-        // 4 vis M3 latérales de maintien du STS3215 dans sa cage
         for (dx = [6, sts_L - 6], dz = [8, 27])
             translate([-sts_ax + dx, pan_y10 - sts_W/2 - 6, pan_z0 + dz])
                 rotate([-90, 0, 0]) cylinder(d = 3.2, h = sts_W + 12, $fn = 16);
-        // passage câble 3 fils sous le servo Pan (vers la colonne / coffret)
         translate([sts_L - sts_ax - 12, pan_y10 - 6, pan_z0 - 5]) cube([14, 12, 8]);
     }
 }
 
-// ---------- Étrier monobloc v0.10 + STS3215 Tilt FIXE horizontal ----------
-// Bras gauche : palier Ø8,3 mm en x = -42..-35 (pivot court Ø8×16)
-// Bras droit  : berceau fixe pour le 2e STS3215 (x = 37,5..72,5, y = 24,9..70,1, z = 199,65..224,35)
-//               Axe de sortie à (37,5, 60, 212) -> palonnier alu Ø20 vissé au flasque droit du manchon (x = 32..37,5).
-tilt_x0 = ear10_x + 10.0;         // 39,0 mm (face sortie du STS3215 Tilt : >= 1,8 mm de jeu partout)
-tilt_x1 = tilt_x0 + sts_H;        // 74,0 mm
-tilt_y0 = out_y10 + sts_ax - sts_L; // 24,9 mm (arrière du boîtier)
-tilt_y1 = out_y10 + sts_ax;       // 70,1 mm (avant du boîtier)
-tilt_z0 = out_z10 - sts_W/2;      // 199,65 mm
-tilt_z1 = out_z10 + sts_W/2;      // 224,35 mm
+// ---------- Étrier SYMÉTRIQUE ultra-fin + STS3215 Tilt CACHÉ AU CENTRE (X = 0) + parallélogramme 1:1 ----------
+// Largeur totale de l'étrier : x = -38..+38 (76 mm seulement, PLUS ÉTROIT que la tête 124 mm !)
+// STS3215 Tilt caché verticalement au centre sur la traverse :
+//   x = -17,5..+17,5 (axe de sortie en +X), y = 34,0..58,7 (dégage colonne et tête), z = 136,0..181,2
+//   Axe de sortie en (x = 17,5, y = 46,35, z = 171,1) -> palonnier r = 18 mm + biellette 1:1 vers guignol manchon !
+tilt_yc = 46.35;                   // centre Y du STS3215 Tilt (y = 34,0..58,7 -> +8 mm devant colonne, +5 mm derrière tête)
+tilt_z0 = zt10 + 1.0;              // 136,0 mm (posé sur la traverse de l'étrier)
+tilt_z1 = tilt_z0 + sts_L;         // 181,2 mm (+7,6 mm sous le manchon Ø46,4 !)
+tilt_sz = tilt_z1 - sts_ax;        // 171,1 mm (axe Z de sortie du servo Tilt)
+link_r  = 18.0;                    // rayon du parallélogramme 1:1 (palonnier servo = guignol manchon)
+link_x  = 21.5;                    // plan X de la biellette (entre le servo x=17,5 et le guignol x=24..28)
 
 module servo_tilt10() en_pan10() {
-    translate([tilt_x0, tilt_y0, tilt_z0]) cube([sts_H, sts_L, sts_W]);
+    translate([-sts_H/2, tilt_yc - sts_W/2, tilt_z0]) cube([sts_H, sts_W, sts_L]);
+    translate([sts_H/2, tilt_yc, tilt_sz]) rotate([0, 90, 0]) cylinder(d = 6.0, h = 3.0, $fn = 24);
 }
-module palonnier_tilt10() en_pan10() {
-    // palonnier alu Ø20 (fourni avec STS3215) + entretoise 1,5 mm sur le flasque droit du manchon
-    translate([ear10_x + 3.0, out_y10, out_z10]) rotate([0, 90, 0]) cylinder(d = 20, h = 3.5, $fn = 48);
-    translate([ear10_x + 6.5, out_y10, out_z10]) rotate([0, 90, 0]) cylinder(d = 6.0, h = 3.5, $fn = 24);
+
+module palonnier_servo10() en_pan10() {
+    // Palonnier servo (r = 18 mm vers -Y, tourne de tilt_deg autour de l'axe servo (tilt_yc, tilt_sz))
+    translate([sts_H/2 + 1.5, tilt_yc, tilt_sz]) rotate([tilt_deg, 0, 0]) difference() {
+        hull() {
+            rotate([0, 90, 0]) cylinder(d = 12, h = 3.0, $fn = 24);
+            translate([0, -link_r, 0]) rotate([0, 90, 0]) cylinder(d = 9, h = 3.0, $fn = 24);
+        }
+        translate([-1, 0, 0]) rotate([0, 90, 0]) cylinder(d = 3.2, h = 5, $fn = 16);
+        translate([-1, -link_r, 0]) rotate([0, 90, 0]) cylinder(d = 3.2, h = 5, $fn = 16);
+    }
 }
+module biellette_tilt10() en_pan10() {
+    // Biellette rigide parallélogramme 1:1 (se translate en cercle avec le palonnier et le guignol !)
+    p_srv  = [link_x, tilt_yc - link_r * cos(tilt_deg), tilt_sz - link_r * sin(tilt_deg)];
+    p_head = [link_x, out_y10 - link_r * cos(tilt_deg), out_z10 - link_r * sin(tilt_deg)];
+    hull() {
+        translate([link_x + 0.5, p_srv[1], p_srv[2]]) rotate([0, 90, 0]) cylinder(d = 7.5, h = 3.2, $fn = 20);
+        translate([link_x + 0.5, p_head[1], p_head[2]]) rotate([0, 90, 0]) cylinder(d = 7.5, h = 3.2, $fn = 20);
+    }
+}
+module palonnier_tilt10() { palonnier_servo10(); biellette_tilt10(); }
+
 module axe_gauche10() en_pan10() {
-    translate([-ear10_x - 5.5, out_y10, out_z10]) rotate([0, 90, 0]) cylinder(d = 8.0, h = 16.0, center = true, $fn = 32);
+    // 2 pivots courts symétriques Ø8×16 (gauche & droite)
+    for (sx = [-1, 1])
+        translate([sx * (ear10_x + 3.5), out_y10, out_z10]) rotate([0, 90, 0]) cylinder(d = 8.0, h = 15.0, center = true, $fn = 32);
 }
 
 module etrier10() en_pan10() {
     difference() {
         union() {
-            // traverse + disque d'appui sur la piste PTFE Ø46
-            translate([-ear10_x - 12, pan_y10 - 11, yb10]) cube([ear10_x + 12 + tilt_x0 + 16, 22, trav_h10]);
+            // Traverse + disque d'appui sur piste PTFE Ø46
+            translate([-ear10_x - 10, pan_y10 - 11, yb10]) cube([2 * (ear10_x + 10), 22, trav_h10]);
             translate([0, pan_y10, yb10]) cylinder(d = 46, h = trav_h10, $fn = 64);
-            // bras gauche vers palier pivot Ø8
-            hull() {
-                translate([-ear10_x - 12, pan_y10 - 11, yb10]) cube([7, 22, trav_h10]);
-                translate([-ear10_x - 12, out_y10 - 6, out_z10 - 10]) cube([7, 12, 8]);
+            // 2 bras latéraux SYMÉTRIQUES ultra-fins (x = ±31..±38 : ZÉRO bosse sur le côté !)
+            for (sx = [-1, 1]) mirror([sx < 0 ? 1 : 0, 0, 0]) {
+                hull() {
+                    translate([ear10_x + 3, pan_y10 - 11, yb10]) cube([7, 22, trav_h10]);
+                    translate([ear10_x + 3, out_y10 - 7, out_z10 - 10]) cube([7, 14, 8]);
+                }
+                translate([ear10_x + 6.5, out_y10, out_z10]) rotate([0, 90, 0]) cylinder(d = 17, h = 7, center = true, $fn = 40);
             }
-            translate([-ear10_x - 8.5, out_y10, out_z10]) rotate([0, 90, 0]) cylinder(d = 18, h = 7, center = true, $fn = 40);
-            // bras droit : montant vertical + berceau rigide du STS3215 Tilt (parois dessous, arrière, dessus)
-            hull() {
-                translate([tilt_x0 + 2, pan_y10 - 11, yb10]) cube([14, 22, trav_h10]);
-                translate([tilt_x0 + 2, tilt_y0 - 4, tilt_z0 - 5]) cube([sts_H - 2, sts_L + 4, 5]);
-            }
-            // flanc arrière et chapeau supérieur du berceau Tilt (entoure le STS3215 sans dépasser devant y = 70,1)
-            translate([tilt_x0 + 2, tilt_y0 - 4, tilt_z0 - 5]) cube([sts_H - 2, 4, sts_W + 9]);
-            translate([tilt_x0 + 2, tilt_y0 - 4, tilt_z1 + 0.3]) cube([sts_H - 2, sts_L + 2, 3.7]);
-            // paroi extérieure +X du berceau (reprend l'axe fou arrière du STS3215 !)
-            translate([tilt_x1 + 0.4, tilt_y0 - 4, tilt_z0 - 5]) cube([4, sts_L + 4, sts_W + 9]);
+            // Berceau central ouvert pour le STS3215 Tilt caché (semelle + flanc gauche -X + 2 pattes Y)
+            translate([-sts_H/2 - 3.5, tilt_yc - sts_W/2 - 3, zt10 - 1])
+                cube([sts_H + 3.5, sts_W + 6, 4.5]);
+            translate([-sts_H/2 - 3.5, tilt_yc - sts_W/2 - 3, zt10 - 1])
+                cube([3.5, sts_W + 6, sts_L - 6]);
         }
-        // trous de montage sur palonnier alu Ø24 du servo Pan
+        // Trous de montage sur palonnier alu Ø24 du servo Pan
         translate([0, pan_y10, yb10 - 1]) cylinder(d = 7, h = trav_h10 + 2, $fn = 24);
         for (a = [0:90:270]) translate([0, pan_y10, yb10 - 1]) rotate(a)
             translate([8, 0, 0]) cylinder(d = 3.2, h = trav_h10 + 2, $fn = 16);
-        // palier gauche Ø8,3 + vis sans tête M3×5 par le dessus
-        translate([-ear10_x - 8.5, out_y10, out_z10]) rotate([0, 90, 0]) cylinder(d = 8.3, h = 14, center = true, $fn = 36);
-        translate([-ear10_x - 8.5, out_y10, out_z10 + 2]) cylinder(d = 2.5, h = 10, $fn = 16);
-        // logement du STS3215 Tilt (jeu 0,3 mm)
-        translate([tilt_x0 - 0.5, tilt_y0 - 0.3, tilt_z0 - 0.3]) cube([sts_H + 0.9, sts_L + 1.0, sts_W + 0.6]);
-        // 4 vis M3 de fixation du STS3215 Tilt (dessus/dessous) + trou d'axe fou arrière Ø6
-        for (dx = [10, 28], dy = [6, sts_L - 6])
-            translate([tilt_x0 + dx, tilt_y0 + dy, tilt_z0 - 6]) cylinder(d = 3.2, h = sts_W + 12, $fn = 16);
-        translate([tilt_x1 - 1, out_y10, out_z10]) rotate([0, 90, 0]) cylinder(d = 6.2, h = 8, $fn = 24);
+        // 2 paliers symétriques Ø8,3 + vis sans tête M3×5 par le dessus
+        for (sx = [-1, 1]) {
+            translate([sx * (ear10_x + 6.5), out_y10, out_z10]) rotate([0, 90, 0]) cylinder(d = 8.3, h = 14, center = true, $fn = 36);
+            translate([sx * (ear10_x + 6.5), out_y10, out_z10 + 2]) cylinder(d = 2.5, h = 10, $fn = 16);
+        }
+        // Dégagement net du STS3215 Tilt au centre
+        translate([-sts_H/2 - 0.3, tilt_yc - sts_W/2 - 0.3, tilt_z0 - 0.3])
+            cube([sts_H + 0.6, sts_W + 0.6, sts_L + 0.6]);
+        // 2 vis M3 de blocage du STS3215 par le flanc gauche -X
+        for (dz = [10, 32])
+            translate([-sts_H/2 - 5, tilt_yc, tilt_z0 + dz]) rotate([0, 90, 0]) cylinder(d = 3.2, h = 8, $fn = 16);
     }
 }

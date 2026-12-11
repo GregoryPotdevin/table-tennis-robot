@@ -1,9 +1,10 @@
 // =====================================================================
-//  Tête de lancement v0.10 « Micro-3R » – 3 roues Ø38 mm + 3× RS2205 2300 KV (12 V)
-//  - Moteurs : RS2205 2300 KV (CW, pas à droite M5 intégré, Ø27.9 × 18.5 mm corps, 30 g, entraxe 16×19 M3)
+//  Tête de lancement v0.10 « Micro-3R » – 3 roues Ø38 mm + 3× 2207 1500 KV (12 V)
+//  - Moteurs : 2207 1500 KV (CW, arbre M5 intégré, Ø27,5 × 19,5 mm, ~33 g, entraxe 16×16 M3)
+//  - Mini ESC 4-en-1 20×20 mm (HAKRC 15A/25A BLHeli_S, 31 × 30 × 5 mm) intégré dans le contour haut
 //  - Plus d'adaptateur à pince : moyeu serré directement sur l'arbre M5 intégré (zéro balourd)
-//  - Roues : Ø38 mm (jante Ø32, bande TPU 85A/95A 3 mm ou chambre à air), écrasement 1,5 mm
-//  - Encombrement : ~130 × 126 × 56 mm (contre 188 × 175 × 81 mm sur v0.9 → volume ÷ 2,7)
+//  - Roues : Ø38 mm (jante Ø32, bande TPU 85A/95A 3 mm), écrasement 1,5 mm
+//  - Encombrement : ~124 × 130 × 56 mm (contre 188 × 175 × 81 mm sur v0.9 → volume ÷ 2,7)
 //  - NFC déplacé sur le socle : zéro fil NFC près des roues, zéro métal moteur derrière l'antenne
 //  Convention : la balle sort vers +Y. Les 3 roues sont à 120° autour de Y.
 // =====================================================================
@@ -27,12 +28,12 @@ web_front  = 1.5;      // face avant du voile (côté écrou M5 ; laisse le flas
 bore_d     = 5.2;      // arbre M5 intégré du RS2205
 adapter_h  = 1.0;      // dégagement entre le dos de la jante (z = 8,0) et le dessus de la cloche
 
-// ---------- Moteur RS2205 2300 KV (CW) ----------
-motor_d    = 28.0;     // Ø27,9 mm nominal
-motor_len  = 18.5;     // base -> dessus de la cloche (siège d'hélice/moyeu)
+// ---------- Moteur 2207 1500 KV (6S, arbre M5 CW intégré, ~33 g) ----------
+motor_d    = 27.5;     // Ø27,5 mm nominal (EMAX ECO II 2207 / 2306)
+motor_len  = 19.5;     // base -> dessus de la cloche (siège d'hélice/moyeu)
 shaft_len  = 13.0;     // filetage M5 au-dessus de la cloche
-mount_a    = 16;       // entraxe trous M3 standard 16 × 19 mm
-mount_b    = 19;
+mount_a    = 16;       // entraxe trous M3 standard 16 × 16 mm (2207 / 2306)
+mount_b    = 16;
 
 // ---------- Structure compacte ----------
 wall       = 2.2;
@@ -231,22 +232,22 @@ y_man10   = -inner_y - plate_t;        // -28,5 (contact plaque arrière)
 yf_man10  = y_man10 - 5.0;             // -33,5 (face arrière de la bride)
 man10_end = -57.0;                     // bout arrière du manchon
 piv10_y   = -48.0;                     // axe d'inclinaison dans le repère tête (+3 mm de jeu frame/coude)
-ear10_x   = 29.0;                      // demi-largeur extérieure des flasques
+ear10_x   = 28.0;                      // demi-largeur des 2 oreilles symétriques (fourche ultra-fine sans bosse !)
 
 module manchon_v10() {
     difference() {
         union() {
-            slab10(yf_man10, y_man10) offset(r = 5) square([74 - 10, 48 - 10], center = true);
+            slab10(yf_man10, y_man10) offset(r = 5) square([68 - 10, 48 - 10], center = true);
             slab10(man10_end, yf_man10) circle(d = tube_od);
-            // oreille gauche (pivot Ø8) : x = -34..-26
-            hull() {
-                translate([-ear10_x - 5, yf_man10, -14]) cube([8, 4, 28]);
-                translate([-ear10_x - 5, piv10_y, 0]) rotate([0, 90, 0]) cylinder(d = 18, h = 8, $fn = 40);
+            // 2 oreilles symétriques (pivots Ø8 gauche & droite : x = ±24..±31)
+            for (sx = [-1, 1]) mirror([sx < 0 ? 1 : 0, 0, 0]) hull() {
+                translate([ear10_x - 4, yf_man10, -13]) cube([7, 4, 26]);
+                translate([ear10_x - 4, piv10_y, 0]) rotate([0, 90, 0]) cylinder(d = 17, h = 7, $fn = 40);
             }
-            // flasque droit (interface palonnier alu Ø20 du STS3215) : x = +26..+32
+            // Guignol d'inclinaison (r = 18 mm vers -Y sur la face interne de l'oreille droite, x = +24..+28)
             hull() {
-                translate([ear10_x - 3, yf_man10, -14]) cube([6, 4, 28]);
-                translate([ear10_x - 3, piv10_y, 0]) rotate([0, 90, 0]) cylinder(d = 21, h = 6, $fn = 48);
+                translate([ear10_x - 4, piv10_y, 0]) rotate([0, 90, 0]) cylinder(d = 12, h = 4, $fn = 24);
+                translate([ear10_x - 4, piv10_y - 18, 0]) rotate([0, 90, 0]) cylinder(d = 10, h = 4, $fn = 24);
             }
             // patin TCRT5000 « balle prête » sur le dessus du tube (x = -14..+9, z = 19..28, y = -56..-43)
             translate([-14, man10_end + 1.0, 19]) cube([23, 13, 9]);
@@ -258,10 +259,11 @@ module manchon_v10() {
             cylinder(d = m3, h = 8, $fn = 20);
             translate([0, 0, 5.5]) cylinder(d = 6.4, h = 8, $fn = 20);
         }
-        translate([-ear10_x - 7, piv10_y, 0]) rotate([0, 90, 0]) cylinder(d = 8.3, h = 14, $fn = 36);
-        translate([ear10_x - 4, piv10_y, 0]) rotate([0, 90, 0]) cylinder(d = 6.2, h = 8, $fn = 24);
-        for (a = [45:90:315]) translate([ear10_x - 4, piv10_y + 7*cos(a), 7*sin(a)])
-            rotate([0, 90, 0]) cylinder(d = 2.6, h = 8, $fn = 16);
+        // Alésages Ø8,3 des 2 pivots symétriques
+        for (sx = [-1, 1])
+            translate([sx * (ear10_x - 0.5), piv10_y, 0]) rotate([0, 90, 0]) cylinder(d = 8.3, h = 14, center = true, $fn = 36);
+        // Alésage Ø3,2 de l'axe de biellette (guignol à r = 18 mm)
+        translate([ear10_x - 5, piv10_y - 18, 0]) rotate([0, 90, 0]) cylinder(d = 3.2, h = 8, $fn = 20);
         // fenêtre TCRT5000 centrée sur x = 0 + trou vis M3 à x = -10,5 (dans la matière du patin 23 mm)
         translate([-5.5, man10_end + 2.5, 18]) cube([11, 10, 11]);
         translate([-10.5, man10_end + 7.5, 19]) cylinder(d = 2.6, h = 10, $fn = 16);
@@ -274,27 +276,39 @@ module capteur_manchon10() {
     translate([-4.5, man10_end + 3.5, 21.2]) cube([9, 8, 7.0]);
 }
 
-// ---------- ESC 4-en-1 compact 20×20 mm (AM32 35-45A, 31 × 31 mm, 6 g) ----------
-// Centré dans le lobe supérieur (z = 32..63), 3 mm derrière la plaque arrière, sans chevauchement avec le manchon.
-esc10_z0 = 32.0; esc10_s = 31.0; esc10_y0 = y_man10 - 3.0; esc10_t = 5.0;
+// ---------- Mini ESC 4-en-1 20×20 mm (HAKRC 15A/25A BLHeli_S · 31 × 30 × 5 mm) INTÉGRÉ DANS LA TÊTE ----------
+// 100 % dans le contour du lobe haut (z = 25,5..55,5 < sommet tête 65,5 mm) : RIEN ne dépasse !
+// 4 colonnettes M3 (entraxe 20×20) + capot ventilé affleurant (y = -39..-28,5 : +4 mm devant le TCRT5000).
+esc10_z0 = 25.5; esc10_w = 31.0; esc10_h = 30.0; esc10_t = 5.0;
+esc10_zc = esc10_z0 + esc10_h / 2;   // 40,5 mm
 module support_esc10() difference() {
     union() {
-        for (sx = [-1, 1]) {
-            translate([sx*10 - 3, esc10_y0, esc10_z0 + 3]) cube([6, 3.0, 25]);
-            // pattes serrées derrière les 2 vis hautes de la bride (strictement derrière yf_man10 = -33,5)
-            hull() {
-                translate([sx*10 - 3, yf_man10 - 2.6, esc10_z0 + 3]) cube([6, 2.4, 5]);
-                translate([sx*28 - 4.5, yf_man10 - 2.6, 13.0]) cube([9, 2.4, 8.5]);
-            }
+        // Capot périmétrique ventilé + 4 colonnettes 3 mm directement contre la plaque arrière (y_man10 = -28,5)
+        translate([-esc10_w/2 - 2.2, y_man10 - 10.2, esc10_z0 - 1.0])
+            cube([esc10_w + 4.4, 10.2, esc10_h + 2.5]);
+        // 2 pattes basses reprises sous les vis hautes du manchon (z = 17, x = ±28) -> aucun perçage supplémentaire !
+        for (sx = [-1, 1]) hull() {
+            translate([sx * (esc10_w/2) - 2.5, yf_man10 - 2.2, esc10_z0]) cube([5, 2.2, 5]);
+            translate([sx * 28 - 4.0, yf_man10 - 2.2, 14.5]) cube([8, 2.2, 6.5]);
         }
-        translate([-13, esc10_y0, esc10_z0 + 3]) cube([26, 3.0, 4]);
     }
-    for (sx = [-1, 1], sz = [0, 20])
-        translate([sx*10, esc10_y0 - 1, esc10_z0 + 5.5 + sz]) rotate([-90, 0, 0]) cylinder(d = 2.6, h = 6, $fn = 16);
+    // Cavité interne pour le mini ESC 31 × 30 + dégagement air 3 mm devant et 2 mm derrière
+    translate([-esc10_w/2 - 0.5, y_man10 - 8.5, esc10_z0 - 0.4])
+        cube([esc10_w + 1.0, 9.0, esc10_h + 0.8]);
+    // Grandes ouïes de ventilation arrière (convection libre sur les MOSFETs)
+    for (dz = [-8, 0, 8])
+        translate([-11, y_man10 - 11.5, esc10_zc + dz - 2.2]) cube([22, 4, 4.4]);
+    // Ouvertures haut/bas de convection + passage fils moteurs côté gauche
+    translate([-10, y_man10 - 8.5, esc10_z0 - 2.0]) cube([20, 6.5, 4.0]);
+    translate([-10, y_man10 - 8.5, esc10_z0 + esc10_h - 0.5]) cube([20, 6.5, 4.0]);
+    translate([-esc10_w/2 - 3.5, y_man10 - 8.0, esc10_zc - 7]) cube([4, 6.5, 14]);
+    // 4 trous M3 entraxe 20 × 20 mm + 2 trous de reprise sur vis bride manchon
+    for (sx = [-10, 10], sz = [-10, 10])
+        translate([sx, y_man10 - 11.5, esc10_zc + sz]) rotate([-90, 0, 0]) cylinder(d = 3.2, h = 13, $fn = 16);
     for (sx = [-1, 1])
-        translate([sx*28, yf_man10 - 3.6, 17]) rotate([-90, 0, 0]) cylinder(d = 3.4, h = 6, $fn = 16);
+        translate([sx * 28, yf_man10 - 3.2, 17]) rotate([-90, 0, 0]) cylinder(d = 3.4, h = 6, $fn = 16);
 }
-module esc10() translate([-esc10_s/2, yf_man10 - 2.8 - esc10_t, esc10_z0]) cube([esc10_s, esc10_t, esc10_s]);
+module esc10() translate([-esc10_w/2, y_man10 - 3.0 - esc10_t, esc10_z0]) cube([esc10_w, esc10_t, esc10_h]);
 
 // ---------- Aperçu autonome ----------
 if (part == "assembly") {
