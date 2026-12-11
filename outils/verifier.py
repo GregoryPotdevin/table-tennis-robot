@@ -106,7 +106,33 @@ if '--v10' in sys.argv:
              f"couple incl. {s10['couple_servo_total_Nm']} / {s10['servo_dispo_Nm']} N·m, P2S OK")
     except Exception as e: note('Simulations mécaniques v0.10 (sim)', False, str(e)[:200])
 
-    md = ['## Vérification du modèle v0.10 (tête + cardan)', '', '| | Contrôle | Détail |', '|---|---|---|']
+    # Variantes mode filet v0.10g (Option A : gouttières pliables + filet) et v0.10b (Option B : filet commerce)
+    for tag, label in (('10g', 'v0.10g Option A (gouttières pliables + filet)'), ('10b', 'v0.10b Option B (filet du commerce)')):
+        d = 'parts' + tag
+        if '--sans-export' not in sys.argv:
+            shutil.rmtree(d, ignore_errors=True)
+            pe = run(f'python3 export.py {tag}')
+            errs = [l for l in pe.stdout.splitlines() if l.startswith('ERR')] + ([pe.stderr.strip()[-200:]] if pe.returncode else [])
+            if errs: note(f'Export {label}', False, '; '.join(errs[:3])); continue
+        pi = run(f'python3 interf9.py {d}')
+        li = [l for l in pi.stdout.splitlines() if l.strip()]
+        note(f'Interférences {label} (interf9)', pi.returncode == 0 and not li,
+             'aucune (100 % manifold)' if not li else f'{len(li)} : ' + ' ; '.join(li[:3]))
+        ps = run('python3 sweep9.py', env={'PARTS': d})
+        try:
+            sw = json.load(open(f'sweep{tag}.json'))['v' + tag]; jeu = min(t[2] for t in sw['tight'])
+            t0 = min(sw['tight'], key=lambda t: t[2])
+            note(f'Débattement {label} (sweep9)', ps.returncode == 0 and not sw['collisions'] and jeu >= JEU_MIN,
+                 f"{sw['poses']} poses, collisions : {len(sw['collisions'])}, jeu mini {jeu} mm ({t0[0]}/{t0[1]} à {t0[3]}°, {t0[4]}°)")
+        except Exception as e: note(f'Débattement {label} (sweep9)', False, str(e)[:200])
+        pb = run('python3 ballpath9.py', env={'PARTS': d})
+        jb = [(m[0], m[1], float(m[2]), m[3]) for m in re.findall(r"^(-?\d+) (-?\d+) jeu mini balle \(([-\d.]+), '(\w+)'\)", pb.stdout, re.M)]
+        if len(jb) == 9:
+            w = min(jb, key=lambda j: j[2])
+            note(f'Trajet de la balle {label} (ballpath9)', w[2] > 0, f'9 positions, jeu mini {w[2]} mm ({w[3]})')
+        else: note(f'Trajet de la balle {label} (ballpath9)', False, 'sortie illisible : ' + (pb.stderr or pb.stdout)[-200:])
+
+    md = ['## Vérification du modèle v0.10 (classique + Option A + Option B)', '', '| | Contrôle | Détail |', '|---|---|---|']
     md += [f"| {ICONE[ok]} | {n} | {d.replace('|', '/')} |" for n, ok, d in R]
     md += ['', f"**{sum(ok is True for _, ok, _ in R)}/{len(R)} contrôles réussis, {sum(ok == 'avert' for _, ok, _ in R)} à surveiller (⚠️), "
                f"{sum(ok is False for _, ok, _ in R)} en échec.** Durée : {time.time() - T0:.0f} s."]

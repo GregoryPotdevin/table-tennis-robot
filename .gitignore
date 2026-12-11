@@ -25,7 +25,11 @@ outils/sweep9g.json
 outils/ramp9g.json
 outils/parts10/
 outils/parts10_imp/
+outils/parts10g/
+outils/parts10b/
 outils/sweep10.json
+outils/sweep10g.json
+outils/sweep10b.json
 outils/verification_v10.md
 outils/sim_v10.json
 

@@ -1,7 +1,8 @@
 """Balayage fin orientation × inclinaison : collisions + jeu minimal entre groupes, v0.5 et v0.6."""
 import os, trimesh, numpy as np, glob, math, json, itertools, sys, multiprocessing as mp
 from trimesh.transformations import rotation_matrix as R
-V10 = os.path.basename(os.environ.get('PARTS', 'parts9')) == 'parts10'
+_PD = os.path.basename(os.environ.get('PARTS', 'parts9'))
+V10 = _PD in ('parts10', 'parts10g', 'parts10b')
 PAN={'fork','forkr','forkvis','axle','axlevis','horn','hornvis','clippan'} if not V10 else {'fork','forkvis','tiltclamp','axle','axlevis','servo'}
 HORN={'horn'} if V10 else set()
 LINK={'link','linkvis'} if V10 else set()
@@ -33,7 +34,7 @@ def _mats(pan, tilt, oz):
     P = R(math.radians(pan), [0, 0, 1], [0, 40, 0])
     T = P @ R(math.radians(tilt), [1, 0, 0], [0, 62, oz])
     return {'st': np.eye(4), 'pan': P, 'tilt': T}
-VER_SPEC = (('v10', 'parts10', 244.0),) if V10 else (('v9', 'parts9', 232),)
+VER_SPEC = ((_PD.replace('parts', 'v'), _PD, 244.0),) if V10 else (('v9', 'parts9', 232),)
 for ver,d,oz in VER_SPEC:
     M={f.split('/')[-1][:-4]:trimesh.load(f) for f in glob.glob(os.environ.get('PARTS',d)+'/*.stl') if (V10 or not f.endswith('link_0.stl'))}
     typ=lambda n:n.rsplit('_',1)[0]

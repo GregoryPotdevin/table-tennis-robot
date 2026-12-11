@@ -2,7 +2,7 @@ from oscad import OPENSCAD
 import subprocess, sys, re, os
 from concurrent.futures import ThreadPoolExecutor
 ver=sys.argv[1]; only=sys.argv[2:] 
-src={'5':'ex.scad','6':'ex6.scad','7':'ex7.scad','8':'ex8.scad','9':'ex9.scad','9d':'ex9d.scad','9e':'ex9e.scad','9g':'ex9g.scad','10':'ex10.scad'}[ver]; src='../cad/assemblage/'+src; out={'5':'parts','6':'parts6','7':'parts7','8':'parts8','9':'parts9','9d':'parts9d','9e':'parts9e','9g':'parts9g','10':'parts10'}[ver]
+src={'5':'ex.scad','6':'ex6.scad','7':'ex7.scad','8':'ex8.scad','9':'ex9.scad','9d':'ex9d.scad','9e':'ex9e.scad','9g':'ex9g.scad','10':'ex10.scad','10g':'ex10g.scad','10b':'ex10b.scad'}[ver]; src='../cad/assemblage/'+src; out={'5':'parts','6':'parts6','7':'parts7','8':'parts8','9':'parts9','9d':'parts9d','9e':'parts9e','9g':'parts9g','10':'parts10','10g':'parts10g','10b':'parts10b'}[ver]
 os.makedirs(out,exist_ok=True)
 names=re.findall(r'which=="(\w+)"',open(src).read())
 multi={'hub','tyre','clamp','mplate','motor'}
