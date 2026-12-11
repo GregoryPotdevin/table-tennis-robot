@@ -61,6 +61,8 @@ if os.environ.get('V10') == '1':
         os.path.join(RACINE, 'cad', 'tete', 'tete_v10.scad'),
         os.path.join(RACINE, 'cad', 'tete', 'systeme_v10.scad'),
         os.path.join(RACINE, 'cad', 'assemblage', 'ex10.scad'),
+        os.path.join(RACINE, 'cad', 'assemblage', 'ex10g.scad'),
+        os.path.join(RACINE, 'cad', 'assemblage', 'ex10b.scad'),
         os.path.join(RACINE, 'cad', 'assemblage', 'v10_impression.scad'),
     ]
     FORBIDDEN = [

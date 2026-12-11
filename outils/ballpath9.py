@@ -1,13 +1,15 @@
 import os,trimesh,numpy as np,math,glob
 from trimesh.transformations import rotation_matrix as R
-V10=os.path.basename(os.environ.get('PARTS','parts9'))=='parts10'
+_PD=os.path.basename(os.environ.get('PARTS','parts9'))
+V10=_PD in ('parts10','parts10g','parts10b')
 PAN={'fork','forkr','forkvis','axle','axlevis','horn','hornvis'} if not V10 else {'fork','forkvis','tiltclamp','axle','axlevis','servo','horn','link','linkvis'}
-SKIP={'tyre','hub','clamp','crank','plate','link','gate','clip'}
+SKIP={'tyre','hub','clamp','crank','plate','star','link','gate','clip'}
 M={f.split('/')[-1][:-4]:trimesh.load(f) for f in glob.glob(os.environ.get('PARTS','parts9')+'/*.stl')}
 typ=lambda n:n.rsplit('_',1)[0]
 TILT={'servo','srvvis','esc','escsup','escvis','escnut','headvis','frame','front','sleeve','ringn','prox','mplate','motor','nfc','nfcclip','proxtir','suptir'} if not V10 else {'esc','escsup','escvis','escnut','headvis','frame','front','sleeve','ringn','prox','mplate','motor','proxtir','suptir'}
 if V10:
-    fixed=[(0,0,z) for z in np.arange(45.5,202,4)]+[(0,42-42*math.cos(math.radians(a)),202+42*math.sin(math.radians(a))) for a in range(0,85,3)]
+    z0_col = -120.0 if _PD in ('parts10g','parts10b') else 45.5
+    fixed=[(0,0,z) for z in np.arange(z0_col,202,4)]+[(0,42-42*math.cos(math.radians(a)),202+42*math.sin(math.radians(a))) for a in range(0,85,3)]
 else:
     fixed=[(0,0,z) for z in np.arange(45.5,182,4)]+[(0,50-50*math.cos(math.radians(a)),182+50*math.sin(math.radians(a))) for a in range(0,77,3)]
 for pan in (-20,0,20):
