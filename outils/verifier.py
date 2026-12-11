@@ -38,6 +38,82 @@ def recolter(nom):
              ' | ' + ' ; '.join(x[1] for x in l if x[0] == 'OK')[:200])
     else: note(titre, True, ' ; '.join(x[1] for x in l)[:300])
 
+# Mode v0.10 (tête + cardan) : réutilise exactement la même chaîne de contrôles que v0.9
+if '--v10' in sys.argv:
+    import shutil
+    from concurrent.futures import ThreadPoolExecutor
+    from oscad import OPENSCAD
+    if '--sans-export' not in sys.argv:
+        shutil.rmtree('parts10', ignore_errors=True)
+        p = run('python3 export.py 10')
+        errs = [l for l in p.stdout.splitlines() if l.startswith('ERR')] + ([p.stderr.strip()[-200:]] if p.returncode else [])
+        shutil.rmtree('parts10_imp', ignore_errors=True); os.makedirs('parts10_imp', exist_ok=True)
+        imp_src = '../cad/assemblage/v10_impression.scad'
+        imp_names = re.findall(r'which=="(\w+)"', open(imp_src).read())
+        def _exp_imp(n):
+            r = subprocess.run([*OPENSCAD(), '-o', f'parts10_imp/{n}.stl', '-D', f'which="{n}"', imp_src], capture_output=True, text=True)
+            return n, r.returncode, r.stderr.splitlines()[-1] if r.returncode else ''
+        with ThreadPoolExecutor(8) as ex:
+            for n, rc, e in ex.map(_exp_imp, imp_names):
+                if rc: errs.append(f'{n}: {e}')
+        note('Export OpenSCAD v0.10 (assemblage + impression)', not errs,
+             '; '.join(errs[:3]) or f'parts10 + {len(imp_names)} STL d\'impression à plat')
+
+    p = run('python3 interf9.py parts10')
+    lignes = [l for l in p.stdout.splitlines() if l.strip()]
+    note('Interférences v0.10 (interf9)', p.returncode == 0 and not lignes,
+         'aucune (100 % manifold)' if not lignes else f'{len(lignes)} : ' + ' ; '.join(lignes[:3]))
+
+    p = run('python3 sweep9.py', env={'PARTS': 'parts10'})
+    try:
+        s = json.load(open('sweep10.json'))['v10']; jeu = min(t[2] for t in s['tight'])
+        t0 = min(s['tight'], key=lambda t: t[2])
+        note('Débattement v0.10 (sweep9)', p.returncode == 0 and not s['collisions'] and jeu >= JEU_MIN,
+             f"{s['poses']} poses, collisions : {len(s['collisions'])}, jeu mini {jeu} mm ({t0[0]}/{t0[1]} à {t0[3]}°, {t0[4]}°)")
+    except Exception as e: note('Débattement v0.10 (sweep9)', False, str(e)[:200])
+
+    p = run('python3 ballpath9.py', env={'PARTS': 'parts10'})
+    jeux = [(m[0], m[1], float(m[2]), m[3]) for m in re.findall(r"^(-?\d+) (-?\d+) jeu mini balle \(([-\d.]+), '(\w+)'\)", p.stdout, re.M)]
+    if len(jeux) == 9:
+        w = min(jeux, key=lambda j: j[2])
+        note('Trajet de la balle v0.10 (ballpath9)', w[2] > 0, f'9 positions, jeu mini {w[2]} mm ({w[3]})')
+    else: note('Trajet de la balle v0.10 (ballpath9)', False, 'sortie illisible : ' + (p.stderr or p.stdout)[-200:])
+
+    def _run_ctrl(cmd, titre, env=None):
+        p = run(cmd, env=env)
+        l = [x.split(' ', 1) for x in p.stdout.splitlines() if x.split(' ', 1)[0] in ('OK', 'AVERT', 'ECHEC')]
+        ko = [x[1] for x in l if x[0] == 'ECHEC']; av = [x[1] for x in l if x[0] == 'AVERT']
+        if p.returncode or ko or not l:
+            note(titre, False, ' ; '.join(ko[:3]) or (p.stderr or p.stdout)[-300:])
+        elif av:
+            mes = sum('EN ATTENTE DE MESURE' in a for a in av)
+            note(titre, 'avert', (f'{mes} en attente de mesure' if mes else '') + (' ; ' if mes and mes < len(av) else '') +
+                 (' ; '.join(a for a in av if 'EN ATTENTE DE MESURE' not in a)[:300] if mes < len(av) else '') +
+                 ' | ' + ' ; '.join(x[1] for x in l if x[0] == 'OK')[:200])
+        else: note(titre, True, ' ; '.join(x[1] for x in l)[:300])
+
+    _run_ctrl('python3 ctrl_balle.py', 'Passage de la balle v0.10, vraies parois (ctrl_balle)', env={'PARTS': 'parts10'})
+    _run_ctrl('python3 ctrl_vis.py', 'Vis v0.10 : prise, fond, parois, accès outil (ctrl_vis)',
+              env={'PARTS': 'parts10', 'SCAD': '../cad/assemblage/ex10.scad'})
+    _run_ctrl('python3 ctrl_impression.py', 'Impression v0.10 : plateau, appui, surplombs, parois (ctrl_impression)', env={'V10': '1'})
+    _run_ctrl('python3 ctrl_coherence.py', 'Cohérence CAO v0.10 et cotes mes_* (ctrl_coherence)', env={'V10': '1'})
+
+    p = run('python3 sim.py', env={'V10': '1'})
+    try:
+        s10 = json.load(open('sim_v10.json'))['res']['v10']
+        note('Simulations mécaniques v0.10 (sim)', p.returncode == 0 and not s10['trop_grand_pour_P2S'],
+             f"PETG tête+cardan {s10['masse_petg_tete_cardan_g']} g, tête {s10['masse_tete_kg']} kg, "
+             f"couple incl. {s10['couple_servo_total_Nm']} / {s10['servo_dispo_Nm']} N·m, P2S OK")
+    except Exception as e: note('Simulations mécaniques v0.10 (sim)', False, str(e)[:200])
+
+    md = ['## Vérification du modèle v0.10 (tête + cardan)', '', '| | Contrôle | Détail |', '|---|---|---|']
+    md += [f"| {ICONE[ok]} | {n} | {d.replace('|', '/')} |" for n, ok, d in R]
+    md += ['', f"**{sum(ok is True for _, ok, _ in R)}/{len(R)} contrôles réussis, {sum(ok == 'avert' for _, ok, _ in R)} à surveiller (⚠️), "
+               f"{sum(ok is False for _, ok, _ in R)} en échec.** Durée : {time.time() - T0:.0f} s."]
+    open('verification_v10.md', 'w').write('\n'.join(md) + '\n')
+    print('\n'.join(md))
+    sys.exit(0 if all(ok is not False for _, ok, _ in R) else 1)
+
 # 1. export des pièces (toutes les versions : cables.py et la vue 3D en ont besoin)
 if '--sans-export' not in sys.argv:
     import shutil   # dossiers vidés : les attaches de câbles (cables.py) ne doivent pas fausser sweep9

@@ -39,15 +39,29 @@ def tableau(nom):
     m = re.search(r'const ' + nom + r'=\[(.*?)\];', html, re.S); return m.group(1).split('\n') if m else []
 PRINT = [l for l in tableau('PRINT') if 'id:' in l]
 STEPS = '\n'.join(tableau('STEPS'))
+V10 = os.environ.get('V10') == '1'
 def chemin(f):
+    if V10:
+        p = os.path.join(ROOT, 'outils', 'parts10_imp', f)
+        return p if os.path.exists(p) else None
     for d in ('v0.9', 'tete', 'roues'):
         p = os.path.join(ROOT, 'stl', d, f)
         if os.path.exists(p): return p
 FICHIERS = []
-for l in PRINT:
-    if 'x:"old"' in l: continue
-    fin = re.search(r'fin:"([^"]*)"', l).group(1)
-    for f in re.findall(r'"([^"]+\.stl)"', l): FICHIERS.append((f, fin))
+if V10:
+    V10_FIN = {
+        'coude_support_v10.stl': 'supports arborescents sous le coude, PAS dans le canal (lèvre du bec évasé à ébavurer)',
+        'support_esc_v10.stl': 'supports sous les 2 pattes',
+    }
+    import glob as _glob
+    for _p in sorted(_glob.glob(os.path.join(ROOT, 'outils', 'parts10_imp', '*.stl'))):
+        _f = os.path.basename(_p)
+        FICHIERS.append((_f, V10_FIN.get(_f, 'sans support')))
+else:
+    for l in PRINT:
+        if 'x:"old"' in l: continue
+        fin = re.search(r'fin:"([^"]*)"', l).group(1)
+        for f in re.findall(r'"([^"]+\.stl)"', l): FICHIERS.append((f, fin))
 def analyse(job):
     f, fin = job; r = []; p = chemin(f)
     if not p: return f, [('ECHEC', 'absent de stl/')]
