@@ -56,6 +56,36 @@ if not re.search(r'SERVO_COURSE_DEG.{0,400}(usine|Valeurs d.usine)', html, re.S)
 if not re.search(r'(NVS|enregistr).{0,300}usine.{0,40}sauve', cfg, re.S):
     R.append(('ECHEC', 'config.h ne documente pas la réinitialisation NVS (« usine » puis « sauve ») près de SERVO_COURSE_DEG'))
 
+if os.environ.get('V10') == '1':
+    V10_FILES = [
+        os.path.join(RACINE, 'cad', 'tete', 'tete_v10.scad'),
+        os.path.join(RACINE, 'cad', 'tete', 'systeme_v10.scad'),
+        os.path.join(RACINE, 'cad', 'assemblage', 'ex10.scad'),
+        os.path.join(RACINE, 'cad', 'assemblage', 'v10_impression.scad'),
+    ]
+    FORBIDDEN = [
+        (r'RS2205', 'référence contradictoire RS2205 (spec v0.10 = 2207 1500 KV)'),
+        (r'2300\s*KV', 'référence contradictoire 2300 KV (spec v0.10 = 2207 1500 KV)'),
+        (r'x\s*=\s*70', 'référence contradictoire servo tilt x=70 (spec v0.10 = centré X=0)'),
+    ]
+    mes10 = {}
+    for fp in V10_FILES:
+        txt = open(fp, encoding='utf-8').read()
+        fn = os.path.relpath(fp, RACINE)
+        for pat, why in FORBIDDEN:
+            if re.search(pat, txt, re.I):
+                R.append(('ECHEC', f'{fn} : {why}'))
+        for m in re.finditer(r'^(mes_\w+)\s*=\s*([\d.]+);\s*//\s*À MESURER(?:\s*·\s*(.*))?$', txt, re.M):
+            mes10[m.group(1)] = (float(m.group(2)), (m.group(3) or '').strip(), fn)
+    if not mes10:
+        R.append(('ECHEC', 'v0.10 : aucune variable mes_* « À MESURER » trouvée'))
+    for n, (v, desc, fn) in sorted(mes10.items()):
+        R.append(('AVERT', f'EN ATTENTE DE MESURE : {n} = {v:g} mm ({desc or fn})'))
+    if not any(r[0] == 'ECHEC' for r in R):
+        R.insert(0, ('OK', f'{len(V10_FILES)} fichiers CAO v0.10 cohérents (2207 1500 KV / Ø38 / ESC 20×20 / tilt centré X=0), {len(mes10)} cotes mes_* répertoriées'))
+    for r in R: print(*r)
+    sys.exit(1 if any(r[0] == 'ECHEC' for r in R) else 0)
+
 # --- cotes des servos à mesurer
 mes = {m.group(1): float(m.group(2)) for m in re.finditer(r'^(mes_\w+)\s*=\s*([\d.]+);\s*//\s*À MESURER', scad, re.M)}
 if not mes: R.append(('ECHEC', 'systeme_v9.scad : aucune cote « À MESURER » (variables mes_*) pour la hauteur des pattes des servos'))

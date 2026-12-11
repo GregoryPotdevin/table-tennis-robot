@@ -1,9 +1,14 @@
 """Balayage fin orientation × inclinaison : collisions + jeu minimal entre groupes, v0.5 et v0.6."""
 import os, trimesh, numpy as np, glob, math, json, itertools, sys, multiprocessing as mp
 from trimesh.transformations import rotation_matrix as R
-PAN={'fork','forkr','forkvis','axle','axlevis','horn','hornvis','clippan'}   # 9/12 : le servo d'inclinaison bascule avec la tête
-TILT={'servo','srvvis','esc','escsup','escvis','escnut','headvis','frame','front','sleeve','gate','ringn','prox','hub','tyre','clamp','mplate','motor','cliptilt','nfc','nfcclip','proxtir','suptir'}   # 10/12 : capteur de tir et son support
-OKP={frozenset(p) for p in [('axle','sleeve'),('panring','column'),('elbow','column'),('panring','support'),('panring','belt'),('elbow','droptube'),('panring','droptube'),('clippan','fork'),('cliptilt','sleeve'),('axle','fork'),('servo','horn'),('clipfix','support'),('panring','clipfix'),('panring','hall'),('panmotor','fork'),('ptfe','fork'),('panmotor','forkvis'),('hornvis','servo')]}   # bande PTFE du patin : 0,5 mm sous l'arc d'appui de l'étrier, voulu (patin anti-basculement) ; vis de l'étrier vissées dans le palonnier d'orientation (modélisé fixe) ; 11/12 : vis M3×10 du palonnier d'inclinaison, pointe au ras du boîtier du servo : EN ATTENTE DE MESURE (épaisseur du palonnier, trous débouchants), signalé ⚠️ par ctrl_vis.py
+V10 = os.path.basename(os.environ.get('PARTS', 'parts9')) == 'parts10'
+PAN={'fork','forkr','forkvis','axle','axlevis','horn','hornvis','clippan'} if not V10 else {'fork','forkvis','tiltclamp','axle','axlevis','servo'}
+HORN={'horn'} if V10 else set()
+LINK={'link','linkvis'} if V10 else set()
+TILT={'servo','srvvis','esc','escsup','escvis','escnut','headvis','frame','front','sleeve','gate','ringn','prox','hub','tyre','clamp','mplate','motor','cliptilt','nfc','nfcclip','proxtir','suptir'} if not V10 else {'esc','escsup','escvis','escnut','headvis','frame','front','sleeve','ringn','prox','hub','tyre','clamp','mplate','motor','proxtir','suptir'}
+OKP={frozenset(p) for p in [('axle','sleeve'),('panring','column'),('elbow','column'),('panring','support'),('panring','belt'),('elbow','droptube'),('panring','droptube'),('clippan','fork'),('cliptilt','sleeve'),('axle','fork'),('servo','horn'),('clipfix','support'),('panring','clipfix'),('panring','hall'),('panmotor','fork'),('ptfe','fork'),('panmotor','forkvis'),('hornvis','servo')]}
+if V10:
+    OKP |= {frozenset(p) for p in [('horn','link'),('horn','linkvis'),('link','sleeve'),('linkvis','sleeve'),('servo','linkvis')]}
 out={}
 _F={}
 try:   # libigl (pip install libigl) : distance signée exacte par arbre AABB en C++, ~100x plus rapide que trimesh
@@ -17,17 +22,28 @@ except ImportError:
         return np.concatenate([-trimesh.proximity.signed_distance(m,q[i:i+2000]) for i in range(0,len(q),2000)])
 def jeu(m,q): return round(float(sdist(m,q).min()),6)   # arrondi à 1e-6 : le même résultat (au 0,1 mm) quel que soit le calcul
 def _call(job): return _F[job[0]](job[1])   # les fonctions locales ne se transmettent pas aux processus : on passe par leur nom
-for ver,d,oz in (('v9','parts9',232),):
-    M={f.split('/')[-1][:-4]:trimesh.load(f) for f in glob.glob(os.environ.get('PARTS',d)+'/*.stl') if not f.endswith('link_0.stl')}
+def _mats(pan, tilt, oz):
+    if V10:
+        P = R(math.radians(pan), [0, 0, 1], [0, 50.0, 0])
+        T = P @ R(math.radians(tilt), [1, 0, 0], [0, 74.0, oz])
+        H = P @ R(math.radians(tilt), [1, 0, 0], [0, 68.6, 195.95])
+        tr = np.eye(4); tr[1, 3] = 14.0 * (1.0 - math.cos(math.radians(tilt))); tr[2, 3] = -14.0 * math.sin(math.radians(tilt))
+        L = P @ tr
+        return {'st': np.eye(4), 'pan': P, 'tilt': T, 'horn': H, 'link': L}
+    P = R(math.radians(pan), [0, 0, 1], [0, 40, 0])
+    T = P @ R(math.radians(tilt), [1, 0, 0], [0, 62, oz])
+    return {'st': np.eye(4), 'pan': P, 'tilt': T}
+VER_SPEC = (('v10', 'parts10', 244.0),) if V10 else (('v9', 'parts9', 232),)
+for ver,d,oz in VER_SPEC:
+    M={f.split('/')[-1][:-4]:trimesh.load(f) for f in glob.glob(os.environ.get('PARTS',d)+'/*.stl') if (V10 or not f.endswith('link_0.stl'))}
     typ=lambda n:n.rsplit('_',1)[0]
-    g=lambda n:'pan' if typ(n) in PAN else 'tilt' if typ(n) in TILT else 'st'
+    g=lambda n:'horn' if typ(n) in HORN else 'link' if typ(n) in LINK else 'pan' if typ(n) in PAN else 'tilt' if typ(n) in TILT else 'st'
     mov=[n for n in M if g(n)!='st']
     # échantillons de surface des pièces mobiles
     N=int(os.environ.get('SWEEP_N',800)); S={n:np.vstack([M[n].vertices, M[n].sample(N,seed=0)]) for n in mov}   # graine fixe : résultat reproductible
     def pose(pt):   # une pose (orientation, inclinaison) : jeu mini par paire de types ; exécuté en parallèle
         pan,tilt=pt; res={}
-        P=R(math.radians(pan),[0,0,1],[0,40,0]); T=P@R(math.radians(tilt),[1,0,0],[0,62,oz])
-        mat={'st':np.eye(4),'pan':P,'tilt':T}
+        mat=_mats(pan, tilt, oz)
         dm={}
         for b in M:   # une seule requête par pièce b pour toutes les pièces a (l'arbre de b n'est construit qu'une fois)
             Q,K=[],[]
@@ -52,8 +68,7 @@ for ver,d,oz in (('v9','parts9',232),):
         F={a:np.vstack([M[a].vertices,M[a].sample(100000,seed=1)]) for a in A}   # mêmes points à chaque pose : tirés une fois
         for pan in range(max(-20,p0-5),min(20,p0+5)+1,5):
             for tilt in range(max(-15,t0-5),min(20,t0+5)+1,5):
-                P=R(math.radians(pan),[0,0,1],[0,40,0]); T=P@R(math.radians(tilt),[1,0,0],[0,62,oz])
-                mat={'st':np.eye(4),'pan':P,'tilt':T}
+                mat=_mats(pan, tilt, oz)
                 for a in A:
                     pts=F[a]
                     pa=(mat[g(a)]@np.c_[pts,np.ones(len(pts))].T).T[:,:3]

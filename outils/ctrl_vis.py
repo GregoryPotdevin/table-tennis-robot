@@ -18,8 +18,9 @@ NOTICE = os.environ.get('NOTICE', os.path.join(ICI, '..', 'notice', 'index.html'
 PRISE_MIN, FOND_MIN, ACCES_MIN = 2.5, 0.5, 60.0
 INSERT_L = 4.0                       # longueur des inserts M3 (4 à 5 mm : À MESURER) ; on prend le pire cas
 R_BALLE = 20.3
-VIS_PIECES = {'forkvis', 'hornvis', 'srvvis', 'escvis', 'axlevis', 'headvis', 'basevis'}
-ACHAT = {'horn', 'panmotor', 'escnut', 'servo', 'esc', 'motor', 'nfc', 'proxtir', 'prox', 'feedprox'}   # pas imprimées : pas de contrôle de paroi
+V10 = os.path.basename(P) == 'parts10'
+VIS_PIECES = {'forkvis', 'hornvis', 'srvvis', 'escvis', 'axlevis', 'headvis', 'basevis', 'linkvis'}
+ACHAT = {'horn', 'panmotor', 'escnut', 'servo', 'esc', 'motor', 'nfc', 'proxtir', 'prox', 'feedprox'} if not V10 else {'panmotor', 'escnut', 'pannut', 'servo', 'esc', 'motor', 'proxtir', 'prox', 'feedprox'}   # pas imprimées : pas de contrôle de paroi (en v10 horn est imprimé !)
 IGNORE = {'tyre', 'hub', 'clamp', 'crank', 'plate', 'clip', 'clipfix', 'clippan', 'cliptilt', 'grommet'}
 TETE_H = {'cyl': 3.0, 'bombee': 1.65, 'fraisee': 0.0, 'aucune': 0.0}
 TILT = {'servo', 'srvvis', 'esc', 'escsup', 'escvis', 'escnut', 'headvis', 'frame', 'front', 'sleeve', 'ringn', 'prox', 'mplate',
@@ -42,8 +43,22 @@ ETAPE = {
     'capteur de tir': ({'front', 'suptir', 'proxtir'}, 'v9-tir'),
     'carte capteur de tir': ({'suptir', 'proxtir'}, 'v9-tir'),
     'pivot sans tete': (None, 'v9-etrier'),
+} if not V10 else {
+    'plaque avant D v10': (TETE_SEULE - {'proxtir', 'suptir'} | {'front'}, None),
+    'bride basse E v10': (TETE_SEULE, None),
+    'capteur de tir v10': ({'front', 'suptir', 'proxtir'}, None),
+    'carte capteur de tir v10': ({'suptir', 'proxtir'}, None),
+    'bride haute + support ESC v10': (None, None),
+    'ESC fraisee v10': ({'escsup', 'esc'}, None),
+    'etrier sur palonnier orientation v10': ({'fork', 'panmotor'}, None),
+    'bride servo inclinaison v10': ({'fork', 'servo', 'tiltclamp', 'panmotor', 'elbow'}, None),
+    'biellette pied v10': ({'servo', 'horn', 'link'}, None),
+    'biellette tete v10': (None, None),
+    'pivots sans tete v10': (None, None),
+    'pince servo orientation v10': ({'elbow', 'panmotor', 'pannut'}, None),
+    'coude sur colonne v10': (SOCLE | {'panmotor'}, None),
 }
-OUTIL_R = {'pivot sans tete': 1.0}   # clé Allen de 1,5 (vis sans tête) au lieu d'une clé de 2,5 (Ø5)
+OUTIL_R = {'pivot sans tete': 1.0, 'pivots sans tete v10': 1.0}   # clé Allen de 1,5 (vis sans tête) au lieu d'une clé de 2,5 (Ø5)
 # cas assumés (liste blanche commentée) : (nom, contrôle) -> (état, raison)
 BLANCHE = {
     ('palonnier inclinaison', 'fond'): ('AVERT', "EN ATTENTE DE MESURE : pointe au ras du boîtier du servo si les trous du palonnier "
@@ -51,9 +66,12 @@ BLANCHE = {
     ('palonnier inclinaison', 'prise'): ('AVERT', "EN ATTENTE DE MESURE : épaisseur réelle du palonnier alu Ø20 (2,5 mm modélisés)"),
     ('pivot sans tete', 'fond'): ('OK', 'vis de pression : elle appuie sur le pivot, c\'est voulu'),
     ('ESC fraisee', 'fond'): ('OK', 'dépasse de l\'écrou nylstop dans l\'air (voulu)'),
+    ('pivots sans tete v10', 'fond'): ('OK', 'vis de pression : appuie sur les pivots Ø8 (voulu)'),
+    ('ESC fraisee v10', 'fond'): ('OK', 'dépasse de l\'écrou nylstop dans l\'air (voulu)'),
+    ('pince servo orientation v10', 'fond'): ('OK', 'dépasse de l\'écrou nylstop dans l\'air (voulu)'),
 }
 # où chaque vis est décrite dans la notice : (tableau, identifiant) ; la longueur du modèle doit y être écrite « M3×L »
-NOTICE_REF = {
+NOTICE_REF = {} if V10 else {
     'palonnier inclinaison': [('BUY', 'm3horn'), ('STEPS', 'v9-servo')],
     'pattes servo inclinaison': [('BUY', 'm3horn'), ('STEPS', 'v9-servo')],
     'etrier sur palonnier orientation': [('BUY', 'hornpan'), ('BUY', 'm3v9'), ('STEPS', 'v9-etrier')],

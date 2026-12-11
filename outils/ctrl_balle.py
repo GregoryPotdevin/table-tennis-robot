@@ -52,9 +52,10 @@ bad = 0
 def out(etat, msg):
     global bad; bad += etat == 'ECHEC'; print(etat, msg, flush=True)
 # tronçons : (nom, départ, arrivée) ; arrivée de la chambre décalée de 6 mm (le fond de la chambre arrête la balle à r 20,38)
+OUT_Z = 244 if os.path.basename(P) == 'parts10' else 232
 TR = [('trou du seau -> chambre du pied', (-81, 125), (-6, 46)),
       ('chambre -> haut de la colonne', (0, 60), (0, 150)),
-      ('colonne -> coude -> entrée de la tête', (0, 150), (100, 232))]   # y 100 : dans le manchon, avant les roues
+      ('colonne -> coude -> entrée de la tête', (0, 150), (100, OUT_Z))]   # y 100 : dans le manchon, avant les roues
 for nom, a, b in TR:
     w, g = widest(ij(*a), ij(*b))
     out('OK' if w >= R_BALLE else 'ECHEC', f'{nom} : passage libre r {w:.2f} mm (balle r {R_BALLE}), goulot en y {g[0]:.1f}, z {g[1]:.1f}')
