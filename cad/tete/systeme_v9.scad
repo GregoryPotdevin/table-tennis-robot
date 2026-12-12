@@ -10,9 +10,11 @@
 // =====================================================================
 include <systeme_v8.scad>
 pan_y = 40;                       // axe d'orientation (vertical) : x = 0, y = 40
-// 12/12 : plus de poteau du capteur Hall (vestige v0.4-v0.8) : en v0.9 il ne sert à rien et le moyeu frottait dessus
-// en vrai (2 mm de jeu dans le modèle seulement). Le cadre v0.9 n'en a plus ; les anciennes versions gardent le leur.
-module hall_post() {}
+// 12/12 : poteau du capteur Hall (vestige v0.4-v0.8) réduit à un MOIGNON de renfort entre le support moteur et le trou Ø16
+// des fils : le moyeu frottait sur le poteau entier en vrai (2 mm de jeu dans le modèle seulement) et il barrait le trou.
+// Il part maintenant 1 mm au-dessus du trou (z local 30 + 8 + 1 = 39) jusqu'au support (bracket_z0) : trou entièrement libre.
+hp_z0 = 30 + 8 + 1;
+module hall_post() translate([-3, -inner_y, hp_z0]) cube([6, inner_y - 19, bracket_z0 - hp_z0 + 0.01]);
 module coude9() { difference() {
     union() {
         intersection() { coude_brut(); translate([-100, -100, col_top - 8]) cube([200, pan_y - 2 + 100, 200]); }
