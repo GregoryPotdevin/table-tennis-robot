@@ -1,0 +1,23 @@
+{
+ "clamp": "3cc3eb314d5785918d692460f69ab520",
+ "clip_nfc": "7e0391c7bd1c3e3713c0770e99973e7c",
+ "coude_support": "d93f4479897f90ef5a2234f26ad85f49",
+ "equerre_moteur": "93721da9dadcfc1dd652ebd63a69c5a8",
+ "etrier": "b2dfedf2ebd295642ae6450dcfb81d9e",
+ "etrier_bras_droit": "2809553b0e27590bf643a5782f392fab",
+ "frame": "0a96c9a9226b784c321175baf4db4705",
+ "front": "36067cd6fd7c4bf5c31dfbb37785d784",
+ "goulotte": "7779dd292dba52366c6b3ab3c542a080",
+ "guide": "24f4ab3d6059db27037fc844bc640ce1",
+ "hub": "ba9779d3236e0196fd6e820a9ed19d75",
+ "mplate": "ea029d6e0b360a3d2843acfe9c44e3e1",
+ "pied_colonne": "b2b7de9df237dac0261f0a1fda504e69",
+ "rear": "cb21b94a3240999ec035f401ceb19d34",
+ "ringn": "8ddd2663f2950683291911fe0cd1b600",
+ "roue_4bras": "2d0d9b6929a4cff5f7e91a68eaaf7c38",
+ "shims": "9bc7c919698e45105cb7b195375fa927",
+ "support_capteur_tir": "1dc1a91cc1527ddd5cd5815ac8c0e111",
+ "support_esc": "cb906db191f7c3fc8247968bf1de6732",
+ "tiroir_batterie": "742b53fbb178a846c91774bb1052658a",
+ "tyre": "753e442b14340bf3962a5efd46e49681"
+}
