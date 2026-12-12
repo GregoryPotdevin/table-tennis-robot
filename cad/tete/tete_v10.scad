@@ -62,7 +62,7 @@ bracket_z010 = bell_top10 + motor_len10;               // 28,5 mm (vs 42,5 mm en
 angles10     = [90, 210, 330];
 tube_id10    = 41.6;
 tube_od10    = 46.4;                                   // paroi 2,4 mm
-sleeve_end10 = -17.0;                                  // nez du tube d'alimentation (dégage les roues Ø38)
+sleeve_end10 = -18.5;                                  // nez du tube d'alimentation (jeu > 3,2 mm sur roues Ø38 même avec cale 4,0 mm)
 
 // ---------- Réglage de l'écrasement par cales ----------
 travel10     = 2.0;
@@ -86,14 +86,14 @@ module slab10(y0, y1) { translate([0,y1,0]) rotate([90,0,0]) linear_extrude(y1-y
 // ---------- Profil extérieur de la tête ----------
 module outline10() {
     hull() for (a = angles10) wheel_frame2d10(a) {
-        circle(r = tyre_od10/2 + 3.5 + wall10);
+        circle(r = tyre_od10/2 + 5.5 + wall10);
         translate([-bracket_w10/2 - 1.5, bracket_z010 - 3]) square([bracket_w10 + 3, bracket_t10 + 5]);
     }
 }
 module wall_ring10() {
     intersection() {
         difference() { outline10(); offset(delta = -wall10) outline10(); }
-        union() for (a = angles10) wheel_frame2d10(a) circle(r = 31);
+        union() for (a = angles10) wheel_frame2d10(a) circle(r = 33);
     }
 }
 
@@ -128,6 +128,24 @@ module motor_plate10() {
         translate([0, 0, bracket_z010 + bracket_t10 - 1]) cylinder(d = 9, h = mplate_t10 + 2);
     }
 }
+
+// Cale plate d'épaisseur t (mm) : lame de 28 mm (entre butée lip_x10 et plaque moteur) + languette au ras côté support.
+// Épaisseur codée par crans plats sur le bord libre (même convention que v0.9) :
+// cran LARGE (3 mm) = 2,0 mm, cran ÉTROIT (1 mm) = 0,4 mm.  0,4 = | · 2,0 = ▭ · 2,8 = ▭|| · 4,0 = ▭▭
+module shim10(t) {
+    n = round(t / 0.4);                       // 1..10
+    L = floor(n / 5); S = n - 5 * L;          // crans larges (2,0 mm), crans étroits (0,4 mm)
+    if (t > 0) difference() {
+        union() {
+            cube([28, mplate_t10 - 0.3, t]);
+            translate([28, 0, 0]) cube([15, mplate_t10 + 6, t]);
+        }
+        for (i = [0 : L + S - 1])
+            translate([29.5 + (i < L ? i * 4.5 : L * 4.5 + (i - L) * 2.2), mplate_t10 + 6 - 2, -1])
+                cube([i < L ? 3 : 1, 3, t + 2]);
+    }
+}
+module cales_v10() { for (i = [1:10]) translate([0, (i - 1) * 12, 0]) shim10(i * 0.4); }
 
 module frame10() {
     difference() {
@@ -376,5 +394,7 @@ if (part10 == "assembly") {
         motor_2207();
         color("SteelBlue") motor_plate10();
     }
+    if (shim_t10 > 0) for (a = angles10) wheel_frame10(a)
+        translate([lip_x10 - shim_t10, -14, bracket_z010 + bracket_t10]) color("OrangeRed") cube([shim_t10, 28, mplate_t10 - 0.3]);
     color("White") sphere(d = ball_d10);
 }
