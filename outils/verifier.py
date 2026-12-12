@@ -217,6 +217,8 @@ note('Vue 3D à jour (build + gen + site_check)', pb_.returncode == 0 and pg.ret
 
 # 8. la page s'ouvre dans un navigateur
 run('python3 notice_statique.py')   # site/notice + site/stl (zips) : aussi pour ctrl_telechargements
+p = run('python3 notice3d.py')
+note('Vues 3D de la notice = modèle (notice3d)', p.returncode == 0, p.stdout.strip().splitlines()[-1][:300] if p.stdout.strip() else p.stderr[-300:])
 p = run('python3 vignettes.py')
 note('Vignettes de la notice = STL (vignettes)', p.returncode == 0, p.stdout.strip().splitlines()[-1][:300] if p.stdout.strip() else p.stderr[-300:])
 if '--sans-page' not in sys.argv:
