@@ -11,7 +11,7 @@ Pièces déjà orientées à plat.
                        oreille Ø8,3 à repasser au foret de 8,3, poche de la bague 3,3 mm (10/12) ;
                        plus d'oreille droite ni de vis sans tête : la sortie du servo est le pivot droit)
  - plaque_moteur x3  : PETG, 4 parois
- - cales_0.4-4.0 x3 jeux : PETG, couches de 0,2 mm
+ - cales_0.4-4.0 x3 jeux : PETG, couches de 0,2 mm (12/12 : plates, épaisseur codée par crans : large = 2,0, étroit = 0,4)
  - bague_neutre x1   : PETG, à plat (va dans la poche du manchon)
  - clip_nfc x2       : PETG, tel quel (dos sur le plateau). Tiennent le lecteur NFC PN532 derrière la plaque avant,
                       4 vis M3x8 tête fraisée par l'avant (à fleur, cachées sous la déco)

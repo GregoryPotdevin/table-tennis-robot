@@ -124,13 +124,22 @@ module motor_plate() {
         translate([0,0,bracket_z0+bracket_t-1]) cylinder(d=10, h=mplate_t+2);
     }
 }
-// cale d'épaisseur t (mm), avec languette et épaisseur en relief
+// cale d'épaisseur t (mm) : lame de 30 mm (entre la butée et la plaque moteur) + languette pour la tenir.
+// 12/12 : languette au ras de la lame côté support (avant : elle débordait de 3 mm DANS le support, la cale ne
+// pouvait pas descendre dans la fente) et plus de chiffres en relief (plus hauts que les cales fines) : la cale est
+// plate des 2 côtés. Épaisseur codée par des crans sur le bord libre de la languette :
+// cran LARGE (3 mm) = 2,0 mm, cran ÉTROIT (1 mm) = 0,4 mm.  0,4 = |  ·  2,0 = ▭  ·  2,8 = ▭||  ·  4,0 = ▭▭
 module shim(t) {
-    if (t > 0) {
-        cube([30, mplate_t - 0.3, t]);
-        translate([30, -3, 0]) cube([14, mplate_t + 6, t]);
-        translate([37, mplate_t/2, t]) linear_extrude(0.6)
-            text(str(t), size=4.2, halign="center", valign="center", font="Liberation Sans:style=Bold");
+    n = round(t / 0.4);                       // 1..10
+    L = floor(n / 5); S = n - 5 * L;          // crans larges, crans étroits
+    if (t > 0) difference() {
+        union() {
+            cube([30, mplate_t - 0.3, t]);
+            translate([30, 0, 0]) cube([14, mplate_t + 6, t]);
+        }
+        for (i = [0 : L + S - 1])
+            translate([31.5 + (i < L ? i * 4.5 : L * 4.5 + (i - L) * 2.2), mplate_t + 6 - 2, -1])
+                cube([i < L ? 3 : 1, 3, t + 2]);
     }
 }
 // support du capteur Hall (A3144, boîtier TO-92 plat) face aux aimants du moyeu
