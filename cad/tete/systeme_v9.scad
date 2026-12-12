@@ -10,6 +10,9 @@
 // =====================================================================
 include <systeme_v8.scad>
 pan_y = 40;                       // axe d'orientation (vertical) : x = 0, y = 40
+// 12/12 : plus de poteau du capteur Hall (vestige v0.4-v0.8) : en v0.9 il ne sert à rien et le moyeu frottait dessus
+// en vrai (2 mm de jeu dans le modèle seulement). Le cadre v0.9 n'en a plus ; les anciennes versions gardent le leur.
+module hall_post() {}
 module coude9() { difference() {
     union() {
         intersection() { coude_brut(); translate([-100, -100, col_top - 8]) cube([200, pan_y - 2 + 100, 200]); }
