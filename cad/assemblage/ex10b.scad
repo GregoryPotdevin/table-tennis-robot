@@ -199,6 +199,7 @@ if (which=="tyre")      en_tete10() wheel_frame10(a) translate([adj10, 0, 0]) ty
 if (which=="clamp")     en_tete10() wheel_frame10(a) translate([adj10, 0, 0]) clamp10();
 if (which=="mplate")    en_tete10() wheel_frame10(a) translate([adj10, 0, 0]) motor_plate10();
 if (which=="motor")     en_tete10() wheel_frame10(a) translate([adj10, 0, 0]) motor_2207();
+if (which=="shim")      en_tete10() wheel_frame10(a) shim10_montee();
 if (which=="ringn")     en_tete10() bague_neutre10();
 if (which=="prox")      en_tete10() capteur_manchon10();
 if (which=="proxtir")   en_tete10() tcrt_tir10();

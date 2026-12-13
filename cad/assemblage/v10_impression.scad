@@ -19,3 +19,4 @@ if (which=="bande_tpu_v10")           translate([0, 0, -tz0_10])                
 if (which=="bague_serrage_v10")       translate([0, 0, -(tz0_10 - clamp_t10)])                     clamp10();
 if (which=="plaque_moteur_v10")       translate([0, 0, -(bracket_z010 + bracket_t10)])             motor_plate10();
 if (which=="bague_neutre_v10")        translate([0, 0, inner_y10 + plate_t10 + 3.0]) rotate([90, 0, 0]) bague_neutre10();
+if (which=="cales_v10")               cales_v10();

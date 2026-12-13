@@ -93,6 +93,7 @@ if '--v10' in sys.argv:
         else: note(titre, True, ' ; '.join(x[1] for x in l)[:300])
 
     _run_ctrl('python3 ctrl_balle.py', 'Passage de la balle v0.10, vraies parois (ctrl_balle)', env={'PARTS': 'parts10'})
+    _run_ctrl('python3 ctrl_mobiles.py', 'Pièces tournantes & cales v0.10 (ctrl_mobiles)', env={'PARTS': 'parts10'})
     _run_ctrl('python3 ctrl_vis.py', 'Vis v0.10 : prise, fond, parois, accès outil (ctrl_vis)',
               env={'PARTS': 'parts10', 'SCAD': '../cad/assemblage/ex10.scad'})
     _run_ctrl('python3 ctrl_impression.py', 'Impression v0.10 : plateau, appui, surplombs, parois (ctrl_impression)', env={'V10': '1'})
@@ -131,6 +132,7 @@ if '--v10' in sys.argv:
             w = min(jb, key=lambda j: j[2])
             note(f'Trajet de la balle {label} (ballpath9)', w[2] > 0, f'9 positions, jeu mini {w[2]} mm ({w[3]})')
         else: note(f'Trajet de la balle {label} (ballpath9)', False, 'sortie illisible : ' + (pb.stderr or pb.stdout)[-200:])
+        _run_ctrl('python3 ctrl_mobiles.py', f'Pièces tournantes & cales {label} (ctrl_mobiles)', env={'PARTS': d})
 
     md = ['## Vérification du modèle v0.10 (classique + Option A + Option B)', '', '| | Contrôle | Détail |', '|---|---|---|']
     md += [f"| {ICONE[ok]} | {n} | {d.replace('|', '/')} |" for n, ok, d in R]

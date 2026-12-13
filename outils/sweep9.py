@@ -6,7 +6,7 @@ V10 = _PD in ('parts10', 'parts10g', 'parts10b')
 PAN={'fork','forkr','forkvis','axle','axlevis','horn','hornvis','clippan'} if not V10 else {'fork','forkvis','tiltclamp','axle','axlevis','servo'}
 HORN={'horn'} if V10 else set()
 LINK={'link','linkvis'} if V10 else set()
-TILT={'servo','srvvis','esc','escsup','escvis','escnut','headvis','frame','front','sleeve','gate','ringn','prox','hub','tyre','clamp','mplate','motor','cliptilt','nfc','nfcclip','proxtir','suptir'} if not V10 else {'esc','escsup','escvis','escnut','headvis','frame','front','sleeve','ringn','prox','hub','tyre','clamp','mplate','motor','proxtir','suptir'}
+TILT={'servo','srvvis','esc','escsup','escvis','escnut','headvis','frame','front','sleeve','gate','ringn','prox','hub','tyre','clamp','mplate','motor','cliptilt','nfc','nfcclip','proxtir','suptir'} if not V10 else {'esc','escsup','escvis','escnut','headvis','frame','front','sleeve','ringn','prox','hub','tyre','clamp','mplate','motor','shim','proxtir','suptir'}
 OKP={frozenset(p) for p in [('axle','sleeve'),('panring','column'),('elbow','column'),('panring','support'),('panring','belt'),('elbow','droptube'),('panring','droptube'),('clippan','fork'),('cliptilt','sleeve'),('axle','fork'),('servo','horn'),('clipfix','support'),('panring','clipfix'),('panring','hall'),('panmotor','fork'),('ptfe','fork'),('panmotor','forkvis'),('hornvis','servo')]}
 if V10:
     OKP |= {frozenset(p) for p in [('horn','link'),('horn','linkvis'),('link','sleeve'),('linkvis','sleeve'),('servo','linkvis')]}
