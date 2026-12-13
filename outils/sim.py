@@ -3,7 +3,7 @@ import os, trimesh, numpy as np, glob, math, json
 from trimesh.transformations import rotation_matrix as R
 g = 9.81
 # ---------------- masses ----------------
-PRINT = {'frame', 'front', 'sleeve', 'hub', 'clamp', 'mplate', 'fork', 'elbow', 'panring', 'gate', 'support', 'foot', 'pawls', 'chute', 'plate', 'piston', 'crank', 'capot', 'cradle', 'eplate', 'ring', 'platine', 'batbox', 'bowl', 'base', 'hatch', 'tclamp', 'clip', 'clipfix', 'clippan', 'cliptilt', 'grommet', 'escsup', 'suptir', 'forkr', 'tiltclamp', 'link'}
+PRINT = {'frame', 'front', 'sleeve', 'hub', 'clamp', 'mplate', 'shim', 'fork', 'elbow', 'panring', 'gate', 'support', 'foot', 'pawls', 'chute', 'plate', 'piston', 'crank', 'capot', 'cradle', 'eplate', 'ring', 'platine', 'batbox', 'bowl', 'base', 'hatch', 'tclamp', 'clip', 'clipfix', 'clippan', 'cliptilt', 'grommet', 'escsup', 'suptir', 'forkr', 'tiltclamp', 'link'}
 FIXED_G = {'escvis': 7, 'motor': 49, 'servo': 60, 'horn': 5, 'hornvis': 2, 'srvvis': 2, 'esc': 16, 'axle': 25, 'axlevis': 1, 'forkvis': 4, 'linkvis': 2, 'pannut': 1, 'headvis': 4, 'basevis': 3, 'escnut': 2, 'proxtir': 3, 'feedprox': 3, 'panmotor': 280, 'feedmotor': 90, 'liftmotor': 90, 'battery': 420,
            'esp': 10, 'tmc': 4, 'drv': 4, 'buck': 4, 'wago': 7, 'pd': 5, 'fuse': 6, 'switch': 8, 'ir': 3, 'hall': 2, 'level': 3, 'estop': 40,
            'column': 160, 'droptube': 60, 'rods': 0, 'reservoir': 450, 'usbc': 15, 'belt': 8}
@@ -20,11 +20,11 @@ def mass_of(t, m, ver='v5'):
     if t in FIXED_G: return FIXED_G[t] / 1000
     if t == 'rods': return m.volume / 1e9 * 2700 * 0.35          # tube alu (paroi ~1/3)
     rho = 1200 if t == 'tyre' else 1270
-    fill = 0.55 if t in ('hub', 'clamp', 'mplate', 'pawls', 'piston', 'crank', 'link') else 0.42
+    fill = 0.55 if t in ('hub', 'clamp', 'mplate', 'shim', 'pawls', 'piston', 'crank', 'link') else 0.42
     return m.volume / 1e9 * rho * fill
 PAN = {'panring', 'elbow', 'fork', 'axle', 'servo', 'esc', 'clippan'}
-TILT = {'frame', 'front', 'sleeve', 'gate', 'ringn', 'prox', 'proxtir', 'suptir', 'hub', 'tyre', 'clamp', 'mplate', 'motor', 'cliptilt', 'nfc', 'nfcclip'}
-HEAD_GIMBAL_PETG = {'frame', 'front', 'sleeve', 'hub', 'clamp', 'mplate', 'fork', 'forkr', 'elbow', 'escsup', 'suptir', 'ringn', 'nfcclip', 'tiltclamp', 'link'}
+TILT = {'frame', 'front', 'sleeve', 'gate', 'ringn', 'prox', 'proxtir', 'suptir', 'hub', 'tyre', 'clamp', 'mplate', 'shim', 'motor', 'cliptilt', 'nfc', 'nfcclip'}
+HEAD_GIMBAL_PETG = {'frame', 'front', 'sleeve', 'hub', 'clamp', 'mplate', 'shim', 'fork', 'forkr', 'elbow', 'escsup', 'suptir', 'ringn', 'nfcclip', 'tiltclamp', 'link'}
 res = {}
 VERS = [('v5', 'parts', 272), ('v6', 'parts6', 200), ('v7', 'parts7', 272), ('v8', 'parts8', 272), ('v9', 'parts9', 232)]
 if os.path.isdir('parts10') and glob.glob('parts10/*.stl'):
