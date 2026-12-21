@@ -94,6 +94,7 @@ if '--v10' in sys.argv:
 
     _run_ctrl('python3 ctrl_balle.py', 'Passage de la balle v0.10, vraies parois (ctrl_balle)', env={'PARTS': 'parts10'})
     _run_ctrl('python3 ctrl_mobiles.py', 'Pièces tournantes & cales v0.10 (ctrl_mobiles)', env={'PARTS': 'parts10'})
+    _run_ctrl('python3 ctrl_liaison.py', 'Transmission servo -> disque -> pièce v0.10 (ctrl_liaison)', env={'PARTS': 'parts10'})
     _run_ctrl('python3 ctrl_vis.py', 'Vis v0.10 : prise, fond, parois, accès outil (ctrl_vis)',
               env={'PARTS': 'parts10', 'SCAD': '../cad/assemblage/ex10.scad'})
     _run_ctrl('python3 ctrl_impression.py', 'Impression v0.10 : plateau, appui, surplombs, parois (ctrl_impression)', env={'V10': '1'})

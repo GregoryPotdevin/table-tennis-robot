@@ -4,7 +4,7 @@ from trimesh.transformations import rotation_matrix as R
 g = 9.81
 # ---------------- masses ----------------
 PRINT = {'frame', 'front', 'sleeve', 'hub', 'clamp', 'mplate', 'shim', 'fork', 'elbow', 'panring', 'gate', 'support', 'foot', 'pawls', 'chute', 'plate', 'piston', 'crank', 'capot', 'cradle', 'eplate', 'ring', 'platine', 'batbox', 'bowl', 'base', 'hatch', 'tclamp', 'clip', 'clipfix', 'clippan', 'cliptilt', 'grommet', 'escsup', 'suptir', 'forkr', 'tiltclamp', 'link'}
-FIXED_G = {'escvis': 7, 'motor': 49, 'servo': 60, 'horn': 5, 'hornvis': 2, 'srvvis': 2, 'esc': 16, 'axle': 25, 'axlevis': 1, 'forkvis': 4, 'linkvis': 2, 'pannut': 1, 'headvis': 4, 'basevis': 3, 'escnut': 2, 'proxtir': 3, 'feedprox': 3, 'panmotor': 280, 'feedmotor': 90, 'liftmotor': 90, 'battery': 420,
+FIXED_G = {'escvis': 7, 'motor': 49, 'servo': 60, 'horn': 5, 'horndisc': 5, 'hornvis': 2, 'srvvis': 2, 'esc': 16, 'axle': 25, 'axlevis': 1, 'forkvis': 4, 'linkvis': 2, 'pannut': 1, 'headvis': 4, 'basevis': 3, 'escnut': 2, 'proxtir': 3, 'feedprox': 3, 'panmotor': 280, 'feedmotor': 90, 'liftmotor': 90, 'battery': 420,
            'esp': 10, 'tmc': 4, 'drv': 4, 'buck': 4, 'wago': 7, 'pd': 5, 'fuse': 6, 'switch': 8, 'ir': 3, 'hall': 2, 'level': 3, 'estop': 40,
            'column': 160, 'droptube': 60, 'rods': 0, 'reservoir': 450, 'usbc': 15, 'belt': 8}
 WOOD = {'base', 'top', 'riser'}; V7 = {'bowl': 0.35, 'plate': 0.15}
@@ -27,7 +27,7 @@ TILT = {'frame', 'front', 'sleeve', 'gate', 'ringn', 'prox', 'proxtir', 'suptir'
 HEAD_GIMBAL_PETG = {'frame', 'front', 'sleeve', 'hub', 'clamp', 'mplate', 'shim', 'fork', 'forkr', 'elbow', 'escsup', 'suptir', 'ringn', 'nfcclip', 'tiltclamp', 'link'}
 res = {}
 VERS = [('v5', 'parts', 272), ('v6', 'parts6', 200), ('v7', 'parts7', 272), ('v8', 'parts8', 272), ('v9', 'parts9', 232)]
-if os.path.isdir('parts10') and glob.glob('parts10/*.stl'):
+if os.environ.get('V10') == '1' and glob.glob('parts10/*.stl'):   # sinon sim.json de la page v0.9 dépend de l'ordre des vérifications
     VERS.append(('v10', 'parts10', 244))
 for ver, d, oz in VERS:
     if not os.path.isdir(d) or not glob.glob(d + '/*.stl'): continue
@@ -47,7 +47,7 @@ for ver, d, oz in VERS:
             tilt_m += ms; tilt_mc += ms * c
             r2 = (c[1] - piv[1]) ** 2 + (c[2] - piv[2]) ** 2; Ix += ms * r2
         if ver == 'v9': pans = {'fork', 'forkr', 'forkvis', 'axle', 'axlevis', 'horn', 'hornvis'}
-        elif ver == 'v10': pans = {'fork', 'forkvis', 'tiltclamp', 'servo', 'horn', 'link', 'linkvis', 'axle', 'axlevis'}
+        elif ver == 'v10': pans = {'fork', 'forkvis', 'tiltclamp', 'servo', 'horn', 'horndisc', 'hornvis', 'link', 'linkvis', 'axle', 'axlevis'}
         else: pans = PAN
         if t in TL or t in pans:
             py = 0.050 if ver == 'v10' else (0.040 if ver == 'v9' else 0)

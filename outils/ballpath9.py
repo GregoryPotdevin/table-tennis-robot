@@ -2,7 +2,7 @@ import os,trimesh,numpy as np,math,glob
 from trimesh.transformations import rotation_matrix as R
 _PD=os.path.basename(os.environ.get('PARTS','parts9'))
 V10=_PD in ('parts10','parts10g','parts10b')
-PAN={'fork','forkr','forkvis','axle','axlevis','horn','hornvis'} if not V10 else {'fork','forkvis','tiltclamp','axle','axlevis','servo','horn','link','linkvis'}
+PAN={'fork','forkr','forkvis','axle','axlevis','horn','hornvis'} if not V10 else {'fork','forkvis','tiltclamp','axle','axlevis','servo','horn','horndisc','hornvis','link','linkvis'}
 SKIP={'tyre','hub','clamp','crank','plate','star','link','gate','clip'}
 M={f.split('/')[-1][:-4]:trimesh.load(f) for f in glob.glob(os.environ.get('PARTS','parts9')+'/*.stl')}
 typ=lambda n:n.rsplit('_',1)[0]

@@ -19,6 +19,16 @@ mes_sts_W      = 24.7;   // À MESURER · largeur boîtier Feetech STS3215
 mes_sts_H      = 35.0;   // À MESURER · hauteur boîtier (hors cannelure)
 mes_sts_ax     = 10.1;   // À MESURER · distance axe de sortie -> face avant boîtier
 mes_sts_horn_h = 3.0;    // À MESURER · épaisseur palonnier alu disque Ø24 (4× M3 à r = 8)
+mes_sts_horn_g = 2.0;    // À MESURER · dessus du boîtier -> dessous du disque alu serré sur la cannelure (pan ET tilt)
+mes_sts_spl    = 4.5;    // À MESURER · longueur de la cannelure 25 dents au-dessus du boîtier (>= 2 mm en prise dans le disque)
+
+// Disque alu cannelé 25 dents Ø24 (achat, le même pour les 2 servos) : dessous à z = 0, axe Z, a0 = angle du 1er trou.
+// C'est LUI qui transmet le couple : aucune pièce imprimée ne se monte directement sur la cannelure (contrôlé par ctrl_liaison.py).
+module disque_sts10(a0 = 0) difference() {
+    cylinder(d = 24.0, h = mes_sts_horn_h, $fn = 48);
+    translate([0, 0, -1]) cylinder(d = 6.0, h = mes_sts_horn_h + 2, $fn = 24);
+    for (a = [0:90:270]) rotate(a0 + a) translate([8, 0, -1]) cylinder(d = 3.0, h = mes_sts_horn_h + 2, $fn = 16);
+}
 
 // ---------- Repère monde (colonne en x = 0, y = 0 ; compatible 100 % pied9 v0.9) ----------
 col_od10   = 52.0;                 // haut de colonne pied9 (Ø52 de z = 131 à 156)
@@ -56,7 +66,7 @@ ELB10 = concat([[0, colp_top10]], [for (i = [0:12]) let(a = i * 90 / 12) [elb10_
 // Posé 100 % à plat sur le plateau à z = skirt_z10 = 132,0 mm (comme coude9b).
 pan10_z0    = skirt_z10 + 3.5;     // 135,5 mm (semelle 3,5 mm)
 pan10_z1    = pan10_z0 + mes_sts_H;// 170,5 mm (haut boîtier servo Pan)
-pan10_hz0   = pan10_z1 + 2.0;      // 172,5 mm (bas palonnier alu Ø24)
+pan10_hz0   = pan10_z1 + mes_sts_horn_g;      // 172,5 mm (bas palonnier alu Ø24)
 yb10        = pan10_hz0 + mes_sts_horn_h;  // 175,5 mm (dessous traverse étrier)
 trav_h10    = 8.0;                 // épaisseur traverse étrier
 zt10        = yb10 + trav_h10;     // 183,5 mm (dessus traverse étrier)
@@ -71,11 +81,8 @@ pc10_vz = pan10_z0 + 16.0;                 // 151,5 (axe Z vis M3×20)
 
 module servo_pan10() {
     translate([-mes_sts_ax, pan_y10 - mes_sts_W/2, pan10_z0]) cube([mes_sts_L, mes_sts_W, mes_sts_H]);
-    translate([0, pan_y10, pan10_z1]) cylinder(d = 6.0, h = 2.6, $fn = 24);
-    translate([0, pan_y10, pan10_hz0]) difference() {
-        cylinder(d = 24.0, h = mes_sts_horn_h, $fn = 48);
-        for (a = [0:90:270]) rotate(a) translate([8, 0, -1]) cylinder(d = 3.0, h = mes_sts_horn_h + 2, $fn = 16);
-    }
+    translate([0, pan_y10, pan10_z1]) cylinder(d = 5.9, h = mes_sts_spl, $fn = 24);
+    translate([0, pan_y10, pan10_hz0]) disque_sts10();
 }
 
 module ecrou10_pan() {
@@ -164,8 +171,9 @@ tilt10_z1 = tilt10_z0 + mes_sts_W; // 208,3 mm (+12,5 mm sous manchon Ø46,4)
 tilt10_sy = tilt10_y1 - mes_sts_ax;// 68,6 mm (axe Y sortie servo Tilt)
 tilt10_sz = tilt10_z0 + mes_sts_W/2;// 195,95 mm (axe Z sortie servo Tilt)
 
-horn10_x0 = mes_sts_H/2 + 3.1;     // 20,6 mm (+0,1 mm devant bout cannelure servo à 20,5 -> 0 interférence)
-horn10_x1 = 27.6;                  // face +X du palonnier (ép. 7,0 mm au moyeu / 4,6 mm au bossage biellette)
+disc10_x0 = mes_sts_H/2 + mes_sts_horn_g;   // 19,5 mm (dessous du disque alu cannelé)
+horn10_x0 = disc10_x0 + mes_sts_horn_h;     // 22,5 mm (manivelle imprimée plaquée sur la face du disque)
+horn10_x1 = 27.6;                  // face +X de la manivelle (ép. 5,1 mm)
 link10_x0 = 28.0;                  // +2,0 mm hors entonnoir Ø52 (r = 26,0) et +0,4 mm devant palonnier
 link10_x1 = 32.0;                  // épaisseur biellette 4,0 mm (+0,2 mm derrière guignol manchon à 32,2)
 
@@ -177,18 +185,25 @@ bt10_h    = 4.0;                   // épaisseur bride plate (haut 212,6 mm)
 
 module servo_tilt10() en_pan10() {
     translate([-mes_sts_H/2, tilt10_y0, tilt10_z0]) cube([mes_sts_H, mes_sts_L, mes_sts_W]);
-    translate([mes_sts_H/2, tilt10_sy, tilt10_sz]) rotate([0, 90, 0]) cylinder(d = 6.0, h = 3.0, $fn = 24);
+    translate([mes_sts_H/2, tilt10_sy, tilt10_sz]) rotate([0, 90, 0]) cylinder(d = 5.9, h = mes_sts_spl, $fn = 24);
 }
 
+module disque_tilt10() en_pan10()   // disque alu cannelé du STS3215 Tilt (trous à 45°, dégage la vis de biellette)
+    translate([disc10_x0, tilt10_sy, tilt10_sz]) rotate([tilt_deg10, 0, 0]) rotate([0, 90, 0]) disque_sts10(45);
+
 module palonnier_servo10() en_pan10() {
-    // Palonnier imprimé sur la sortie du STS3215 Tilt (r = 14 mm vers -Y ; face +X à 27,6)
+    // Manivelle imprimée vissée sur le disque alu par 4× M3×8 fraisées (r = 14 mm vers -Y ; face +X à 27,6)
     translate([horn10_x0, tilt10_sy, tilt10_sz]) rotate([tilt_deg10, 0, 0]) difference() {
         hull() {
-            rotate([0, 90, 0]) cylinder(d = 12.0, h = horn10_x1 - horn10_x0, $fn = 28);
+            rotate([0, 90, 0]) cylinder(d = 24.0, h = horn10_x1 - horn10_x0, $fn = 48);
             translate([0, -link10_r, 0]) rotate([0, 90, 0]) cylinder(d = 9.2, h = horn10_x1 - horn10_x0, $fn = 28);
         }
-        // Vis centrale M3 sur arbre servo + taraudage Ø2,6 pour vis M3×8 de biellette (prof. 4,5 mm depuis face +X)
-        translate([-1, 0, 0]) rotate([0, 90, 0]) cylinder(d = 3.2, h = horn10_x1 - horn10_x0 + 2, $fn = 20);
+        // Accès Ø7 à la vis centrale du disque + 4 passages M3 fraisés affleurants + trou Ø2,6 de la vis M3×8 de biellette
+        translate([-1, 0, 0]) rotate([0, 90, 0]) cylinder(d = 7.0, h = horn10_x1 - horn10_x0 + 2, $fn = 24);
+        for (a = [45:90:315]) translate([0, 8*cos(a), 8*sin(a)]) rotate([0, 90, 0]) {
+            translate([0, 0, -1]) cylinder(d = 3.4, h = horn10_x1 - horn10_x0 + 2, $fn = 20);
+            translate([0, 0, horn10_x1 - horn10_x0 - 1.75]) cylinder(d1 = 3.4, d2 = 6.6, h = 1.76, $fn = 24);
+        }
         translate([-1, -link10_r, 0]) rotate([0, 90, 0]) cylinder(d = 2.6, h = horn10_x1 - horn10_x0 + 2, $fn = 20);
     }
 }
@@ -264,6 +279,8 @@ module etrier10() en_pan10() {
         // Dégagement net du STS3215 Tilt
         translate([-mes_sts_H/2 - 0.3, tilt10_y0 - 0.3, tilt10_z0])
             cube([mes_sts_H + 0.6, mes_sts_L + 0.6, mes_sts_W + 2.0]);
+        // Bord +X de la semelle rogné sous le disque alu du servo Tilt (rayon 12 : passe 0,45 mm au-dessus de zt10)
+        translate([mes_sts_H/2 + 0.3, pan_y10 + 11.5, yb10 - 1.0]) cube([3.0, 40.0, trav_h10 + 3.0]);
         // 2 trous filetés Ø2,6 dans les colonnettes pour vis M3×10 de bride_tilt10 (prof. 10 mm)
         for (sx = [-1, 1]) translate([sx * bt10_x, bt10_y, bt10_z0 - 10.0]) cylinder(d = 2.6, h = 11.0, $fn = 16);
     }
@@ -283,6 +300,9 @@ module vis10_esc() {
 module vis10_etrier() {
     for (a = [0:90:270]) vis_m3("etrier sur palonnier orientation v10", [8*cos(a), pan_y10 + 8*sin(a), zt10], [0, 0, -1], 12, "fraisee");
     for (sx = [-1, 1]) vis_m3("bride servo inclinaison v10", [sx * bt10_x, bt10_y, bt10_z0 + bt10_h], [0, 0, -1], 10, "cyl", 2.5);
+}
+module vis10_manivelle() {   // 4× M3×8 fraisées : manivelle imprimée -> disque alu cannelé (à l'établi, avant de poser le servo)
+    for (a = [45:90:315]) vis_m3("manivelle sur disque alu v10", [horn10_x1, tilt10_sy + 8*cos(a), tilt10_sz + 8*sin(a)], [-1, 0, 0], 8, "fraisee");
 }
 module vis10_biellette() {
     // 2× M3×8 tête bombée du parallélogramme 1:1 (têtes côté +X, vissées dans palonnier et biellette)

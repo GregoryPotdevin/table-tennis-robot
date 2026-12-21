@@ -20,7 +20,7 @@ INSERT_L = 4.0                       # longueur des inserts M3 (4 à 5 mm : À M
 R_BALLE = 20.3
 V10 = os.path.basename(P) == 'parts10'
 VIS_PIECES = {'forkvis', 'hornvis', 'srvvis', 'escvis', 'axlevis', 'headvis', 'basevis', 'linkvis'}
-ACHAT = {'horn', 'panmotor', 'escnut', 'servo', 'esc', 'motor', 'nfc', 'proxtir', 'prox', 'feedprox'} if not V10 else {'panmotor', 'escnut', 'pannut', 'servo', 'esc', 'motor', 'proxtir', 'prox', 'feedprox'}   # pas imprimées : pas de contrôle de paroi (en v10 horn est imprimé !)
+ACHAT = {'horn', 'panmotor', 'escnut', 'servo', 'esc', 'motor', 'nfc', 'proxtir', 'prox', 'feedprox'} if not V10 else {'horndisc', 'panmotor', 'escnut', 'pannut', 'servo', 'esc', 'motor', 'proxtir', 'prox', 'feedprox'}   # pas imprimées : pas de contrôle de paroi (en v10 horn est imprimé !)
 IGNORE = {'tyre', 'hub', 'clamp', 'crank', 'plate', 'clip', 'clipfix', 'clippan', 'cliptilt', 'grommet'}
 TETE_H = {'cyl': 3.0, 'bombee': 1.65, 'fraisee': 0.0, 'aucune': 0.0}
 TILT = {'servo', 'srvvis', 'esc', 'escsup', 'escvis', 'escnut', 'headvis', 'frame', 'front', 'sleeve', 'ringn', 'prox', 'mplate',
@@ -52,7 +52,8 @@ ETAPE = {
     'ESC fraisee v10': ({'escsup', 'esc'}, None),
     'etrier sur palonnier orientation v10': ({'fork', 'panmotor'}, None),
     'bride servo inclinaison v10': ({'fork', 'servo', 'tiltclamp', 'panmotor', 'elbow'}, None),
-    'biellette pied v10': ({'servo', 'horn', 'link'}, None),
+    'manivelle sur disque alu v10': ({'servo', 'horn', 'horndisc'}, None),         # à l'établi, avant la biellette
+    'biellette pied v10': ({'servo', 'horn', 'horndisc', 'link'}, None),
     'biellette tete v10': (None, None),
     'pivots sans tete v10': (None, None),
     'pince servo orientation v10': ({'elbow', 'panmotor', 'pannut'}, None),

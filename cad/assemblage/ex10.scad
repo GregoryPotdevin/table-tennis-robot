@@ -56,6 +56,8 @@ if (which=="fork")      etrier10();
 if (which=="tiltclamp") bride_tilt10();
 if (which=="servo")     servo_tilt10();
 if (which=="horn")      palonnier_servo10();
+if (which=="horndisc")  disque_tilt10();
+if (which=="hornvis")   vis10_manivelle();
 if (which=="link")      biellette_tilt10();
 if (which=="axle")      axes_pivots10();
 
@@ -68,4 +70,4 @@ if (which=="axlevis")   vis10_pivots();
 if (which=="basevis")   vis10_socle();
 
 // Échos « VIS; » de toutes les vis v0.10 (espaces volontaires : ignoré par export.py)
-if (which == "visall") { vis10_tete(); vis10_esc(); vis10_etrier(); vis10_biellette(); vis10_pivots(); vis10_socle(); }
+if (which == "visall") { vis10_tete(); vis10_esc(); vis10_etrier(); vis10_manivelle(); vis10_biellette(); vis10_pivots(); vis10_socle(); }

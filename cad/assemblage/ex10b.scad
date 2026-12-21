@@ -216,6 +216,8 @@ if (which=="fork")      etrier10();
 if (which=="tiltclamp") bride_tilt10();
 if (which=="servo")     servo_tilt10();
 if (which=="horn")      palonnier_servo10();
+if (which=="horndisc")  disque_tilt10();
+if (which=="hornvis")   vis10_manivelle();
 if (which=="link")      biellette_tilt10();
 if (which=="axle")      axes_pivots10();
 
@@ -240,4 +242,4 @@ if (which=="elec")      elec10b();
 if (which=="nfc")       nfc_socle10b();
 if (which == "comframe") com_frame10b();
 if (which == "comnet")   com_net10b();
-if (which == "visall") { vis10_tete(); vis10_esc(); vis10_etrier(); vis10_biellette(); vis10_pivots(); vis10_socle(); }
+if (which == "visall") { vis10_tete(); vis10_esc(); vis10_etrier(); vis10_manivelle(); vis10_biellette(); vis10_pivots(); vis10_socle(); }

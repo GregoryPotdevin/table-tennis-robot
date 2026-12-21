@@ -4,12 +4,13 @@ from trimesh.transformations import rotation_matrix as R
 _PD = os.path.basename(os.environ.get('PARTS', 'parts9'))
 V10 = _PD in ('parts10', 'parts10g', 'parts10b')
 PAN={'fork','forkr','forkvis','axle','axlevis','horn','hornvis','clippan'} if not V10 else {'fork','forkvis','tiltclamp','axle','axlevis','servo'}
-HORN={'horn'} if V10 else set()
+HORN={'horn','horndisc','hornvis'} if V10 else set()
 LINK={'link','linkvis'} if V10 else set()
 TILT={'servo','srvvis','esc','escsup','escvis','escnut','headvis','frame','front','sleeve','gate','ringn','prox','hub','tyre','clamp','mplate','motor','cliptilt','nfc','nfcclip','proxtir','suptir'} if not V10 else {'esc','escsup','escvis','escnut','headvis','frame','front','sleeve','ringn','prox','hub','tyre','clamp','mplate','motor','shim','proxtir','suptir'}
 OKP={frozenset(p) for p in [('axle','sleeve'),('panring','column'),('elbow','column'),('panring','support'),('panring','belt'),('elbow','droptube'),('panring','droptube'),('clippan','fork'),('cliptilt','sleeve'),('axle','fork'),('servo','horn'),('clipfix','support'),('panring','clipfix'),('panring','hall'),('panmotor','fork'),('ptfe','fork'),('panmotor','forkvis'),('hornvis','servo')]}
 if V10:
-    OKP |= {frozenset(p) for p in [('horn','link'),('horn','linkvis'),('link','sleeve'),('linkvis','sleeve'),('servo','linkvis')]}
+    OKP |= {frozenset(p) for p in [('horn','link'),('horn','linkvis'),('link','sleeve'),('linkvis','sleeve'),('servo','linkvis'),('servo','horndisc'),('hornvis','link')]}
+    # ('servo','horn') reste permis : la manivelle tourne autour du bout de la cannelure (même axe) ; jeu au boîtier : ctrl_liaison.py
 out={}
 _F={}
 try:   # libigl (pip install libigl) : distance signée exacte par arbre AABB en C++, ~100x plus rapide que trimesh
