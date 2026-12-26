@@ -1,4 +1,6 @@
 // =====================================================================
+//  ATTENTION (26/12) : la roue à 4 bras à bras droits et le pied de cette version ne montent PAS les balles (elles se coincent à l'entrée du pied,
+//  outils/ctrl_montee.py). Ne pas les imprimer. La roue à crochets de la v0.9 (roue9 + pied9(crochet = true)) n'est pas validée ici.
 //  v0.10b « Option B : Tête Micro-3R + Cardan 12 V + Filet du commerce (SANS gouttières) »
 //  - Réutilise à 100 % la tête v0.10 (3× 2207 1500 KV, roues Ø38, mini ESC 20×20),
 //    le cardan symétrique 12 V (2× STS3215, tilt centré X=0, parallélogramme 1:1)

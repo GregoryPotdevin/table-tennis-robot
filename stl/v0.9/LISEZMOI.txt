@@ -37,6 +37,13 @@ Toutes les pièces sont déjà posées dans le bon sens. PETG, couche 0,20 mm. D
  - PLUS BESOIN : roulement 61810, NEMA17, TMC2209, courroie, capteur Hall, tube PVC, couronne,
    capot de la roue, capot du servo d'orientation, cales sous le seau, servo à support en U
 
+ROUE À 4 BRAS ET PIED-COLONNE REDESSINÉS LE 26/12 : ne plus imprimer les anciens
+ - Avec les anciens, la simulation de contact montre que la balle se coince entre le bras et le haut de l'entrée du pied, ou ne monte pas.
+ - roue_4bras : bout de bras en crochet relevé (Ø hors tout 81,6). pied_colonne : bas de l'entrée au ras du fond de la chambre, rampe au-dessus
+   de l'entrée, fente des bras 1 mm plus longue. Les deux vont ensemble. Goulotte, équerre et moteur : inchangés.
+ - v0.9 avec seau SEULEMENT : pas pour la variante gouttière (v0.9g) ni pour la v0.10.
+ - À imprimer et à essayer EN PREMIER, avec la goulotte, l'équerre et 5 balles (étape « Pied-colonne » de la notice) : le vrai frottement n'est pas connu.
+
 CORRECTIONS DU 11/12 : contre-revue (outils/verifier.py contrôle maintenant impression, vis, parois, passage de la balle)
  - pied_colonne : entrée de la balle oblongue (Ø43 allongé de 15 mm vers le haut, jusqu'à la chambre) : la goulotte
    arrivait ≈ 10 mm trop haut et la balle butait (passage libre 15,7 mm de rayon -> 20,9). La goulotte se pose BOUT À BOUT

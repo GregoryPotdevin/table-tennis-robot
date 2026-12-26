@@ -17,10 +17,12 @@ Un lanceur de balles à 3 roues, fait maison. Il donne de l'effet (lift, coupé,
 Le coude et la colonne sont fixes. Seule la tête bouge, sur un petit étrier :
 - **orientation** : l'étrier tourne de ±20° sur le palonnier d'un servo 20 kg, vissé sous lui ;
 - **inclinaison** : un 2e servo 20 kg est embarqué sur la tête, coaxial à l'axe, dans un berceau du manchon collé au dos de la tête ; sa sortie est le pivot droit (palonnier alu vissé sur l'étrier), un pivot Ø8 (bloqué dans l'étrier par une vis sans tête M3) fait le côté gauche. Prise directe, sans tringlerie ;
-- **alimentation en balles** : un seau et un plateau à 3 alvéoles tourné par un servo treuil, puis une goulotte jusqu'au pied-colonne (coudes remontés pour que la balle du trou, file pleine, soit soulevée par le plateau au lieu d'être coincée ; capteur « goulotte pleine » en option). Une roue à 4 bras (JGA25, 30 tr/min) monte les balles une par une jusqu'à la tête ;
+- **alimentation en balles** : un seau et un plateau à 3 alvéoles tourné par un servo treuil, puis une goulotte jusqu'au pied-colonne (coudes remontés pour que la balle du trou, file pleine, soit soulevée par le plateau au lieu d'être coincée ; capteur « goulotte pleine » en option). Une roue à 4 bras en crochet (JGA25, 30 tr/min) monte les balles une par une jusqu'à la tête. Roue et pied-colonne ont été **redessinés le 26/12** : avec les anciens, la balle se coinçait à l'entrée du pied (simulation de contact, `outils/ctrl_montee.py`). Pas encore essayé avec de vraies pièces : la notice donne un essai avec 5 balles à faire en premier ;
 - **tête** : 3 moteurs A2212 1000 KV à 120°, des moyeux imprimés et une bande TPU (ou une chambre à air). Un ESC 4-en-1 les commande en DShot, Un capteur TCRT5000 sur le manchon voit la balle prête, un 2e, caché devant les roues, la voit sortir (comptage, ratés, bourrage).
 
 ### Variante gouttière (v0.9g)
+
+> **Ne pas imprimer sa roue à 4 bras ni son pied-colonne pour l'instant** : ils ne montent pas les balles dans la simulation, et la nouvelle roue de la v0.9 ne convient pas à sa goulotte. Même chose pour la v0.10 et ses socles 10g et 10b (`cad/assemblage/ex10*.scad`). Les STL de `stl/v0.9/` ne valent que pour la v0.9 avec seau.
 
 La même tête, le même étrier et le même coude, au même endroit, mais le robot se pince au bout de la table : deux gouttières plaquées sous le plateau ramassent les balles et les amènent à une jonction centrale ; une étoile (servo 360°) les fait tomber dans le pied, sous la table, et une rehausse les remonte jusqu'au coude. Plus de seau à vider. Modèle : `cad/assemblage/ex9g.scad`, trajet de la balle : `outils/ramp9g.py`. C'est, avec la v0.9, la seule variante gardée (la variante filet v0.9f est abandonnée).
 
@@ -68,6 +70,7 @@ python3 export.py 9      # régénère l'assemblage v0.9 pièce par pièce dans 
 python3 interf9.py       # chaque paire de pièces : aucune ne doit en pénétrer une autre
 python3 sweep9.py        # balayage orientation ±20° × inclinaison −15..+20° : jeux minimum
 python3 ballpath9.py     # trajet de la balle (Ø40) à travers coude et tête, à chaque position
+python3 ctrl_montee.py                              # la roue à 4 bras monte les balles sans coincer (~35 s ; --temoin : l'ancienne roue est refusée)
 python3 cables.py && ONLY=v9 python3 check_cables.py   # câbles et boucles de service
 python3 ctrl_colliers.py                             # colliers et bouts des boucles sur toute la course
 python3 sim.py           # masses, couples des servos, trajectoires

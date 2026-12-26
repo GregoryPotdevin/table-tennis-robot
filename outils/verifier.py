@@ -4,7 +4,7 @@ Usage : cd outils && python3 verifier.py [--sans-export] [--sans-page]
 Code de sortie 1 si un contrôle échoue. Trois verdicts : ✅, ⚠️ (à surveiller, sans échec : cotes « en attente de mesure »,
 fichiers à redéposer dans l'artefact), ❌.
 Contrôles de fabrication (lancés en parallèle, une ligne OK / AVERT / ECHEC par constat) :
-  ctrl_impression (a, c) · ctrl_telechargements (b) · ctrl_vis (c trous, d, e) · ctrl_balle (f) · ctrl_coherence (g)."""
+  ctrl_impression (a, c) · ctrl_telechargements (b) · ctrl_vis (c trous, d, e) · ctrl_balle (f) · ctrl_coherence (g) · ctrl_montee (la roue à 4 bras monte vraiment les balles)."""
 import subprocess, sys, os, json, re, time
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 JEU_MIN = 1.5            # mm, jeu minimal entre pièces mobiles (sweep9)
@@ -94,6 +94,8 @@ if '--v10' in sys.argv:
 
     _run_ctrl('python3 ctrl_balle.py', 'Passage de la balle v0.10, vraies parois (ctrl_balle)', env={'PARTS': 'parts10'})
     _run_ctrl('python3 ctrl_mobiles.py', 'Pièces tournantes & cales v0.10 (ctrl_mobiles)', env={'PARTS': 'parts10'})
+    _run_ctrl('python3 ctrl_montee.py', "Montée des balles v0.10 (ctrl_montee) : défaut connu, roue et pied à ne pas imprimer", env={'PARTS': 'parts10'})
+    note('Montée des balles v0.10g et v0.10b', 'avert', 'NON SIMULÉE : même roue à bras droits que la v0.10, donc sans doute le même défaut ; roue et pied à ne pas imprimer')
     _run_ctrl('python3 ctrl_liaison.py', 'Transmission servo -> disque -> pièce v0.10 (ctrl_liaison)', env={'PARTS': 'parts10'})
     _run_ctrl('python3 ctrl_vis.py', 'Vis v0.10 : prise, fond, parois, accès outil (ctrl_vis)',
               env={'PARTS': 'parts10', 'SCAD': '../cad/assemblage/ex10.scad'})
@@ -206,6 +208,17 @@ lancer('ctrl_vis', 'Vis : prise, fond, têtes, matière autour des trous, accès
 lancer('ctrl_impression', 'Impression : plateau, appui, surplombs, parois (ctrl_impression)')
 lancer('ctrl_balle', 'Passage de la balle, vraies parois (ctrl_balle)')
 lancer('ctrl_coherence', 'Broches config.h ↔ notice, cotes des servos (ctrl_coherence)')
+
+# montée des balles par la roue à 4 bras : v0.9 (doit passer), témoin (l'ancienne roue doit être refusée), v0.9g (défaut connu, affiché)
+def montee(titre, args='', connu=False, **env):
+    p = run(f'python3 ctrl_montee.py {args}', env=env)
+    l = [x.split(' ', 1) for x in p.stdout.splitlines() if x.split(' ', 1)[0] in ('OK', 'ECHEC')]
+    ok = p.returncode == 0 and bool(l) and all(x[0] == 'OK' for x in l)
+    d = ' ; '.join(x[1] for x in l)[:400] or (p.stderr or p.stdout)[-300:]
+    note(titre, True if ok else 'avert' if connu and l else False, d if ok or not connu else 'DÉFAUT CONNU, roue et pied à ne pas imprimer : ' + d)
+montee('Montée des balles v0.9 (ctrl_montee)', PARTS='parts9')
+montee("Montée : l'ancienne roue est refusée (ctrl_montee --temoin)", '--temoin', PARTS='parts9')
+montee('Montée des balles v0.9g (ctrl_montee)', connu=True, PARTS='parts9g')
 
 # 6. STL du dépôt = modèle
 p = run('python3 stl_check.py')

@@ -7,13 +7,18 @@ ECHEC si la roue cale, si un bras ne monte pas sa balle, ou si le couple nécess
 Le solveur 3D complet (tête comprise) donne le même résultat jusqu'à un frottement de 0,45 ; à 0,5 il voit encore de rares coincements,
 que la marche arrière du firmware libère : ce contrôle plan est un peu optimiste à cette valeur extrême.
 Limites : balle et pièces rigides (contact élastique), pas de tolérance en x, tête remplacée par une charge de 0,2 à 1,2 N sur la file.
-Usage : cd outils && PARTS=parts9 python3 ctrl_montee.py   (parts9, parts10, parts9g ; ROUE=fichier.stl essaie une autre roue)."""
+Mesure aussi le jeu entre la roue et les pièces fixes sur 360° (1 mm mini, comme ctrl_mobiles).
+Usage : cd outils && PARTS=parts9 python3 ctrl_montee.py   (parts9, parts10, parts9g ; ROUE=fichier.stl essaie une autre roue).
+  python3 ctrl_montee.py --temoin : contrôle du contrôle, l'ancienne roue à bras droits doit être REFUSÉE (code 1 si elle passe).
+État au 26/12 : v0.9 OK (roue à crochets) ; v0.9g et v0.10 ECHEC (ancienne roue) : ne pas imprimer leur roue ni leur pied."""
 import math, os, sys, multiprocessing as mp
 import numpy as np, trimesh, igl, shapely
 from numba import njit
+TEMOIN = '--temoin' in sys.argv
 D = os.environ.get('PARTS', 'parts9'); TAG = os.path.basename(D.rstrip('/'))
 CY, CZ = 32.0, 45.0                      # axe de la roue dans le repère du pied (wh_c)
 COUPLE, COUPLE_MAX, TR_MIN, T_FIN, N_CAS = 0.4, 0.3, 30.0, 2.8, 150
+JEU_MIN = 1.0                            # mm, pièces lentes (ctrl_mobiles)
 G9 = TAG == 'parts9g'                    # variante gouttière : pied tourné de 180° et 153 mm plus bas, balles lâchées en y = -57
 HY, HZ = (-57.0, 118.0) if G9 else (-81.0, 118.0)
 H = 0.5
@@ -23,6 +28,19 @@ def charge(n, f=None):
     if G9 and not f:
         m.apply_transform(trimesh.transformations.rotation_matrix(math.pi, [0, 0, 1])); m.apply_translation([0, 0, 153])
     return m
+def jeu360():                            # jeu roue / pièces fixes sur un tour
+    w = charge('crank', os.environ.get('ROUE')); p = np.asarray(trimesh.sample.sample_surface_even(w, 5000, seed=1)[0]); p = np.r_[p, w.vertices]; pire = (9e9, '', 0)
+    p = p[p[:, 0] < 3.5]                 # le moyeu traverse exprès l'équerre et le passage Ø16
+    for n in ('foot', 'chute', 'bracket', 'top', 'base', 'junction'):
+        if not os.path.exists(f'{D}/{n}_0.stl'): continue
+        m = charge(n); q = []
+        for a in range(0, 360, 4):
+            c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); y, z = p[:, 1] - CY, p[:, 2] - CZ
+            q.append(np.c_[p[:, 0], CY + c * y - s * z, CZ + s * y + c * z])
+        d = igl.signed_distance(np.concatenate(q), np.asarray(m.vertices, float), np.asarray(m.faces, np.int64), sign_type=igl.SIGNED_DISTANCE_TYPE_FAST_WINDING_NUMBER)[0]
+        i = int(np.argmin(d))
+        if d[i] < pire[0]: pire = (float(d[i]), n, i // len(p) * 4)
+    return pire
 def murs(ms):                            # distance signée 3D aux parois, dans le plan x = 0
     y, z = np.arange(-120, 45, H), np.arange(-10, 150, H)
     q = np.stack(np.meshgrid(y, z, indexing='ij'), -1).reshape(-1, 2); q = np.c_[np.full(len(q), 1e-3), q]
@@ -121,17 +139,26 @@ def un(c):
     return c, tr[-1, 0] - tr[-200, 0] < .05, tours, mont, float(np.percentile(q, 99))
 
 if __name__ == '__main__':
-    M = murs([charge(n) for n in ('foot', 'chute', 'top', 'bowl', 'junction') if os.path.exists(f'{D}/{n}_0.stl')]); W = roue(charge('crank', os.environ.get('ROUE')))
+    M = murs([charge(n) for n in ('foot', 'chute', 'top', 'bowl', 'junction') if os.path.exists(f'{D}/{n}_0.stl')]); W = None
+    if TEMOIN:                           # ancienne roue (celle de la v0.9g, ramenée dans le repère du pied) sur le pied testé
+        G9 = True; D0, D = D, 'parts9g'; W = roue(charge('crank')); D = D0; G9 = False
+    else: W = roue(charge('crank', os.environ.get('ROUE')))
     un((.2, 40., 0, 0, .1, -47., 0., 0.))                                       # compile avant de lancer les processus
-    with mp.get_context('fork').Pool() as pool: R = pool.map(un, cas(), chunksize=2)
+    with mp.get_context('fork').Pool() as pool: R = pool.map(un, cas()[:40] if TEMOIN else cas(), chunksize=2)
     nom = lambda c: f'frottement {c[0]}, balle Ø{c[1]:.1f}, roue {c[2]:+.1f}/{c[3]:+.1f} mm, départ {c[5]:.0f}°'
     cale = [r for r in R if r[1]]
     rate = [r for r in R if not r[1] and r[3] < math.floor(4 * r[2]) - 1]     # le premier et le dernier bras peuvent être en cours de montée
     fort = [r for r in R if not r[1] and r[4] > COUPLE_MAX]
+    if TEMOIN:
+        ko = len(cale) + len(rate) + len(fort)
+        print(f"{'OK' if ko else 'ECHEC'} témoin ({TAG}) : l'ancienne roue à bras droits est {'refusée' if ko else 'ACCEPTÉE : le contrôle ne vaut plus rien'} ({len(cale)} blocages, {len(rate)} balles non montées sur {len(R)} cas)")
+        sys.exit(0 if ko else 1)
+    jeu = jeu360(); serre = jeu[0] < JEU_MIN - .02
+    if serre: print(f'ECHEC roue à 4 bras ({TAG}) : jeu {jeu[0]:.2f} mm avec {jeu[1]} à {jeu[2]}° (min {JEU_MIN})')
     if cale: print(f'ECHEC roue à 4 bras ({TAG}) : cale dans {len(cale)} cas sur {len(R)} (ex. {nom(cale[0][0])}) : la balle se coince')
     if rate: print(f'ECHEC roue à 4 bras ({TAG}) : balle non montée dans {len(rate)} cas sur {len(R)} (ex. {nom(rate[0][0])} : {rate[0][3]} balles en {rate[0][2]:.1f} tour)')
     if fort: print(f'ECHEC roue à 4 bras ({TAG}) : couple > {COUPLE_MAX} N·m dans {len(fort)} cas sur {len(R)} (maxi {max(r[4] for r in fort):.2f})')
     if not (cale or rate or fort):
         print(f'OK roue à 4 bras ({TAG}) : monte une balle par bras dans {len(R)} cas (frottement 0,1 à 0,5, Ø39,8 à 40,6, reprise et marche arrière), '
-              f'couple {np.median([r[4] for r in R]):.2f} N·m, maxi {max(r[4] for r in R):.2f}')
-    sys.exit(1 if cale or rate or fort else 0)
+              f'couple {np.median([r[4] for r in R]):.2f} N·m, maxi {max(r[4] for r in R):.2f} (limite {COUPLE_MAX}), jeu sur 360° {jeu[0]:.2f} mm ({jeu[1]})')
+    sys.exit(1 if cale or rate or fort or serre else 0)

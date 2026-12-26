@@ -51,6 +51,6 @@ if (which=="basevis") vis9_socle();     // 11/12 : vis des pattes du servo d'ori
 // échos « VIS; » de toutes les vis (outils/ctrl_vis.py) ; écrit avec des espaces : export.py ne l'exporte pas
 if (which == "visall") { vis9_palonnier(); vis9_servo(); vis9_etrier(); vis9_esc(); vis9_pivot(); vis9_tete(); vis9_socle(); }
 
-if (which=="foot") pied9();
+if (which=="foot") pied9(crochet = true);
 if (which=="elbow") coude9b();
 if (which=="bracket") translate([20, 22, 0]) equerre9();

@@ -1,7 +1,7 @@
 include <../tete/systeme_v9.scad>
 which = "x";
 module bed() { children(); }
-if (which=="pied_colonne")      pied9();
+if (which=="pied_colonne")      pied9(crochet = true);
 if (which=="coude_support")     translate([0,0,-skirt_z]) coude9b();
 if (which=="etrier")            translate([0,0,-yb]) etrier9();
 if (which=="etrier_bras_droit") etrier9_bras_imp();   // 10/12 : couché sur sa face intérieure, sans supports
