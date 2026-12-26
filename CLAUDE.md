@@ -10,7 +10,7 @@ Après TOUTE modification d'un `.scad` :
 2. `python3 interf9.py` doit n'afficher **aucune ligne**. Un axe, une vis ou une pièce qui passe dans du plein est un défaut, pas un « contact attendu » ;
 3. `python3 sweep9.py` : aucune collision, et le jeu minimum signalé doit rester supérieur ou égal à 1,5 mm ;
 4. `python3 ballpath9.py` : la balle passe à toutes les positions ;
-5. `python3 cables.py && ONLY=v9 python3 check_cables.py` ;
+5. `python3 cables.py && ONLY=v9 python3 check_cables.py && python3 ctrl_colliers.py` ;
 6. régénère les STL **depuis le même modèle** (`cad/assemblage/v09_impression.scad`, ou `rotate([-90,0,0]) manchon_v4()` pour le manchon) et compare les volumes avec ceux de `stl/`. Un écart signifie un fichier périmé ;
 7. `python3 build.py && python3 gen.py` pour la vue 3D (`site/`).
 

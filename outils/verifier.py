@@ -198,6 +198,9 @@ p1 = run('python3 cables.py'); p2 = run('python3 check_cables.py', env={'ONLY': 
 ok = p1.returncode == 0 and p2.returncode == 0 and 'v9 OK' in p2.stdout
 note('Câbles (cables + check_cables)', ok, f'{len(json.load(open("site/cables.json"))["v9"]["cables"])} câbles, boucles d\'orientation et d\'inclinaison' if ok else (p2.stdout + p2.stderr)[-300:])
 
+p = run('python3 ctrl_colliers.py')   # colliers et bouts des boucles, que check_cables ignore
+note('Colliers et boucles sur toute la course (ctrl_colliers)', p.returncode == 0, (p.stdout.strip().splitlines() or [p.stderr[-300:]])[-1][:300])
+
 # contrôles de fabrication indépendants des étapes suivantes : en parallèle, pendant stl_check, la vue 3D et la page (après cables.py, qui écrit ses attaches dans parts9/)
 lancer('ctrl_vis', 'Vis : prise, fond, têtes, matière autour des trous, accès outil (ctrl_vis)')
 lancer('ctrl_impression', 'Impression : plateau, appui, surplombs, parois (ctrl_impression)')

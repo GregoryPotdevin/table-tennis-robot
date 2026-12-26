@@ -172,8 +172,8 @@ def st8():
     return out
 # ---------------- v0.9 : coude fixe, étrier tournant autour de (0, 40), tête à z 232 ----------------
 G9 = [45, 40, 95]         # passe-fil de la planche : à droite depuis le 9/12 (il était en x -45)
-A9 = [38, 58, 170]        # clip fixe : derrière la paroi droite du coude (ex-capot du servo d'orientation)
-R9 = [30, 53.5, 188]      # clip tournant : collé sur la face arrière de la traverse de l'étrier (y 50), à côté du bras droit (10/12)
+A9 = [47.5, 43, 152]      # clip fixe : plaqué contre la FACE DROITE du coude (26/12 : en [38, 58, 170] le cadre tapait dedans, tête à droite et vers le bas)
+R9 = [34, 53.8, 186]      # clip tournant : collé sur la face de la traverse de l'étrier côté tête (y 50), sous le bras droit
 # 9/12 : le servo d'inclinaison est embarqué sur la tête (côté droit) ; la boucle d'inclinaison passe donc À GAUCHE
 # (le côté droit du dos de la tête est pris par le servo et son berceau) : le faisceau longe la traverse vers le bras gauche.
 P19 = [-44, 63, 207]      # clip sur le bras gauche de l'étrier, sous l'axe
@@ -229,7 +229,7 @@ def st9():
      dict(id="feedp", n="ESP32 → capteur « goulotte pleine » (OPTION, TCRT5000, signal G10)", c="s", r=1.2, P=[top(b["esp"], .6, .3), [40, -128, 30], [52, -70, 30], [46, -56, 50], [41, -50, 63], [39.6, -49.5, 65]], fix="Option : câble Dupont 3 fils court, de la platine au capteur vissé sur le flanc droit de la goulotte (sous la planche). Sans capteur, le plateau tourne par cycles (voir la notice)."),
      dict(id="lvl", n="ESP32 → capteur de niveau (plus tard)", c="s", r=1.1, P=[top(b["esp"], .3, .5, 3)] + H + [[62, 30, 104], [110, 0, 104], [122, -90, 104], [122, -140, 110], [121, -150, 140]], fix="Par le passe-fil, puis colliers adhésifs sur la planche (côté droit) et le seau."),
      dict(id="srvpan", n="Servo d'orientation : 6 V + signal ESP32 (G15)", c="s", r=1.4, P=[top(b["buck6"], .5), [55, -150, 30]] + H + [[46, 52, 125], [32, 57, 137], [20, 53, 141]], fix="Rallonge servo dans le faisceau jusqu'au passe-fil, puis 1 collier sur la plaque du coude."),
-     dict(id="harn", n="Faisceau vers la tête (gaine tressée)", c="h", r=3.6, P=[top(b["esp"], .85, .3, 3)] + H + [[45, 54, 135], [41, 60, 158], A9], fix="15 V + masse, 6 V servo, 3 DShot, signal servo d'inclinaison, 2 TCRT5000 (balle prête G38, tir G11), lecteur NFC (SDA G16, SCL G17 ; 3,3 V partagé avec les TCRT5000). Passe-fil de la planche (à droite), puis droit vers le clip derrière la paroi droite du coude."),
+     dict(id="harn", n="Faisceau vers la tête (gaine tressée)", c="h", r=3.6, P=[top(b["esp"], .85, .3, 3)] + H + [[46.5, 42, 130], A9], fix="15 V + masse, 6 V servo, 3 DShot, signal servo d'inclinaison, 2 TCRT5000 (balle prête G38, tir G11), lecteur NFC (SDA G16, SCL G17 ; 3,3 V partagé avec les TCRT5000). Passe-fil de la planche (à droite), puis tout droit vers le haut jusqu'au collier plaqué contre la face droite du coude, à mi-hauteur (centre du collier 47 mm au-dessus de la planche, au milieu de la largeur de la face). Pas sur l'arête ni devant le coude : le cadre de la tête y passe quand elle tourne à droite vers le bas."),
     ]
     for c in out:                          # traversée verticale du passe-fil de la planche
         P = [list(p) for p in c["P"]]
@@ -245,13 +245,15 @@ LOOPS = {
  "v6": dict(pan=dict(A=flip(A), R=flip(Rp)), tilt=dict(P1=flip(P1), P2=flip(P2), oz=200, sag=[-10, 0, 16])),
 }
 LOOPS["v7"] = LOOPS["v5"]; LOOPS["v8"] = LOOPS["v5"]
-LOOPS["v9"] = dict(pan=dict(A=A9, R=R9, C=[0, 40], rad=40), tilt=dict(P1=P19, P2=P29, oz=232, sag=[-8, 0, -10], C=[0, 40]))   # 9/12 : boucle à gauche
+LOOPS["v9"] = dict(pan=dict(A=A9, R=R9, C=[0, 40], rad=51), tilt=dict(P1=P19, P2=P29, oz=232, sag=[-8, 0, -10], C=[0, 40]))   # 9/12 : boucle à gauche
 
 # ---------------- maillages des cartes et fixations ----------------
 def box(a, b): m = trimesh.creation.box(extents=np.array(b) - np.array(a)); m.apply_translation((np.array(a) + np.array(b)) / 2); return m
 def ring(p, t, rr, w=1.6):
     m = trimesh.creation.torus(major_radius=rr, minor_radius=w / 2, major_sections=24, minor_sections=8)
     m.apply_transform(trimesh.geometry.align_vectors([0, 0, 1], t / np.linalg.norm(t))); m.apply_translation(p); return m
+def clip_fixe(ver, a):   # v0.9 : plaqué contre la face droite du coude, le faisceau y monte à la verticale
+    return ring(np.array(a, float), np.array([0, 0, 1.] if ver == "v9" else [1., 0, 0]), 5.5, 2.4)
 def clips_for(cs, every):
     out = []
     for c in cs:
@@ -276,7 +278,7 @@ for ver, d, B in (("v5", "parts", B5), ("v6", "parts6", B6), ("v7", "parts7", B7
     G = {"v5": [-45, 40, 133], "v6": [-78, -100, 62], "v7": [-45, 40, 95], "v8": [-45, 40, 95], "v9": G9}[ver]
     ring(np.array(G, float), np.array([0, 0, 1.]), 6.5, 3.4).export(f"{d}/grommet_0.stl")
     pa = LOOPS[ver]["pan"]; ti = LOOPS[ver]["tilt"]
-    ring(np.array(pa["A"], float), np.array([1., 0, 0]), 5.5, 2.4).export(f"{d}/clipfix_0.stl")
+    clip_fixe(ver, pa["A"]).export(f"{d}/clipfix_0.stl")
     trimesh.util.concatenate([ring(np.array(pa["R"], float), np.array([1., 0, 0]), 5.5, 2.4), ring(np.array(ti["P1"], float), np.array([0, 1., 0]), 5.5, 2.4)]).export(f"{d}/clippan_0.stl")
     ring(np.array(ti["P2"], float), np.array([0, 1., 0]), 5.5, 2.4).export(f"{d}/cliptilt_0.stl")
 

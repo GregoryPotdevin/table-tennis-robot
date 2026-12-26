@@ -69,6 +69,7 @@ python3 interf9.py       # chaque paire de pièces : aucune ne doit en pénétre
 python3 sweep9.py        # balayage orientation ±20° × inclinaison −15..+20° : jeux minimum
 python3 ballpath9.py     # trajet de la balle (Ø40) à travers coude et tête, à chaque position
 python3 cables.py && ONLY=v9 python3 check_cables.py   # câbles et boucles de service
+python3 ctrl_colliers.py                             # colliers et bouts des boucles sur toute la course
 python3 sim.py           # masses, couples des servos, trajectoires
 python3 build.py && python3 gen.py                    # reconstruit site/
 python3 stl_check.py     # chaque STL de stl/ régénéré depuis le modèle : volumes identiques
