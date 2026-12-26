@@ -36,7 +36,9 @@ Bambu P2S, buse 0,4, couche 0,2, sans support. Les `plateau-*.3mf` de `stl/essai
 - 2 serre-joints, ou 8 vis à bois Ø3,5.
 
 ## Protocole
-Remplir la colonne d'abord. Balles neuves et usagées mélangées. À la main, viser 40 tr/min : 2 tours en 3 s. Ne jamais mettre les doigts dans la poche, le tube ou la bouche latérale quand la roue tourne.
+Remplir la colonne d'abord. Balles neuves et usagées mélangées. À la main, viser 40 tr/min : 2 tours en 3 s. Ne jamais mettre les doigts dans la poche, le tube ou la bouche latérale quand la roue tourne. Charger les balles manivelle arrêtée : son bras passe à 47 mm au-dessus du puits.
+
+La languette entre inclinée, pointe d'abord : l'essayer à vide avant de fermer le toit.
 
 | N° | Montage | À faire | À noter |
 |---|---|---|---|
