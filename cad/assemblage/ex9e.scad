@@ -65,7 +65,7 @@ if (which=="cradle") tiroir9();
 if (which=="tclamp") pinces7();
 if (which=="level") niveau7();
 
-if (which=="crank") roue8(0);
+if (which=="crank") roue9(0);
 if (which=="liftmotor") translate([24, wh_c[0], wh_c[1]]) rotate([0,90,0]) cylinder(d = 25, h = 50);
 if (which=="top") dessus9();
 if (which=="fork") etrier9();

@@ -46,7 +46,7 @@ if (which=="esc") esc9();
 // ---- pied v0.9, déplacé en bloc (plus bas et tourné) ----
 if (which=="foot") en_pied() pied9();
 if (which=="bracket") en_pied() translate([20, 22, 0]) equerre9();
-if (which=="crank") en_pied() roue8(0);
+if (which=="crank") en_pied() roue9(0);
 if (which=="liftmotor") en_pied() translate([24, wh_c[0], wh_c[1]]) rotate([0,90,0]) cylinder(d = 25, h = 50);
 if (which=="ir") en_pied() ir5();
 if (which=="elbow") coude9b();                      // coude : v0.9, à sa place
@@ -142,7 +142,8 @@ module etoile9g() { translate([j_x, j_y, j_f + 1]) difference() {               
     translate([0, 0, -1]) cylinder(d = 3.2, h = 20, $fn = 16);
 } }
 // goulotte : chute verticale sous le trou de la jonction, puis le tronçon d'entrée de la v0.9 (repère du pied)
-CHG = [[0, -57, j_f - 2 - z_p], [0, -57, 58], [0, -16, 48]];   // repère du pied (chambre à z 45) : même trajet dans le monde qu'avant le 9/12
+CHG = [[0, -57, j_f - 2 - z_p], [0, -57, 74], [0, -16, 48]];   // 26/12 : coude remonté de 58 à 74, la pente de 32° (14° avant) empêche la balle montée de reculer et de coincer (ctrl_montee.py)
+// repère du pied (chambre à z 45) : même trajet dans le monde qu'avant le 9/12
 module goulotte9g() { difference() { en_pied() tube3(CHG, 50, 44);
     en_pied() { translate([0, 0, col_bot - 1]) cylinder(d = col_id, h = 100);
         translate([0, 0, -1]) cylinder(d = 58.6, h = 160);

@@ -1,7 +1,7 @@
 // =====================================================================
 //  Assemblage v0.10 « Tête Micro-3R + Micro-Cardan 12 V » sur socle v0.9
 //  Socle 100 % inchangé de main (pied9, caisse, dessus9, seau9, goulotte9,
-//  plateau, roue8, equerre9, tiroir9, batterie7).
+//  plateau, roue9, equerre9, tiroir9, batterie7).
 //  Seuls la tête (3× 2207 1500 KV, roues Ø38, mini ESC 20×20) et le cardan
 //  (coude10, etrier10 symétrique 82 mm, 2× STS3215 12 V, parallélogramme 1:1)
 //  sont nouveaux.
@@ -23,7 +23,7 @@ if (which=="battery")   batterie7();
 if (which=="cradle")    tiroir9();
 if (which=="tclamp")    pinces7();
 if (which=="level")     niveau7();
-if (which=="crank")     roue8(0);
+if (which=="crank")     roue9(0);
 if (which=="liftmotor") translate([24, wh_c[0], wh_c[1]]) rotate([0, 90, 0]) cylinder(d = 25, h = 50);
 if (which=="top")       dessus9();
 if (which=="foot")      pied9();
