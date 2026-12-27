@@ -36,7 +36,7 @@ jobs:
             && sudo mv squashfs-root /opt/openscad-nightly \
             && sudo ln -sf /opt/openscad-nightly/AppRun /usr/local/bin/openscad-nightly) || echo "OpenSCAD récent indisponible : 2021.01"
           openscad --version; openscad-nightly --version || true
-          pip install -q trimesh manifold3d numpy scipy rtree shapely networkx libigl
+          pip install -q trimesh manifold3d numpy scipy rtree shapely networkx libigl numba
           cd outils && npm install --no-save --silent playwright && npx playwright install --with-deps chromium
       - name: Contrôles
         run: cd outils && python3 verifier.py

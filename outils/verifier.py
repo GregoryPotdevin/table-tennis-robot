@@ -4,7 +4,8 @@ Usage : cd outils && python3 verifier.py [--sans-export] [--sans-page]
 Code de sortie 1 si un contrôle échoue. Trois verdicts : ✅, ⚠️ (à surveiller, sans échec : cotes « en attente de mesure »,
 fichiers à redéposer dans l'artefact), ❌.
 Contrôles de fabrication (lancés en parallèle, une ligne OK / AVERT / ECHEC par constat) :
-  ctrl_impression (a, c) · ctrl_telechargements (b) · ctrl_vis (c trous, d, e) · ctrl_balle (f) · ctrl_coherence (g) · ctrl_montee (la roue à 4 bras monte vraiment les balles)."""
+  ctrl_impression (a, c) · ctrl_telechargements (b) · ctrl_vis (c trous, d, e) · ctrl_balle (f) · ctrl_coherence (g) · ctrl_montee (la roue à 4 bras monte vraiment les balles) ·
+  ctrl_file3d (file de balles en 3D, du trou du seau aux roues de tir, tête inclinée comprise ; seul sur les 4 cœurs, ~1 min 15)."""
 import subprocess, sys, os, json, re, time
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 JEU_MIN = 1.5            # mm, jeu minimal entre pièces mobiles (sweep9)
@@ -96,6 +97,7 @@ if '--v10' in sys.argv:
     _run_ctrl('python3 ctrl_mobiles.py', 'Pièces tournantes & cales v0.10 (ctrl_mobiles)', env={'PARTS': 'parts10'})
     _run_ctrl('python3 ctrl_montee.py', "Montée des balles v0.10 (ctrl_montee) : défaut connu, roue et pied à ne pas imprimer", env={'PARTS': 'parts10'})
     note('Montée des balles v0.10g et v0.10b', 'avert', 'NON SIMULÉE : même roue à bras droits que la v0.10, donc sans doute le même défaut ; roue et pied à ne pas imprimer')
+    note('File de balles en 3D v0.10, v0.10g et v0.10b (ctrl_file3d)', 'avert', 'NON SIMULÉE : la montée échoue déjà avec cette roue (lignes ci-dessus), et le pied, la goulotte et la planche sont ceux que la v0.9 vient de corriger')
     _run_ctrl('python3 ctrl_liaison.py', 'Transmission servo -> disque -> pièce v0.10 (ctrl_liaison)', env={'PARTS': 'parts10'})
     _run_ctrl('python3 ctrl_vis.py', 'Vis v0.10 : prise, fond, parois, accès outil (ctrl_vis)',
               env={'PARTS': 'parts10', 'SCAD': '../cad/assemblage/ex10.scad'})
@@ -219,6 +221,12 @@ def montee(titre, args='', connu=False, **env):
 montee('Montée des balles v0.9 (ctrl_montee)', PARTS='parts9')
 montee("Montée : l'ancienne roue est refusée (ctrl_montee --temoin)", '--temoin', PARTS='parts9')
 montee('Montée des balles v0.9g (ctrl_montee)', connu=True, PARTS='parts9g')
+
+p = run('python3 ctrl_file3d.py', env={'PARTS': 'parts9'})
+l = [x.split(' ', 1) for x in p.stdout.splitlines() if x.split(' ', 1)[0] in ('OK', 'ECHEC')]
+note('File de balles en 3D, pied -> roues de tir, tête inclinée (ctrl_file3d)', p.returncode == 0 and len(l) == 2 and all(x[0] == 'OK' for x in l),
+     ' ; '.join(x[1] for x in l)[:600] or (p.stderr or p.stdout)[-300:])
+note('File de balles en 3D v0.9g', 'avert', 'NON SIMULÉE : pied retourné et goulotte différente, et ancienne roue qui ne monte pas les balles (ligne ci-dessus) ; roue et pied à ne pas imprimer')
 
 # 6. STL du dépôt = modèle
 p = run('python3 stl_check.py')

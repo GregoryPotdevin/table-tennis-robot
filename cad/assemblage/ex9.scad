@@ -1,6 +1,6 @@
 include <../tete/systeme_v9.scad>
 which="x"; ai=0; a=angles[ai];
-if (which=="chute") goulotte9();
+if (which=="chute") goulotte9(bouche = true);
 if (which=="feedprox") capteur_goulotte9();   // OPTION : capteur « goulotte pleine »
 if (which=="ir") ir5();
 if (which=="plate") translate([0,bowl_y,plat9_z]) plateau();   // posé sur le palonnier du servo treuil
@@ -28,7 +28,7 @@ if (which=="level") niveau7();
 
 if (which=="crank") roue9(0);
 if (which=="liftmotor") translate([24, wh_c[0], wh_c[1]]) rotate([0,90,0]) cylinder(d = 25, h = 50);
-if (which=="top") dessus9();
+if (which=="top") dessus9(bouche = true);
 if (which=="fork") etrier9();
 if (which=="forkr") etrier9_bras();     // bras droit démontable (10/12), vissé sur la traverse
 if (which=="forkvis") vis9_etrier();   // 4 vis du palonnier d'orientation + 2 vis du bras droit

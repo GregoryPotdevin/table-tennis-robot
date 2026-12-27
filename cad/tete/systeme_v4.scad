@@ -118,6 +118,7 @@ module servo_ds3218() { translate([fork_x+6, out_y-20, out_z-10]) cube([20, 40.5
 prox_dy = 0;                    // recul du capteur TCRT5000 le long du manchon (v0.9 : -6, voir systeme_v9)
 meplat_l = 0;                   // méplat à z 28 sur le dessus du manchon, derrière la bride, sur cette longueur (v0.9 : ESC, voir systeme_v9)
 srv_tete = false;               // v0.9 (9/12) : servo d'inclinaison embarqué sur la tête, porté par le manchon (berceau9 / berceau9_vide, voir systeme_v9) ; plus d'oreille droite
+ent_long = true;
 module manchon_v4() {
     y0 = -inner_y - plate_t; yf = y0 - 5;
     difference() {
@@ -128,12 +129,13 @@ module manchon_v4() {
             if (srv_tete) berceau9();
             translate([0, prox_dy, 0]) rotate([0,-60,0]) translate([24, -64, -9]) cube([9, 14, 23]);   // patin du capteur de passage TCRT5000 (monte à z +14 pour loger la vis à z +11)
         }
-        slab(-73, -54) circle(d=52);
+        slab(-73, (srv_tete && ent_long) ? -71.99 : -54) circle(d=52);
         if (meplat_l > 0) translate([-31, yf - meplat_l, 28]) cube([62, meplat_l, 10]);   // méplat (v0.9 : passage du bas de l'ESC)
         translate([0, prox_dy, 0]) rotate([0,-60,0]) translate([18, -61, -6]) cube([16, 8, 12]);       // fenêtre du TCRT5000 (la balle passe à 1-8 mm)
         translate([0, prox_dy, 0]) rotate([0,-60,0]) translate([25, -57, 11]) rotate([0,90,0]) cylinder(d=2.6, h=10, $fn=16);   // vis M3 du module (taraudée dans le patin, 8 mm de prise)
         translate([0,-54,0]) rotate([90,0,0]) cylinder(d1=52, d2=tube_id, h=0.01);
-        hull() { translate([0,-54.01,0]) rotate([-90,0,0]) cylinder(d=52, h=0.01); translate([0,y0,0]) rotate([-90,0,0]) cylinder(d=tube_id, h=0.01); }  // entonnoir
+        if (srv_tete && ent_long) hull() { translate([0,-72,0]) rotate([-90,0,0]) cylinder(d=52, h=0.01); translate([0,y0-3.3,0]) rotate([-90,0,0]) cylinder(d=tube_id, h=0.01); }   // entonnoir long
+        else hull() { translate([0,-54.01,0]) rotate([-90,0,0]) cylinder(d=52, h=0.01); translate([0,y0,0]) rotate([-90,0,0]) cylinder(d=tube_id, h=0.01); }  // entonnoir
         slab(y0-1, y0+1) circle(d=tube_id);
         slab(y0-3.3, y0+0.01) circle(d=50);   // poche de la bague (neutre en v1, à lèvre TPU plus tard) : 3,3 mm pour une bague de 3 (10/12 : 0,3 de jeu axial)
         for (p = rear_screws) if (abs(p[0]) < 40) translate([p[0], y0 + 1, p[1]]) rotate([90,0,0]) cylinder(d=m3, h=8, $fn=24);
