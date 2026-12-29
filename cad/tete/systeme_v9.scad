@@ -192,7 +192,12 @@ pied_ent_bas = 1.5;              // bas de l'entrée au ras du fond de la chambr
 // 27/12 : rampe plus haute et plus large (z 60 à 126). Une balle prise en route par le bout d'un bras (centre y -16) monte avec lui : avant, elle
 // se coinçait sous le bord de l'entrée, hors du plan x = 0 (calcul 3D, outils/ctrl_file3d.py). Il faut AUSSI dégager la goulotte (bouche9) et la planche (dessus9).
 rp_y = -16; rp_z = 60; rp_d = 46; rp_h = 126; rp_e = 32; rp_r = 30.4; rp_z0 = 74; rp_z1 = 122;
-module rampe9() hull() { translate([0, rp_y, rp_z]) sphere(d = rp_d, $fn = 96); translate([0, 0, rp_h]) sphere(d = col_id - 0.5, $fn = 96); }
+// 29/12 : réglages d'essai (essais/contact3d_coude/crible.py). Valeurs ci-dessous = forme du 27/12 inchangée ; aucune variante essayée ne passe les deux contrôles.
+// rp_sx : rampe élargie de côté ; rp_L, rp_w : fenêtre droite (haut, demi-largeur ; 0 = sans) ; rp_h = 0 : pas de rampe
+rp_sx = 1; rp_L = 0; rp_w = 16;
+pc_d = 44;                      // alésage du pied (chambre et colonne)
+fe_y = -5; fe_z = 3;             // fente des bras : bout côté goulotte, bas
+module rampe9() hull() { translate([0, rp_y, rp_z]) scale([rp_sx, 1, 1]) sphere(d = rp_d, $fn = 96); translate([0, 0, rp_h]) sphere(d = pc_d - 0.5, $fn = 96); }
 // surépaisseur au dos de la rampe (r 29 -> 32, chanfreins à 45°) : la paroi y serait trop mince ; elle passe dans la fente de la planche
 module renfort9() intersection() { translate([-24, -40, rp_z0]) cube([48, 40, rp_z1 - rp_z0]);
     union() { translate([0, 0, rp_z0]) cylinder(r1 = 28, r2 = rp_e, h = rp_e - 28, $fn = 96); translate([0, 0, rp_z0 + rp_e - 28]) cylinder(r = rp_e, h = rp_z1 - rp_z0 - 2*(rp_e - 28), $fn = 96);
@@ -200,16 +205,25 @@ module renfort9() intersection() { translate([-24, -40, rp_z0]) cube([48, 40, rp
 // bord franc : partout où la rampe laisserait moins de rp_e - rp_r = 1,6 mm de paroi, la paroi est enlevée (sinon arête fine, refusée par ctrl_impression)
 module bouche_pied9() rotate([90, 0, 0]) translate([0, 0, 14]) linear_extrude(40) offset(delta = 0.2) projection() rotate([-90, 0, 0]) intersection() { rampe9();
     translate([-40, -40, 40]) cube([80, 40, 90]); difference() { cylinder(d = 2*rp_r + 0.4, h = 200, $fn = 128); translate([0, 0, -1]) cylinder(d = 2*rp_r, h = 202, $fn = 128); } }
+fd_z = 25;                       // fond de la chambre
+fl_t = 0; fl_z = 21;             // fond en pente continue (tangente) vers la roue, hauteur du fond en y = 0
+module fond_pied9() intersection() {
+    union() { translate([0, 0, 8]) cylinder(d = pc_d, h = 60); translate([-22, -35, 8]) cube([44, 31, cham_z + pied_ent_dz - 8]); }
+    union() { a = atan(fl_t); translate([0, 0, fl_z + 21.5/cos(a)]) rotate([-a, 0, 0]) hull() for (z = [0, 60]) translate([0, 0, z]) rotate([90, 0, 0]) cylinder(d = 43, h = 100, center = true, $fn = 96); }
+    translate([-40, -60, 0]) cube([80, 100, cham_z + pied_ent_dz]);
+}
 module pied9(crochet = false) { difference() {
-    union() { if (crochet) renfort9(); translate([0,0,foot_bot]) cylinder(d = 58, h = min(foot_top, skirt_z - 1) - foot_bot); cylinder(d = 52, h = colp_top);
+    union() { if (crochet && rp_h > 0) renfort9(); translate([0,0,foot_bot]) cylinder(d = 58, h = min(foot_top, skirt_z - 1) - foot_bot); cylinder(d = 52, h = colp_top);
         for (a = pied_pattes) hull() { cylinder(d = 52, h = 5); rotate(a) translate([40, 0, 0]) cylinder(d = 14, h = 5); }   // 3 pattes vissées au fond de la caisse
         translate([25, -3, skirt_z + 2]) cube([3, 6, colp_top - skirt_z - 2]); }          // languette : le coude ne peut se monter que dans un sens et ne tourne jamais
-    translate([0,0,floor8]) cylinder(d = col_id, h = colp_top);                            // chambre + pile, d'un seul trait
+    if (crochet && fl_t > 0) fond_pied9();
+    translate([0,0,crochet && fl_t > 0 ? cham_z : crochet ? fd_z : floor8]) cylinder(d = crochet ? pc_d : col_id, h = colp_top);                            // chambre + pile, d'un seul trait
     for (y = [-8, 8]) translate([-20, y, skirt_z + 12]) rotate([0,-90,0]) cylinder(d = 2.6, h = 10, $fn = 16);   // 2 vis M3 de blocage (taraudées)
-    hull() for (dz = [crochet ? pied_ent_bas : 0, pied_ent_dz]) translate([0,-19.5,cham_z + dz]) rotate([90,0,0]) cylinder(d = 43, h = 31, center = true);   // entrée de la balle : oblong Ø43 de z 45 (46,5 avec crochet) à 60 (11/12) ; jusqu'à y -4 : plus de voile de 1 mm contre la fente des bras
-    if (crochet) rampe9();
-    if (crochet) bouche_pied9();
-    translate([-4.5, crochet ? -5 : -4, 3]) cube([9, crochet ? 41 : 40, 100]);                                             // fente des bras (la roue descend jusqu'à z 5)
+    hull() for (dz = [crochet ? (fl_t > 0 ? pied_ent_dz - 0.01 : pied_ent_bas) : 0, pied_ent_dz]) translate([0,-19.5,cham_z + dz]) rotate([90,0,0]) cylinder(d = 43, h = 31, center = true);   // entrée de la balle : oblong Ø43 de z 45 (46,5 avec crochet) à 60 (11/12) ; jusqu'à y -4 : plus de voile de 1 mm contre la fente des bras
+    if (crochet && rp_h > 0) rampe9();
+    if (crochet && rp_L > 0) translate([-rp_w, -45, cham_z + 15]) cube([2*rp_w, 45, rp_L - cham_z - 15]);
+    if (crochet && rp_h > 0) bouche_pied9();
+    translate([-4.5, crochet ? fe_y : -4, crochet ? fe_z : 3]) cube([9, crochet ? 36 - fe_y : 40, 100]);                                             // fente des bras (la roue descend jusqu'à z 5)
     translate([-10, wh_c[0], wh_c[1]]) rotate([0,90,0]) cylinder(d = 16, h = 60);
     translate([eq_x0 - 0.3, eq_y0 - 0.3, -1]) cube([30 - eq_x0 + 0.3, eq_y1 - eq_y0 + 0.6, 5.3]);   // logement du tenon de l'équerre (fermé côté -x : butée)
     translate([-1, eq_y1 - 0.3, -1]) cube([26, 32, 5.3]);                                     // dégagement pour la semelle de l'équerre
@@ -256,7 +270,9 @@ module fp_frame() translate(fp_c) rotate([fp_a, 0, 0]) children();   // repère 
 // 11/12 : béquille sous le bout bas de la goulotte, posée sur le fond de la caisse (z 0, comme les pattes du pied) : la goulotte
 // est tenue en hauteur (avant : rien ne la portait, elle pouvait descendre de ≈ 2 mm jusqu'à l'arête de la fente de la planche).
 goul_beq = [-5, -46, 10, 8];     // x, y, largeur (x), profondeur (y) ; de z 0 jusque dans le tube
-module goulotte9(bouche = false) { difference() { union() { if (bouche) flancs9(); goulotte5();
+CHb = CH;                         // axe de la goulotte de la v0.9
+module goulotte9b() { tube3(CHb, 50, 44); }
+module goulotte9(bouche = false) { C = bouche ? CHb : CH; difference() { union() { if (bouche) flancs9(); if (bouche && CHb != CH) goulotte9b(); else goulotte5();
         fp_frame() translate([19, -5.5, -9]) cube([11, 25.5, 18]);                  // patin du capteur (option)
         translate([goul_beq[0], goul_beq[1], 0]) cube([goul_beq[2], goul_beq[3], 42]);     // béquille (11/12)
         translate([0, bowl_y + pocket_r, floor_z - 30]) cylinder(d = 50, h = 26.5); }   // 11/12 : manchon Ø50 autour de l'ouverture Ø44 (le coude haut n'y laissait que 0,75 mm de paroi)
@@ -264,7 +280,7 @@ module goulotte9(bouche = false) { difference() { union() { if (bouche) flancs9(
     translate([0, 0, -1]) cylinder(d = 58.6, h = 160);
     translate([-50, -130, 99.5]) cube([100, 120, 40]);                         // arasée sous le fond du seau
     translate([25.5, -90, 89.5]) cube([20, 40, 20]);                           // le patin s'arrête sous la planche
-    for (i = [0:len(CH)-2]) hull() { translate(CH[i]) sphere(d = 44, $fn = 24); translate(CH[i+1]) sphere(d = 44, $fn = 24); }   // le patin ne mord pas dans l'alésage
+    for (i = [0:len(C)-2]) hull() { translate(C[i]) sphere(d = 44, $fn = 24); translate(C[i+1]) sphere(d = 44, $fn = 24); }   // le patin ne mord pas dans l'alésage
     fp_frame() { translate([20, -4, -5.5]) cube([10.5, 8, 11]);               // fenêtre du TCRT5000 (sa face affleure l'alésage : 2 mm de la balle)
                  translate([21, 14, 0]) rotate([0, 90, 0]) cylinder(d = 2.6, h = 12, $fn = 16); }   // vis M3 du module (autotaraudeuse)
     translate([0, 0, col_bot - 1]) cylinder(d = col_id, h = 100);
@@ -275,7 +291,7 @@ module goulotte9(bouche = false) { difference() { union() { if (bouche) flancs9(
 // l'axe. Pas de flancs arrondis plus courts : une balle soulevée s'y posait sur les deux lèvres (41 mm) et la file s'arrêtait sans effort.
 // Le toit s'arrête à y ≈ -40 (bo_y) : 15 mm plus en arrière, la balle suivante montait et la file faisait un arc-boutant à frottement 0,5.
 bo_y = -3; bo_h = 14;
-module en_bouche9() translate(CH[1]) rotate([-29.4, 0, 0]) children();
+module en_bouche9() translate(CHb[1]) rotate([CHb == CH ? -29.4 : -atan((CHb[1][2] - CHb[2][2])/32), 0, 0]) children();
 module bouche9() en_bouche9() { translate([-22, bo_y, 0]) cube([44, 90, 60]); translate([-30, bo_y, bo_h]) cube([60, 90, 60]); }
 module flancs9() en_bouche9() translate([-25, bo_y, -4]) cube([50, 60, bo_h + 4]);
 module capteur_goulotte9() fp_frame() {                                          // module TCRT5000 (carte 14 x 32, TCRT à un bout) : OPTION
@@ -296,14 +312,15 @@ module equerre9() { difference() { union() { cube([4, 30, wh_c[1] + 12]); transl
 // vers la goulotte : elle se coinçait entre le bras et le haut de l'entrée du pied. Ici la balle est portée par le bout du crochet, presque
 // à la verticale, sur toute la montée. v0.9 seulement, avec pied9(crochet = true) :
 // passe ctrl_montee.py (coude 38 / +1,5, bout 37,5 / +6,8, rayon hors tout 40,8). Ne pas retoucher sans relancer ce contrôle.
+br_n = 4; br_c = [38, 1.5]; br_b = [37.5, 6.8];   // coude et bout du bras (rayon, hauteur)
 module bras9() { rb = 2.8; rc = 2.5;
     module c(y, z, r) translate([0, y, z]) rotate([0,90,0]) cylinder(r = r, h = 6, center = true, $fn = 48);
-    hull() { c(0, 0, 5); c(-38, 1.5, rb); }
-    hull() { c(-38, 1.5, rb); c(-37.5, 6.8, rc); } }
+    hull() { c(0, 0, 5); c(-br_c[0], br_c[1], rb); }
+    hull() { c(-br_c[0], br_c[1], rb); c(-br_b[0], br_b[1], rc); } }
 module roue9(a = 0) { translate([0, wh_c[0], wh_c[1]]) rotate([a,0,0]) {
     rotate([0,90,0]) cylinder(d = 14, h = 6, center = true);
     rotate([0,90,0]) cylinder(d = 9, h = 24);                                                // moyeu jusqu'au moteur
-    for (k = [0:3]) rotate([k*90,0,0]) bras9(); } }
+    for (k = [0:br_n-1]) rotate([k*360/br_n,0,0]) bras9(); } }
 module roue9_imp() { difference() { roue9(0); translate([-5, wh_c[0], wh_c[1]]) rotate([0,90,0]) difference() { cylinder(d = 4.2, h = 40, $fn = 24); translate([1.6, -3, 0]) cube([3, 6, 40]); } } }
 
 // v0.9 abaissée d'une balle : la colonne imprimée n'a plus de contrainte de PVC ; limite = capot de la roue à 4 bras sous la plaque du servo

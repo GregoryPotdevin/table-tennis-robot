@@ -6,11 +6,19 @@ une pause en pleine montée puis reprise (un cas sur deux), une marche arrière 
 ECHEC si la roue cale, si un bras ne monte pas sa balle, ou si le couple nécessaire dépasse 0,3 N·m (99e centile).
 Le solveur 3D complet (tête comprise) donne le même résultat jusqu'à un frottement de 0,45 ; à 0,5 il voit encore de rares coincements,
 que la marche arrière du firmware libère : ce contrôle plan est un peu optimiste à cette valeur extrême.
-Limites : balle et pièces rigides (contact élastique), pas de tolérance en x, tête remplacée par une charge de 0,2 à 1,2 N sur la file.
+Limites : balle et pièces rigides (contact élastique), pas de tolérance en x, coude et tête remplacés par une charge sur la balle du haut.
+Charge MESURÉE le 29/12 dans le solveur 3D (essais/contact3d_coude/mesure_charge.py : 3 × 405 essais de 8 s, frottement 0,1 à 0,5, tête -15 à 20° et ±20°,
+tir compris ; avant, 0,2 à 1,2 N permanents étaient supposés). Force que la file de la tête et du coude met sur la colonne, moyenne sur 50 ms :
+  en marche : médiane 0,05 N, maxi habituel d'un essai 0,1 à 0,25 N, maxi absolu 0,45 N ;
+  au démarrage (la file se tasse contre les roues de tir) : une bosse de 0,16 s au plus, maxi 1,44 N à travers le plan z 182 (haut de la colonne droite).
+  Un essai a donné 3,9 N entre deux balles DANS le coude, coincées contre sa paroi : 1,22 N seulement arrivent à la colonne au même instant.
+Retenu, avec marge : 0 à 0,6 N PERMANENTS, plus à chaque démarrage un frein de 0,2 s de 0,5 à 1,6 N, porté à 2,2 N un cas sur dix.
+Le frein ne s'oppose qu'à la montée, comme une file qui résiste ; la charge permanente tire vers le bas même à l'arrêt (sévère).
 Mesure aussi le jeu entre la roue et les pièces fixes sur 360° (1 mm mini, comme ctrl_mobiles).
 Usage : cd outils && PARTS=parts9 python3 ctrl_montee.py   (parts9, parts10, parts9g ; ROUE=fichier.stl essaie une autre roue).
+  --graine n : autres tirages (jeu de réserve).
   python3 ctrl_montee.py --temoin : contrôle du contrôle, l'ancienne roue à bras droits doit être REFUSÉE (code 1 si elle passe).
-État au 26/12 : v0.9 OK (roue à crochets) ; v0.9g et v0.10 ECHEC (ancienne roue) : ne pas imprimer leur roue ni leur pied."""
+État au 29/12 : v0.9 (branche coude-fix) ECHEC, voir essais/contact3d_coude/LISEZMOI.md ; v0.9g et v0.10 ECHEC (ancienne roue) : ne pas imprimer leur roue ni leur pied."""
 import math, os, sys, multiprocessing as mp
 import numpy as np, trimesh, igl, shapely
 from numba import njit
@@ -22,6 +30,7 @@ JEU_MIN = 1.0                            # mm, pièces lentes (ctrl_mobiles)
 G9 = TAG == 'parts9g'                    # variante gouttière : pied tourné de 180° et 153 mm plus bas, balles lâchées en y = -57
 HY, HZ = (-57.0, 118.0) if G9 else (-81.0, 118.0)
 H = 0.5
+GRAINE = int(sys.argv[sys.argv.index('--graine') + 1]) if '--graine' in sys.argv else 26   # autre tirage : jeu de réserve
 
 def charge(n, f=None):
     m = trimesh.load(f or f'{D}/{n}_0.stl')
@@ -46,6 +55,11 @@ def murs(ms):                            # distance signée 3D aux parois, dans 
     q = np.stack(np.meshgrid(y, z, indexing='ij'), -1).reshape(-1, 2); q = np.c_[np.full(len(q), 1e-3), q]
     d = [igl.signed_distance(q, np.asarray(m.vertices, float), np.asarray(m.faces, np.int64), sign_type=igl.SIGNED_DISTANCE_TYPE_FAST_WINDING_NUMBER)[0] for m in ms]
     return np.min(d, 0).reshape(len(y), len(z))
+def alesage(m):                          # demi-alésage de la colonne imprimée, à z 140 (22 si le pied s'arrête plus bas) ; murs() ne va que jusqu'à z 150
+    s = m.section(plane_origin=[0, 0, 140], plane_normal=[0, 0, 1])
+    return 22. if s is None else round(float(np.hypot(*s.vertices[:, :2].T).min()), 1)
+def bras(m):                             # nombre de bras : passages de la matière sur le cercle de rayon 36
+    a = np.radians(np.arange(720) / 2); q = np.c_[np.full(720, .01), CY + 36 * np.cos(a), CZ + 36 * np.sin(a)]; i = m.contains(q); return int((i & ~np.roll(i, 1)).sum())
 def roue(m):                             # profil de la roue dans le plan x = 0, centré sur son axe
     s = m.section(plane_origin=[0, 0, 0], plane_normal=[1, 0, 0])
     p = shapely.Polygon(max(s.discrete, key=lambda c: abs(shapely.Polygon(c[:, 1:]).area))[:, 1:] - [CY, CZ])
@@ -61,12 +75,14 @@ def sd(S, oy, oz, y, z):                 # distance et normale, interpolation bi
     return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v, gy / n, gz / n
 
 @njit(cache=True)
-def sim(M, W, cy, cz, r, mu, om, Tst, poids, T, depart, pause, recul, hy, hz):
+def sim(M, W, cy, cz, r, mu, om, Tst, poids, bosse, t_b, T, depart, pause, recul, hy, hz, rc):
     """unités : mm pour les positions, SI pour le reste. th croît quand la roue tourne dans le sens de la montée."""
     dt = 8e-6; k = 4e4; m = 2.7e-3; I = 2 / 3 * m * (r * 1e-3) ** 2 * .96; c = .24 * math.sqrt(k * m); nb = 4; n = nb + 4
     X = np.zeros((n, 2)); V = np.zeros((n, 2)); w = np.zeros(n); xi = np.zeros((n, 2)); xb = np.zeros((n, n))
     for i in range(nb): X[i, 1] = cz + 2 * r + 8 + (2 * r + .3) * (nb - 1 - i)
-    X[nb] = np.array([-6., 46.]); X[nb + 1] = np.array([-43., 65.]); X[nb + 2] = np.array([hy + 2, 103.]); X[nb + 3] = np.array([hy, 146.])
+    X[nb] = np.array([-6., 46.])
+    while sd(M, -120., -10., X[nb, 0], X[nb, 1])[0] < r - .1 and X[nb, 1] < 70: X[nb, 1] += .25
+    X[nb + 1] = np.array([-43., 65.]); X[nb + 2] = np.array([hy + 2, 103.]); X[nb + 3] = np.array([hy, 146.])
     ns = int(T / dt); tr = np.zeros(((ns - 1) // 125 + 1, 2)); th0 = th = depart; o = 0.; mont = 0; bas = np.zeros(n); t0 = -1.
     for s in range(ns):
         t = s * dt; F = np.zeros((n, 2)); C = np.zeros(n); Q = 0.; F[:, 1] -= m * 9.81; ct = math.cos(th); st = math.sin(th); it = 0
@@ -74,6 +90,7 @@ def sim(M, W, cy, cz, r, mu, om, Tst, poids, T, depart, pause, recul, hy, hz):
         if t0 < 0 and pause > 0 and th - th0 >= pause: t0 = t
         for b in range(n):
             if X[b, 1] > X[it, 1]: it = b
+        if t_b < t < t_b + .2: F[it, 1] -= bosse * min(max(V[it, 1] / .002, 0.), 1.)
         F[it, 1] -= poids                                                  # frottements de la file dans le coude et la tête
         for b in range(n):
             y = X[b, 0]; z = X[b, 1]
@@ -82,8 +99,8 @@ def sim(M, W, cy, cz, r, mu, om, Tst, poids, T, depart, pause, recul, hy, hz):
             for g in range(2):
                 if g == 0:
                     d, ny, nz = sd(M, -120., -10., y, z)
-                    if y > -38 and z > 118:                                # colonne, alésage 44
-                        e = 22. - r; d = 1e3; ny = 0.; nz = 0.
+                    if y > -38 and z > 118:                                # colonne : alésage mesuré sur le pied (ALES)
+                        e = rc - r; d = 1e3; ny = 0.; nz = 0.
                         if abs(y) > e: d = r - (abs(y) - e); ny = -1. if y > 0 else 1.
                     if y < -38 and z > hz:                                 # balle suivante, tenue par le plateau du seau
                         e = 22. - r
@@ -126,28 +143,28 @@ def sim(M, W, cy, cz, r, mu, om, Tst, poids, T, depart, pause, recul, hy, hz):
     return tr, mont
 
 def cas():                               # tirage fixe : mêmes cas à chaque passage
-    R = np.random.default_rng(26); L = []
+    R = np.random.default_rng(GRAINE); B = np.random.default_rng(GRAINE + 1000); L = []
     for i in range(N_CAS):
         mu = (.1, .2, .35, .35, .5, .5)[i % 6]
-        L.append((mu, R.uniform(39.8, 40.6), R.uniform(-.5, .5), R.uniform(-.5, .5), R.uniform(.2, .4 + 1.6 * mu), R.uniform(-70, -47),
-                  R.uniform(95, 185) if i % 2 else 0., 1.1 if i % 5 == 0 else 0.))
+        L.append((mu, R.uniform(39.8, 40.6), R.uniform(-.5, .5), R.uniform(-.5, .5), R.uniform(0., .6), R.uniform(-70, -47),
+                  R.uniform(95, 185) if i % 2 else 0., 1.1 if i % 5 == 0 else 0., 2.2 if i % 10 == 7 else B.uniform(.5, 1.6), B.uniform(.5, .75)))
     return L
 def un(c):
-    mu, d, dy, dz, poids, depart, pause, recul = c
-    tr, mont = sim(M, W, CY + dy, CZ + dz, d / 2, mu, TR_MIN * math.pi / 30, COUPLE, poids, T_FIN + (1.2 if recul else 0), math.radians(depart), math.radians(pause), recul, HY, HZ)
+    mu, d, dy, dz, poids, depart, pause, recul, bosse, t_b = c
+    tr, mont = sim(M, W, CY + dy, CZ + dz, d / 2, mu, TR_MIN * math.pi / 30, COUPLE, poids, bosse, t_b, T_FIN + (1.2 if recul else 0), math.radians(depart), math.radians(pause), recul, HY, HZ, ALES)
     q = tr[550:, 1]; tours = (tr[-1, 0] - tr[0, 0]) / 2 / math.pi
     return c, tr[-1, 0] - tr[-200, 0] < .05, tours, mont, float(np.percentile(q, 99))
 
 if __name__ == '__main__':
-    M = murs([charge(n) for n in ('foot', 'chute', 'top', 'bowl', 'junction') if os.path.exists(f'{D}/{n}_0.stl')]); W = None
+    M = murs([charge(n) for n in ('foot', 'chute', 'top', 'bowl', 'junction') if os.path.exists(f'{D}/{n}_0.stl')]); W = None; BRAS = 4; ALES = alesage(charge('foot'))
     if TEMOIN:                           # ancienne roue (celle de la v0.9g, ramenée dans le repère du pied) sur le pied testé
         G9 = True; D0, D = D, 'parts9g'; W = roue(charge('crank')); D = D0; G9 = False
-    else: W = roue(charge('crank', os.environ.get('ROUE')))
-    un((.2, 40., 0, 0, .1, -47., 0., 0.))                                       # compile avant de lancer les processus
+    else: w = charge('crank', os.environ.get('ROUE')); W = roue(w); BRAS = bras(w)
+    un((.2, 40., 0, 0, .1, -47., 0., 0., 1., .6))                                       # compile avant de lancer les processus
     with mp.get_context('fork').Pool() as pool: R = pool.map(un, cas()[:40] if TEMOIN else cas(), chunksize=2)
     nom = lambda c: f'frottement {c[0]}, balle Ø{c[1]:.1f}, roue {c[2]:+.1f}/{c[3]:+.1f} mm, départ {c[5]:.0f}°'
     cale = [r for r in R if r[1]]
-    rate = [r for r in R if not r[1] and r[3] < math.floor(4 * r[2]) - 1]     # le premier et le dernier bras peuvent être en cours de montée
+    rate = [r for r in R if not r[1] and r[3] < math.floor(BRAS * r[2]) - 1]     # le premier et le dernier bras peuvent être en cours de montée
     fort = [r for r in R if not r[1] and r[4] > COUPLE_MAX]
     if TEMOIN:
         ko = len(cale) + len(rate) + len(fort)

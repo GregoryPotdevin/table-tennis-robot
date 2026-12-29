@@ -34,9 +34,13 @@ def chemin(s):
     return (0, 50 + s - b, 232)
 def tete(pan, tilt):
     r = trimesh.transformations.rotation_matrix; M = r(math.radians(pan), [0, 0, 1], [0, .04, 0]) @ r(math.radians(tilt), [1, 0, 0], [0, .062, .232]); return M[:3, :3].copy(), M[:3, 3].copy()
+def pose(S, o, r, x, y, z):
+    """balle de départ remontée si le fond de la chambre est plus haut que prévu"""
+    while file3d.sd(S, *o, x, y, z)[0] < r - .1 and z < 70: z += .25
+    return (x, y, z)
 def essai(a):
     k, (mu, d, ph, pan, tilt), T = a; H = [G[i] for i in ((0, 1, 2, 3, 4) if k == 0 else (5, 6, 2, 7, 4))]; R, p = tete(pan, tilt)
-    X = np.array([chemin((d + .4) * i) for i in range(6)][::-1] + [(0, -4.5, 45), (0, -42, 63), (0, -81, 105)] + [(0, 0, -5000.)] * 2, float) / 1e3
+    X = np.array([chemin((d + .4) * i) for i in range(6)][::-1] + [pose(H[1], O[1], d / 2, 0, -4.5, 45), (0, -42, 63), (0, -81, 105)] + [(0, 0, -5000.)] * 2, float) / 1e3
     tirs, rec, X, C, _ = file3d.sim(*H, O, d / 2e3, X, T, 6e-6, mu, .7, R, p, np.full(3, 4750 * math.pi / 30), math.radians(ph), .4, .3, .028, 1.479e-5, 3e4, 30., 500)
     b = [round(float(t), 1) for t in rec if C[int(t / 3e-3) - 15:int(t / 3e-3) - 2].mean() > .2]
     q = tirs[:, 0]; muet = [not ((q > u) & (q < w)).any() for u, w in zip(rec[:-1], rec[1:])]
