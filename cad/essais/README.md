@@ -1,5 +1,7 @@
 # Essai « roue en vague »
 
+(Autre banc de ce dossier : le bas du pied v0.9 à la manivelle, voir [PIED_BAS.md](PIED_BAS.md).)
+
 Banc d'essai : une roue à plat, à 3 creux, pousse des balles de ping-pong Ø40 dans un tube horizontal, puis dans un coude et une colonne d'environ 10 balles. Il doit dire si cette alimentation marche, avant de toucher à la v0.10 ou à la v0.10g. Tourne à la manivelle ; le servo STS3215 peut venir après.
 
 Vue 3D, montage pas à pas : https://claude.ai/artifact/Y7pNfZPEkmS1Ss8e494TWy
